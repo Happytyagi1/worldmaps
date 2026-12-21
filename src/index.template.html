@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Interactive globe and bubble map of about 200 well-known companies by sector, size and location.">
+<title>World Companies Map</title>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><h1>World Companies Map</h1></div>
+  <div class="view-switch" role="tablist" aria-label="View">
+    <button type="button" role="tab" data-view="globe" class="active" aria-selected="true">Globe</button>
+    <button type="button" role="tab" data-view="groups" aria-selected="false">Groups</button>
+  </div>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search a company…" autocomplete="off" spellcheck="false"
+      role="combobox" aria-label="Search companies by name" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+    <ul id="search-results" role="listbox" hidden></ul>
+  </div>
+  <div class="actions">
+    <button type="button" id="filters-toggle" class="mobile-only" aria-controls="filters" aria-expanded="false">Filters</button>
+    <button type="button" id="reset">Reset</button>
+  </div>
+</header>
+
+<main>
+  <aside id="filters" class="sidebar" aria-label="Filters">
+    <div class="sidebar-head">
+      <p id="count" class="count" aria-live="polite"></p>
+      <button type="button" id="filters-close" class="mobile-only icon-btn" aria-label="Close filters">✕</button>
+    </div>
+    <section>
+      <div class="sec-head"><h2>Sector</h2>
+        <span class="mini"><button type="button" id="sectors-all">All</button><button type="button" id="sectors-none">None</button></span></div>
+      <div id="sector-filters" class="checklist"></div>
+    </section>
+    <section>
+      <h2>Size <small>by employees</small></h2>
+      <div id="size-filters" class="chips"></div>
+    </section>
+    <section>
+      <h2><label for="country-filter">Country</label></h2>
+      <select id="country-filter"></select>
+    </section>
+    <section>
+      <h2>Public or private</h2>
+      <div id="own-filters" class="seg" role="group" aria-label="Public or private"></div>
+    </section>
+    <p class="note">Employee numbers are approximate and labelled with the year they refer to. “Unknown” means no figure we were confident about.</p>
+  </aside>
+
+  <div id="stage">
+    <section id="globe-view" class="view active" aria-label="Globe view">
+      <svg id="globe" role="img" aria-label="Rotating globe with a dot at each company headquarters. Use search to jump to a company."></svg>
+      <div class="zoom-ctl">
+        <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      </div>
+      <p class="hint">Drag to rotate · scroll or pinch to zoom · click a dot</p>
+    </section>
+    <section id="groups-view" class="view" aria-label="Groups view">
+      <nav id="breadcrumb" aria-label="Breadcrumb"></nav>
+      <svg id="bubbles" role="group" aria-label="Bubble chart of companies"></svg>
+      <p id="groups-empty" class="empty" hidden>No companies match these filters. Try widening them or press Reset.</p>
+    </section>
+
+    <div id="legend" class="legend">
+      <button type="button" id="legend-toggle" aria-controls="legend-body">Legend</button>
+      <div id="legend-body">
+        <h3>Sectors</h3><ul id="legend-sectors"></ul>
+        <h3>Dot size</h3><ul id="legend-sizes" class="sizes"></ul>
+      </div>
+    </div>
+
+    <div id="tooltip" role="tooltip" hidden></div>
+
+    <aside id="panel" class="panel" aria-hidden="true" aria-labelledby="panel-title">
+      <button type="button" id="panel-close" class="icon-btn" aria-label="Close details">✕</button>
+      <div id="panel-body"></div>
+    </aside>
+  </div>
+</main>
+<div id="backdrop" hidden></div>
+<div id="toast" role="status"></div>
+<div id="fatal" hidden></div>
+<noscript><p class="empty">This map needs JavaScript to run.</p></noscript>
+
+<!-- =====================================================================
+     COMPANY DATA (replace this block to use your own data)
+     One JSON object per company. Fields:
+       name, sector (one of the 10 sector names), industry,
+       employees (approximate number or null for Unknown), employeesYear,
+       size (Giant | Large | Medium | Small | Unknown; used only when employees is null,
+             otherwise it is worked out from employees),
+       city, country, lat, lon (headquarters city), founded (year or null),
+       ownership (Public | Private), website, parent (name of another company in
+       this list, or null), description (one sentence).
+     Keep it valid JSON: double quotes, no trailing comma, no comments.
+     ===================================================================== -->
+<script type="application/json" id="company-data">
+{{DATA}}
+</script>
+<!-- ======================= END OF COMPANY DATA ======================= -->
+
+<!-- World outline (Natural Earth 1:110m via world-atlas, public domain) -->
+<script type="application/json" id="world-shapes">{{WORLD}}</script>
+<script>{{APP}}</script>
+</body>
+</html>
