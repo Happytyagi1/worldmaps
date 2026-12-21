@@ -3,45 +3,52 @@
 import { select } from 'd3-selection';
 import { zoom as d3zoom, zoomIdentity } from 'd3-zoom';
 import 'd3-transition';
-import { geoOrthographic, geoPath, geoGraticule10, geoDistance } from 'd3-geo';
+import { geoOrthographic, geoPath, geoGraticule10 } from 'd3-geo';
 import { hierarchy, pack } from 'd3-hierarchy';
 import { easeCubicInOut } from 'd3-ease';
 import { timer } from 'd3-timer';
+import { createEarthRenderer } from './earth-gl.js';
 
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 /* Constants                                                           */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 const SECTORS = [
-  { name: 'Technology', color: '#38bdf8' },
-  { name: 'Finance', color: '#facc15' },
-  { name: 'Healthcare', color: '#fb7185' },
-  { name: 'Energy and utilities', color: '#fb923c' },
-  { name: 'Consumer goods and retail', color: '#c084fc' },
-  { name: 'Industrial and manufacturing', color: '#2dd4bf' },
-  { name: 'Automotive and transport', color: '#e2e8f0' },
-  { name: 'Media and telecom', color: '#818cf8' },
-  { name: 'Food and agriculture', color: '#4ade80' },
-  { name: 'Materials and construction', color: '#d6a26c' }
+  { key: 'tech', name: 'Technology', short: 'Tech', color: '#38bdf8' },
+  { key: 'finance', name: 'Finance', short: 'Finance', color: '#facc15' },
+  { key: 'health', name: 'Healthcare', short: 'Health', color: '#fb7185' },
+  { key: 'energy', name: 'Energy and utilities', short: 'Energy & oil', color: '#fb923c' },
+  { key: 'consumer', name: 'Consumer goods and retail', short: 'Consumer & retail', color: '#e879f9' },
+  { key: 'industrial', name: 'Industrial and manufacturing', short: 'Industrial', color: '#2dd4bf' },
+  { key: 'auto', name: 'Automotive and transport', short: 'Auto & transport', color: '#f1f5f9' },
+  { key: 'media', name: 'Media and telecom', short: 'Media & telecom', color: '#818cf8' },
+  { key: 'food', name: 'Food and agriculture', short: 'Food & agri', color: '#4ade80' },
+  { key: 'materials', name: 'Materials and construction', short: 'Materials & build', color: '#d6a26c' },
+  { key: 'other', name: 'Other', short: 'Other', color: '#94a3b8' }
 ];
+const SECTOR_BY_KEY = new Map(SECTORS.map((s) => [s.key, s]));
 const SECTOR_BY_NAME = new Map(SECTORS.map((s) => [s.name, s]));
 
 const SIZES = [
   { key: 'Giant', range: '100,000 or more employees', r: 7 },
   { key: 'Large', range: '10,000 to 99,999 employees', r: 5.2 },
-  { key: 'Medium', range: '1,000 to 9,999 employees', r: 3.9 },
-  { key: 'Small', range: 'under 1,000 employees', r: 3 },
-  { key: 'Unknown', range: 'employee count not known', r: 4.2 }
+  { key: 'Medium', range: '1,000 to 9,999 employees', r: 4 },
+  { key: 'Small', range: 'under 1,000 employees', r: 3.2 },
+  { key: 'Unknown', range: 'employee count not known', r: 4 }
 ];
 const SIZE_BY_KEY = new Map(SIZES.map((s) => [s.key, s]));
-const OWNERSHIP = ['All', 'Public', 'Private'];
 
+const K_MAX = 64;          // deepest zoom
+const K_SPREAD = 22;       // from this zoom, companies in one place fan out individually
+const CLUSTER_PX = 34;     // clustering radius on screen
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
 const fmt = new Intl.NumberFormat('en-US');
+const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+const DEG = Math.PI / 180;
 
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 /* Data                                                                */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 function readJson(id) {
   const node = document.getElementById(id);
   try {
@@ -51,65 +58,132 @@ function readJson(id) {
     throw err;
   }
 }
-
+function showFatal(msg) {
+  const box = document.getElementById('fatal');
+  if (box) { box.textContent = msg; box.hidden = false; }
+}
 function sizeFromEmployees(n) {
   if (n >= 100000) return 'Giant';
   if (n >= 10000) return 'Large';
   if (n >= 1000) return 'Medium';
   return 'Small';
 }
-
 function safeUrl(url) {
+  if (typeof url !== 'string') return null;
   try {
     const u = new URL(url);
     return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
 const RAW = readJson('company-data');
-const WORLD = readJson('world-shapes');
-
-const companies = RAW.map((c, i) => {
-  const hasEmployees = typeof c.employees === 'number' && c.employees > 0;
-  const sizeGroup = hasEmployees
-    ? sizeFromEmployees(c.employees)
-    : SIZE_BY_KEY.has(c.size) ? c.size : 'Unknown';
-  if (hasEmployees && c.size && c.size !== sizeGroup) {
-    console.warn(`${c.name}: size "${c.size}" does not match ${c.employees} employees; using ${sizeGroup}.`);
+// World lines are stored as delta-encoded integer strings (1/100 degree); see scripts/build.mjs.
+const decodeLine = (s) => {
+  const n = s.split(',');
+  const pts = new Array(n.length / 2);
+  let x = 0, y = 0;
+  for (let i = 0; i < n.length; i += 2) { x += +n[i]; y += +n[i + 1]; pts[i / 2] = [x / 100, y / 100]; }
+  return pts;
+};
+const unpack = (v) => (typeof v === 'string' ? decodeLine(v) : v.map(unpack));
+const WORLD_RAW = readJson('world-shapes');
+const WORLD = { ...WORLD_RAW };
+for (const k of ['land110', 'borders110', 'borders50', 'coast50']) {
+  if (WORLD_RAW[k]) WORLD[k] = { type: WORLD_RAW[k].type, coordinates: unpack(WORLD_RAW[k].coordinates) };
+}
+// The detailed (1:50m) lines are cut into short pieces with a bounding cap (centre vector + angular
+// radius), so a zoomed-in frame only projects the pieces that can be on screen.
+function chunkLines(geo) {
+  const out = [];
+  const D = Math.PI / 180;
+  for (const line of geo?.coordinates || []) {
+    for (let i = 0; i < line.length - 1; i += 48) {
+      const pts = line.slice(i, i + 49);
+      const v = pts.map(([lon, lat]) => [Math.cos(lat * D) * Math.cos(lon * D), Math.cos(lat * D) * Math.sin(lon * D), Math.sin(lat * D)]);
+      let x = 0, y = 0, z = 0;
+      for (const p of v) { x += p[0]; y += p[1]; z += p[2]; }
+      const n = Math.hypot(x, y, z) || 1;
+      x /= n; y /= n; z /= n;
+      let minDot = 1;
+      for (const p of v) minDot = Math.min(minDot, p[0] * x + p[1] * y + p[2] * z);
+      out.push({ pts, x, y, z, rad: Math.acos(Math.max(-1, Math.min(1, minDot))) });
+    }
   }
-  return {
+  return out;
+}
+const DETAIL_CHUNKS = { borders50: chunkLines(WORLD.borders50), coast50: chunkLines(WORLD.coast50) };
+const SPONSORS = (() => { try { return readJson('sponsors'); } catch { return {}; } })();
+
+// Accepts {fields, dicts, rows} (compact; see scripts/build.mjs) or an array of objects.
+function unpackRow(r) {
+  const o = {};
+  RAW.fields.forEach((f, i) => {
+    let v = r[i];
+    if (typeof v === 'number' && RAW.dicts?.[f]) v = RAW.dicts[f][v] ?? null;
+    if (f === 'website' && typeof v === 'string' && !/^[a-z]+:\/\//i.test(v)) v = 'https://' + v;
+    o[f] = v;
+  });
+  return o;
+}
+const rawRows = Array.isArray(RAW) ? RAW : RAW.rows.map(unpackRow);
+const companies = [];
+rawRows.forEach((c, i) => {
+  const sector = SECTOR_BY_KEY.get(c.sector) || SECTOR_BY_NAME.get(c.sector);
+  if (!sector || !Number.isFinite(c.lat) || !Number.isFinite(c.lon) || !c.name) return;
+  const employees = typeof c.employees === 'number' && c.employees > 0 ? c.employees : null;
+  const sizeGroup = employees != null ? sizeFromEmployees(employees) : SIZE_BY_KEY.has(c.size) ? c.size : 'Unknown';
+  const latR = c.lat * DEG, lonR = c.lon * DEG;
+  companies.push({
     ...c,
-    id: i,
-    employees: hasEmployees ? c.employees : null,
+    idx: companies.length,
+    id: String(c.id ?? `row${i}`),
+    sector: sector.key,
+    sectorInfo: sector,
+    employees,
     sizeGroup,
-    sectorInfo: SECTOR_BY_NAME.get(c.sector),
+    city: c.city || 'Unknown',
+    country: c.country || 'Unknown',
     url: safeUrl(c.website),
+    importance: employees ?? (c.wikipedia ? c.wikipedia * 300 : 30),
+    vx: Math.cos(latR) * Math.cos(lonR), vy: Math.cos(latR) * Math.sin(lonR), vz: Math.sin(latR),
     children: [],
     parentObj: null
-  };
-}).filter((c) => {
-  const ok = c.sectorInfo && Number.isFinite(c.lat) && Number.isFinite(c.lon);
-  if (!ok) console.warn(`Skipping ${c.name}: unknown sector or missing coordinates.`);
-  return ok;
+  });
 });
-
-const byName = new Map(companies.map((c) => [c.name, c]));
+const byId = new Map(companies.map((c) => [c.id, c]));
+const byName = new Map();
+companies.forEach((c) => { if (!byName.has(c.name)) byName.set(c.name, c); });
 for (const c of companies) {
-  if (c.parent && byName.has(c.parent) && c.parent !== c.name) {
-    c.parentObj = byName.get(c.parent);
-    c.parentObj.children.push(c);
-  }
+  const p = c.parent != null ? byId.get(String(c.parent)) || byName.get(c.parent) : null;
+  if (p && p !== c) { c.parentObj = p; p.children.push(c); }
 }
-const relatedOf = (c) => (c ? [c.parentObj, ...c.children].filter(Boolean) : []);
+companies.forEach((c) => c.children.sort((a, b) => b.importance - a.importance));
+const relatedOf = (c) => (c ? [c.parentObj, ...c.children.slice(0, 40)].filter(Boolean) : []);
 
-/* ------------------------------------------------------------------ */
+/* Sponsor (company of the day) ------------------------------------- */
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+const sponsor = (() => {
+  const list = Array.isArray(SPONSORS.schedule) ? SPONSORS.schedule : [];
+  const s = list.find((x) => x && x.date === todayKey() && typeof x.name === 'string' && x.name.trim());
+  if (!s) return null;
+  const company = (s.companyId && byId.get(String(s.companyId))) || byName.get(s.name) || null;
+  return {
+    name: s.name.trim().slice(0, 80),
+    tagline: typeof s.tagline === 'string' ? s.tagline.trim().slice(0, 140) : '',
+    url: safeUrl(s.website) || company?.url || null,
+    company
+  };
+})();
+
+/* ================================================================== */
 /* State and filtering                                                 */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 const defaultState = () => ({
   view: 'globe',
-  sectors: new Set(SECTORS.map((s) => s.name)),
+  sectors: new Set(SECTORS.map((s) => s.key)),
   sizes: new Set(SIZES.map((s) => s.key)),
   country: '',
   own: 'All',
@@ -118,6 +192,7 @@ const defaultState = () => ({
 });
 const state = defaultState();
 let visible = companies.slice();
+let filterVersion = 0;
 
 function matches(c, skip) {
   return (skip === 'sector' || state.sectors.has(c.sector)) &&
@@ -126,9 +201,9 @@ function matches(c, skip) {
     (state.own === 'All' || c.ownership === state.own);
 }
 
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 /* DOM helpers                                                         */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 const $ = (sel) => document.querySelector(sel);
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -141,15 +216,9 @@ function swatch(color, hollow) {
   if (hollow) s.style.borderColor = color; else s.style.background = color;
   return s;
 }
-function showFatal(msg) {
-  const box = document.getElementById('fatal');
-  if (box) { box.textContent = msg; box.hidden = false; }
-}
-
 const stage = $('#stage');
 const tip = $('#tooltip');
 const toastEl = $('#toast');
-
 let toastTimer;
 function toast(msg) {
   toastEl.textContent = msg;
@@ -157,73 +226,109 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
 }
-
 function employeesText(c, short) {
   if (c.employees == null) return 'Unknown';
-  return short
-    ? `≈${fmt.format(c.employees)} (${c.employeesYear ?? 'year unknown'})`
-    : `≈ ${fmt.format(c.employees)} (approximate, ${c.employeesYear ?? 'year unknown'})`;
+  const yr = c.employeesYear ?? 'year unknown';
+  return short ? `≈${fmt.format(c.employees)} (${yr})` : `≈ ${fmt.format(c.employees)} (approximate, ${yr})`;
 }
 
 /* Tooltip ------------------------------------------------------------ */
-function showTip(ev, title, color, lines, hollow) {
+function showTip(x, y, title, color, lines, hollow) {
   tip.replaceChildren();
   tip.append(el('strong', null, title));
-  for (const [i, line] of lines.entries()) {
+  lines.forEach((line, i) => {
     const row = el('div', i === 0 ? 'tip-sector' : 'tip-meta');
     if (i === 0 && color) row.append(swatch(color, hollow));
     row.append(document.createTextNode(line));
     tip.append(row);
-  }
+  });
   tip.hidden = false;
-  moveTip(ev);
+  moveTipTo(x, y);
 }
-function companyTip(ev, c) {
-  showTip(ev, c.name, c.sectorInfo.color, [
-    c.sector,
+function companyTip(x, y, c) {
+  showTip(x, y, c.name, c.sectorInfo.color, [
+    c.sectorInfo.name,
     `${c.sizeGroup === 'Unknown' ? 'Size unknown' : c.sizeGroup} · ${employeesText(c, true)} employees`,
     `${c.city}, ${c.country}`
   ], c.sizeGroup === 'Unknown');
 }
-function moveTip(ev) {
+function moveTipTo(clientX, clientY) {
   if (tip.hidden) return;
   const r = stage.getBoundingClientRect();
   const tw = tip.offsetWidth, th = tip.offsetHeight;
-  let x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14;
-  if (x + tw > r.width - 8) x = ev.clientX - r.left - tw - 14;
-  if (y + th > r.height - 8) y = ev.clientY - r.top - th - 14;
+  let x = clientX - r.left + 14, y = clientY - r.top + 14;
+  if (x + tw > r.width - 8) x = clientX - r.left - tw - 14;
+  if (y + th > r.height - 8) y = clientY - r.top - th - 14;
   tip.style.transform = `translate(${Math.max(4, x)}px, ${Math.max(4, y)}px)`;
 }
+const moveTip = (ev) => moveTipTo(ev.clientX, ev.clientY);
 function hideTip() { tip.hidden = true; }
 
-/* ------------------------------------------------------------------ */
-/* Filters UI                                                          */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
+/* Filters UI (sidebar + quick chips on the map)                       */
+/* ================================================================== */
 const sectorInputs = new Map();
 const sectorCounts = new Map();
+const chipButtons = new Map();
 const sizeInputs = new Map();
 const sizeCounts = new Map();
 
+function setSectors(keys) {
+  state.sectors = new Set(keys);
+  sectorInputs.forEach((input, k) => { input.checked = state.sectors.has(k); });
+  applyFilters();
+}
+function toggleSector(key) {
+  const next = new Set(state.sectors);
+  next.has(key) ? next.delete(key) : next.add(key);
+  setSectors(next);
+}
+
 function buildFilters() {
   const sectorBox = $('#sector-filters');
+  const chips = $('#quick-chips');
+  const allChip = el('button', 'qchip all', 'All types');
+  allChip.type = 'button';
+  allChip.addEventListener('click', () => setSectors(SECTORS.map((s) => s.key)));
+  chips.append(allChip);
+  chipButtons.set('*', allChip);
+
   for (const s of SECTORS) {
-    const label = el('label', 'check');
+    const row = el('div', 'check');
+    const label = el('label');
     const input = el('input');
     input.type = 'checkbox';
     input.checked = true;
-    input.value = s.name;
-    input.addEventListener('change', () => {
-      input.checked ? state.sectors.add(s.name) : state.sectors.delete(s.name);
-      applyFilters();
-    });
+    input.value = s.key;
+    input.addEventListener('change', () => toggleSector(s.key));
     const n = el('span', 'n');
-    label.append(input, swatch(s.color), el('span', 'lab', s.name), n);
-    sectorBox.append(label);
-    sectorInputs.set(s.name, input);
-    sectorCounts.set(s.name, n);
+    label.append(input, swatch(s.color), el('span', 'lab', s.name));
+    const only = el('button', 'only', 'only');
+    only.type = 'button';
+    only.title = `Show only ${s.name}`;
+    only.setAttribute('aria-label', `Show only ${s.name}`);
+    only.addEventListener('click', () => setSectors([s.key]));
+    row.append(label, n, only);
+    sectorBox.append(row);
+    sectorInputs.set(s.key, input);
+    sectorCounts.set(s.key, n);
+
+    const chip = el('button', 'qchip');
+    chip.type = 'button';
+    chip.dataset.sector = s.key;
+    chip.title = `${s.name}: the first click shows only this type, further clicks add or remove types.`;
+    chip.append(swatch(s.color), document.createTextNode(s.short));
+    chip.addEventListener('click', () => {
+      // From "all types", a click shows only this type; after that, clicks add or remove types.
+      if (state.sectors.size === SECTORS.length) setSectors([s.key]);
+      else if (state.sectors.size === 1 && state.sectors.has(s.key)) setSectors(SECTORS.map((x) => x.key));
+      else toggleSector(s.key);
+    });
+    chips.append(chip);
+    chipButtons.set(s.key, chip);
   }
-  $('#sectors-all').addEventListener('click', () => setAllSectors(true));
-  $('#sectors-none').addEventListener('click', () => setAllSectors(false));
+  $('#sectors-all').addEventListener('click', () => setSectors(SECTORS.map((s) => s.key)));
+  $('#sectors-none').addEventListener('click', () => setSectors([]));
 
   const sizeBox = $('#size-filters');
   for (const z of SIZES) {
@@ -247,20 +352,22 @@ function buildFilters() {
   }
 
   const countrySel = $('#country-filter');
-  const countries = [...new Set(companies.map((c) => c.country))].sort((a, b) => a.localeCompare(b));
+  const perCountry = new Map();
+  companies.forEach((c) => perCountry.set(c.country, (perCountry.get(c.country) || 0) + 1));
+  const countries = [...perCountry.keys()].sort((a, b) => a.localeCompare(b));
   const all = el('option', null, `All countries (${countries.length})`);
   all.value = '';
   countrySel.append(all);
   for (const name of countries) {
-    const o = el('option', null, `${name} (${companies.filter((c) => c.country === name).length})`);
+    const o = el('option', null, `${name} (${fmt.format(perCountry.get(name))})`);
     o.value = name;
     countrySel.append(o);
   }
   countrySel.addEventListener('change', () => { state.country = countrySel.value; applyFilters(); });
 
   const ownBox = $('#own-filters');
-  for (const o of OWNERSHIP) {
-    const b = el('button', null, o === 'All' ? 'All' : o);
+  for (const o of ['All', 'Public', 'Private']) {
+    const b = el('button', null, o);
     b.type = 'button';
     b.dataset.own = o;
     b.setAttribute('aria-pressed', String(o === state.own));
@@ -273,29 +380,34 @@ function buildFilters() {
   }
 }
 
-function setAllSectors(on) {
-  for (const [name, input] of sectorInputs) {
-    input.checked = on;
-    on ? state.sectors.add(name) : state.sectors.delete(name);
-  }
-  applyFilters();
-}
-
 function updateCounts() {
-  $('#count').textContent = `${visible.length} of ${companies.length} companies match`;
+  $('#count').textContent = `${fmt.format(visible.length)} of ${fmt.format(companies.length)} companies match`;
+  const perSector = new Map(), perSize = new Map();
+  for (const c of companies) {
+    if (matches(c, 'sector')) perSector.set(c.sector, (perSector.get(c.sector) || 0) + 1);
+    if (matches(c, 'size')) perSize.set(c.sizeGroup, (perSize.get(c.sizeGroup) || 0) + 1);
+  }
   for (const s of SECTORS) {
-    sectorCounts.get(s.name).textContent = companies.filter((c) => c.sector === s.name && matches(c, 'sector')).length;
+    const n = perSector.get(s.key) || 0;
+    sectorCounts.get(s.key).textContent = fmt.format(n);
+    const chip = chipButtons.get(s.key);
+    const on = state.sectors.has(s.key) && state.sectors.size < SECTORS.length;
+    chip.classList.toggle('on', on);
+    chip.setAttribute('aria-pressed', String(state.sectors.has(s.key)));
+    chip.classList.toggle('empty', n === 0);
+    chip.classList.toggle('absent', !companies.some((c) => c.sector === s.key));
   }
-  for (const z of SIZES) {
-    sizeCounts.get(z.key).textContent = companies.filter((c) => c.sizeGroup === z.key && matches(c, 'size')).length;
-  }
+  chipButtons.get('*').classList.toggle('on', state.sectors.size === SECTORS.length);
+  for (const z of SIZES) sizeCounts.get(z.key).textContent = fmt.format(perSize.get(z.key) || 0);
 }
 
 function applyFilters() {
   visible = companies.filter((c) => matches(c));
+  filterVersion++;
   updateCounts();
   globe.update();
-  groups.render({ instant: false });
+  if (state.view === 'groups') groups.render({});
+  if (state.view === 'list') list.refresh();
   if (state.selected) renderPanel(state.selected);
 }
 
@@ -311,9 +423,9 @@ function resetFilterState() {
   document.querySelectorAll('#own-filters button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.own === 'All')));
 }
 
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 /* Legend                                                              */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 function buildLegend() {
   const sec = $('#legend-sectors');
   for (const s of SECTORS) {
@@ -329,9 +441,13 @@ function buildLegend() {
     li.append(dot, el('b', null, z.key), document.createTextNode(` — ${z.range}`));
     sz.append(li);
   }
+  const li = el('li', 'cluster-key');
+  li.append(el('span', 'cluster-dot', '12'), el('b', null, 'Group'), document.createTextNode(' — nearby companies; ring shows the mix of types'));
+  sz.append(li);
   const legend = $('#legend');
   const toggle = $('#legend-toggle');
-  if (window.innerWidth < 760) legend.classList.add('collapsed');
+  // The type chips already show the colours, so the full legend starts folded away.
+  legend.classList.add('collapsed');
   toggle.setAttribute('aria-expanded', String(!legend.classList.contains('collapsed')));
   toggle.addEventListener('click', () => {
     legend.classList.toggle('collapsed');
@@ -339,29 +455,46 @@ function buildLegend() {
   });
 }
 
-/* ------------------------------------------------------------------ */
-/* Side panel                                                          */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
+/* Side panel: company details or a list of companies in one place     */
+/* ================================================================== */
 const panel = $('#panel');
 const panelBody = $('#panel-body');
 
-function relatedButton(r) {
+function companyButton(r, note) {
   const b = el('button', 'link-btn');
   b.type = 'button';
-  b.append(swatch(r.sectorInfo.color), document.createTextNode(r.name));
-  if (!matches(r)) b.append(el('span', 'muted', ' (hidden by filters)'));
+  b.append(swatch(r.sectorInfo.color, r.sizeGroup === 'Unknown'), el('span', 'lb-name', r.name));
+  if (note) b.append(el('span', 'muted', note));
+  else if (!matches(r)) b.append(el('span', 'muted', ' (hidden by filters)'));
   b.addEventListener('click', () => focusCompany(r));
   return b;
 }
 
+function openPanel() {
+  panel.classList.add('open');
+  panel.setAttribute('aria-hidden', 'false');
+  panel.scrollTop = 0;
+  globe.render();
+}
+function closePanel() {
+  panel.classList.remove('open');
+  panel.setAttribute('aria-hidden', 'true');
+  state.selected = null;
+  globe.highlight();
+  groups.highlight();
+  list.highlight();
+}
+
 function renderPanel(c) {
   panelBody.replaceChildren();
+  if (sponsor?.company === c) panelBody.append(el('div', 'sponsor-tag', '★ Company of the day · Sponsored'));
   const chip = el('div', 'sector-chip');
-  chip.append(swatch(c.sectorInfo.color), document.createTextNode(c.sector));
+  chip.append(swatch(c.sectorInfo.color), document.createTextNode(c.sectorInfo.name));
   const h = el('h2', null, c.name);
   h.id = 'panel-title';
   panelBody.append(chip, h, el('p', 'industry', c.industry || 'Industry unknown'));
-  panelBody.append(el('p', 'desc', c.description || 'No description available.'));
+  panelBody.append(el('p', 'desc', c.description || `${c.industry ? `${c.industry} company` : 'Company'} based in ${c.city === 'Unknown' ? c.country : `${c.city}, ${c.country}`}.`));
 
   const dl = el('dl', 'facts');
   const row = (k, v) => {
@@ -376,43 +509,91 @@ function renderPanel(c) {
   row('Size group', c.sizeGroup === 'Unknown' ? 'Unknown' : `${c.sizeGroup} (${size.range})${c.employees == null ? ' — exact count unknown' : ''}`);
   row('Founded', c.founded ? String(c.founded) : 'Unknown');
   row('Listing', c.ownership === 'Public' ? 'Public (listed on a stock exchange)' : c.ownership === 'Private' ? 'Private (not listed)' : 'Unknown');
-
-  if (c.parentObj) row('Parent company', relatedButton(c.parentObj));
-  else row('Parent company', c.parent ? `${c.parent} (not in this map)` : 'None');
-
+  row('Parent company', c.parentObj ? companyButton(c.parentObj) : 'None in this map');
   if (c.children.length) {
     const box = el('div', 'related-list');
-    c.children.forEach((k) => box.append(relatedButton(k)));
-    row('Subsidiaries in this map', box);
+    c.children.slice(0, 12).forEach((k) => box.append(companyButton(k)));
+    if (c.children.length > 12) box.append(el('span', 'muted', `and ${c.children.length - 12} more`));
+    row(`Subsidiaries in this map (${c.children.length})`, box);
   }
-  row('Map position', `${c.lat.toFixed(2)}°, ${c.lon.toFixed(2)}° (HQ city)`);
+  row('Map position', `${c.lat.toFixed(2)}°, ${c.lon.toFixed(2)}°`);
   panelBody.append(dl);
 
+  const actions = el('div', 'panel-actions');
   if (c.url) {
-    const a = el('a', 'site-link', `Visit website — ${new URL(c.url).hostname.replace(/^www\./, '')} ↗`);
+    const a = el('a', 'site-link', `Website — ${new URL(c.url).hostname.replace(/^www\./, '')} ↗`);
     a.href = c.url;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    panelBody.append(a);
-  } else {
-    panelBody.append(el('p', 'muted', 'Website: Unknown'));
+    actions.append(a);
   }
+  if (state.view !== 'globe') {
+    const b = el('button', 'ghost-btn', 'Show on globe');
+    b.type = 'button';
+    b.addEventListener('click', () => { setView('globe'); globe.flyTo(c); });
+    actions.append(b);
+  }
+  panelBody.append(actions);
+  const src = el('p', 'source muted');
+  if (/^Q\d+$/.test(c.id)) {
+    src.append(document.createTextNode(c.checked ? 'Facts hand-checked · ' : 'Source: '));
+    const a = el('a', null, `Wikidata ${c.id}`);
+    a.href = `https://www.wikidata.org/wiki/${c.id}`;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    src.append(a);
+    if (c.wikipedia) src.append(document.createTextNode(` · Wikipedia articles in ${c.wikipedia} languages`));
+  } else {
+    src.textContent = 'Facts hand-checked from public sources.';
+  }
+  panelBody.append(src);
   if (!matches(c)) panelBody.append(el('p', 'muted note', 'This company is hidden by the current filters.'));
+}
+
+function sectorShares(members) {
+  const m = new Map();
+  members.forEach((c) => m.set(c.sector, (m.get(c.sector) || 0) + 1));
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+
+function renderClusterList(title, members) {
+  panelBody.replaceChildren();
+  const h = el('h2', null, title);
+  h.id = 'panel-title';
+  panelBody.append(h, el('p', 'industry', `${fmt.format(members.length)} companies, largest first`));
+  const bar = el('div', 'share-bar');
+  sectorShares(members).forEach(([key, n]) => {
+    const s = el('span');
+    s.style.background = SECTOR_BY_KEY.get(key).color;
+    s.style.flexGrow = String(n);
+    s.title = `${SECTOR_BY_KEY.get(key).name}: ${n}`;
+    bar.append(s);
+  });
+  panelBody.append(bar);
+  const ul = el('div', 'cluster-list');
+  const sorted = members.slice().sort((a, b) => b.importance - a.importance);
+  let shown = 0;
+  const more = el('button', 'ghost-btn', '');
+  more.type = 'button';
+  const addMore = () => {
+    sorted.slice(shown, shown + 100).forEach((c) => ul.append(companyButton(c, ` ${c.sectorInfo.short} · ${c.employees ? compact.format(c.employees) : '?'}`)));
+    shown = Math.min(sorted.length, shown + 100);
+    more.textContent = `Show more (${sorted.length - shown} left)`;
+    more.hidden = shown >= sorted.length;
+  };
+  more.addEventListener('click', addMore);
+  addMore();
+  panelBody.append(ul, more);
 }
 
 function selectCompany(c) {
   state.selected = c;
-  if (!c) {
-    panel.classList.remove('open');
-    panel.setAttribute('aria-hidden', 'true');
-  } else {
-    renderPanel(c);
-    panel.classList.add('open');
-    panel.setAttribute('aria-hidden', 'false');
-    panel.scrollTop = 0;
-  }
+  if (!c) { closePanel(); return; }
+  renderPanel(c);
+  openPanel();
   globe.highlight();
   groups.highlight();
+  list.highlight();
 }
 
 function focusCompany(c) {
@@ -423,43 +604,115 @@ function focusCompany(c) {
   }
   selectCompany(c);
   if (state.view === 'globe') globe.flyTo(c);
-  else {
-    state.path = [c.sector, c.sizeGroup];
-    groups.render({});
-  }
+  else if (state.view === 'groups') { state.path = [c.sector, c.sizeGroup]; groups.render({}); }
+  else list.scrollTo(c);
 }
+$('#panel-close').addEventListener('click', () => closePanel());
 
-$('#panel-close').addEventListener('click', () => selectCompany(null));
-
-/* ------------------------------------------------------------------ */
-/* Globe view                                                          */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
+/* Globe view: WebGL Earth + 2D overlay for borders, labels and dots   */
+/* ================================================================== */
 const globe = (() => {
-  const svg = select('#globe');
-  const projection = geoOrthographic().clipAngle(90).precision(0.6);
-  const path = geoPath(projection);
+  const view = $('#globe-view');
+  const overlay = $('#overlay');
+  const ctx = overlay.getContext('2d');
+  const projection = geoOrthographic().clipAngle(90).precision(0.4);
+  const path = geoPath(projection, ctx);
   const graticule = geoGraticule10();
-  const G = { w: 0, h: 0, base: 200, k: 1, rot: [-10, -22, 0], auto: !reducedMotion, lastK: -1, ox: 0, oy: 0 };
+  const G = { w: 0, h: 0, dpr: 1, base: 200, k: 1, rot: [-10, -25, 0], auto: !reducedMotion, ox: 0, oy: 0, prevT: null };
+  const earth = createEarthRenderer($('#earth'), readJson('earth-texture'), () => schedule());
+  if (!earth.ok) view.classList.add('no-webgl');
+  const selRing = $('#sel-ring');
+  const sponsorRing = $('#sponsor-ring');
 
-  const atmo = svg.append('circle').attr('class', 'atmo');
-  const sphere = svg.append('path').attr('class', 'sphere');
-  const grat = svg.append('path').attr('class', 'graticule');
-  const land = svg.append('path').attr('class', 'land');
-  const borders = svg.append('path').attr('class', 'borders');
-  const linkLayer = svg.append('g').attr('class', 'links');
-  const leaders = svg.append('path').attr('class', 'leaders');
-  const anchors = svg.append('path').attr('class', 'anchors');
-  const dotLayer = svg.append('g').attr('class', 'dots');
-  const ring = svg.append('circle').attr('class', 'sel-ring').attr('r', 0).style('display', 'none');
+  /* ---------- Clustering (cached per filter and zoom level) ---------- */
+  const levelFor = (k) => Math.max(0, Math.floor(2 * Math.log2(Math.max(1, k))));
+  let cache = { version: -1, levels: new Map(), groups: null, sorted: [] };
 
-  const landShape = WORLD.land;
-  const borderShape = WORLD.borders;
-  let dots = dotLayer.selectAll('g.dot');
-  let items = [];
+  function sortedVisible() {
+    if (cache.version !== filterVersion) {
+      cache = { version: filterVersion, levels: new Map(), groups: null, sorted: visible.slice().sort((a, b) => b.importance - a.importance) };
+    }
+    return cache.sorted;
+  }
 
-  // Pan and zoom: changing scale zooms; dragging at the same scale rotates.
+  // Greedy clustering on the sphere: the most important unassigned company starts a cluster
+  // and takes every unassigned company within the cluster radius.
+  function clustersAt(level) {
+    const pts = sortedVisible();
+    if (cache.levels.has(level)) return cache.levels.get(level);
+    const kLevel = Math.pow(2, level / 2);
+    const theta = CLUSTER_PX / (G.base * kLevel);
+    const chord = 2 * Math.sin(theta / 2);
+    const cell = chord;
+    const grid = new Map();
+    const key = (x, y, z) => `${x},${y},${z}`;
+    pts.forEach((c, i) => {
+      const k = key(Math.floor(c.vx / cell), Math.floor(c.vy / cell), Math.floor(c.vz / cell));
+      let arr = grid.get(k);
+      if (!arr) grid.set(k, (arr = []));
+      arr.push(i);
+    });
+    const taken = new Uint8Array(pts.length);
+    const out = [];
+    const c2 = chord * chord;
+    for (let i = 0; i < pts.length; i++) {
+      if (taken[i]) continue;
+      const s = pts[i];
+      taken[i] = 1;
+      const members = [s];
+      const gx = Math.floor(s.vx / cell), gy = Math.floor(s.vy / cell), gz = Math.floor(s.vz / cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+        const arr = grid.get(key(gx + dx, gy + dy, gz + dz));
+        if (!arr) continue;
+        for (const j of arr) {
+          if (taken[j]) continue;
+          const q = pts[j];
+          const ddx = q.vx - s.vx, ddy = q.vy - s.vy, ddz = q.vz - s.vz;
+          if (ddx * ddx + ddy * ddy + ddz * ddz <= c2) { taken[j] = 1; members.push(q); }
+        }
+      }
+      out.push({ seed: s, members, count: members.length, lat: s.lat, lon: s.lon, vx: s.vx, vy: s.vy, vz: s.vz, shares: members.length > 1 ? sectorShares(members) : null });
+    }
+    cache.levels.set(level, out);
+    return out;
+  }
+
+  // Companies sharing (almost) the same location: used to fan them out when zoomed in.
+  function locationGroups() {
+    sortedVisible();
+    if (cache.groups) return cache.groups;
+    const m = new Map();
+    for (const c of cache.sorted) {
+      const k = `${Math.round(c.lat * 40)},${Math.round(c.lon * 40)}`;
+      let g = m.get(k);
+      if (!g) m.set(k, (g = { seed: c, members: [], lat: c.lat, lon: c.lon, vx: c.vx, vy: c.vy, vz: c.vz }));
+      g.members.push(c);
+    }
+    cache.groups = [...m.values()];
+    return cache.groups;
+  }
+
+  /* ---------- Sprites for glowing dots ---------- */
+  const sprites = new Map();
+  function glowSprite(color) {
+    if (sprites.has(color)) return sprites.get(color);
+    const s = document.createElement('canvas');
+    s.width = s.height = 64;
+    const g = s.getContext('2d');
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, color + 'aa');
+    grad.addColorStop(0.35, color + '40');
+    grad.addColorStop(1, color + '00');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+    sprites.set(color, s);
+    return s;
+  }
+
+  /* ---------- Interaction ---------- */
   const zoomer = d3zoom()
-    .scaleExtent([0.75, 18])
+    .scaleExtent([0.8, K_MAX])
     .on('start', () => { G.auto = false; hideTip(); })
     .on('zoom', (ev) => {
       const t = ev.transform;
@@ -474,14 +727,59 @@ const globe = (() => {
       G.prevT = t;
       schedule();
     });
-  svg.call(zoomer).on('dblclick.zoom', null);
+  const overlaySel = select(overlay);
+  overlaySel.call(zoomer).on('dblclick.zoom', null);
 
   function syncZoom() {
     const t = zoomIdentity.scale(G.k);
-    svg.node().__zoom = t;
+    overlay.__zoom = t;
     G.prevT = t;
   }
 
+  let drawn = [];
+  function hitTest(clientX, clientY) {
+    const r = overlay.getBoundingClientRect();
+    const x = clientX - r.left, y = clientY - r.top;
+    const pad = coarsePointer ? 7 : 3;
+    for (let i = drawn.length - 1; i >= 0; i--) {
+      const d = drawn[i];
+      const dx = d.x - x, dy = d.y - y;
+      if (dx * dx + dy * dy <= (d.r + pad) * (d.r + pad)) return d;
+    }
+    return null;
+  }
+  overlay.addEventListener('pointermove', (ev) => {
+    if (ev.buttons) return;
+    const d = hitTest(ev.clientX, ev.clientY);
+    overlay.style.cursor = d ? 'pointer' : '';
+    if (!d || ev.pointerType === 'touch') { hideTip(); return; }
+    if (d.company) companyTip(ev.clientX, ev.clientY, d.company);
+    else {
+      const lines = d.cluster.shares.slice(0, 3).map(([k, n]) => `${SECTOR_BY_KEY.get(k).short}: ${fmt.format(n)}`);
+      showTip(ev.clientX, ev.clientY, `${fmt.format(d.cluster.count)} companies near ${d.cluster.seed.city}`,
+        SECTOR_BY_KEY.get(d.cluster.shares[0][0]).color, [...lines, 'Click to zoom in']);
+    }
+  });
+  overlay.addEventListener('pointerleave', hideTip);
+  overlay.addEventListener('click', (ev) => {
+    const d = hitTest(ev.clientX, ev.clientY);
+    if (!d) return;
+    G.auto = false;
+    hideTip();
+    if (d.company) { selectCompany(d.company); return; }
+    const cl = d.cluster;
+    const spread = cl.members.some((m) => Math.abs(m.lat - cl.lat) > 0.05 || Math.abs(m.lon - cl.lon) > 0.05);
+    if (spread && G.k < K_SPREAD / 2.4) {
+      flyToPoint(cl.lon, cl.lat, Math.min(K_MAX, G.k * 2.4));
+    } else {
+      state.selected = null;
+      renderClusterList(`Companies near ${cl.seed.city}, ${cl.seed.country}`, cl.members);
+      openPanel();
+      flyToPoint(cl.lon, cl.lat, Math.max(G.k, K_SPREAD));
+    }
+  });
+
+  /* ---------- Rendering ---------- */
   let pending = false;
   function schedule() {
     if (pending) return;
@@ -490,227 +788,435 @@ const globe = (() => {
   }
 
   function resize() {
-    const r = stage.getBoundingClientRect();
+    const r = view.getBoundingClientRect();
+    if (!r.width || !r.height) return;
     G.w = r.width;
     G.h = r.height;
-    G.base = Math.max(120, Math.min(G.w, G.h) * 0.42);
-    svg.attr('viewBox', `0 0 ${G.w} ${G.h}`);
+    G.dpr = Math.min(2, window.devicePixelRatio || 1);
+    const newBase = Math.max(110, Math.min(G.w, G.h) * 0.42);
+    if (Math.abs(newBase - G.base) > 1) cache.levels.clear();
+    G.base = newBase;
+    overlay.width = Math.round(G.w * G.dpr);
+    overlay.height = Math.round(G.h * G.dpr);
+    earth.resize(G.w, G.h, G.dpr);
     schedule();
   }
 
-  function radiusScale() { return Math.max(0.85, Math.min(1.9, 0.8 + 0.22 * Math.sqrt(G.k))); }
+  const textWidths = new Map();
+  function measure(text, font) {
+    const key = font + '|' + text;
+    let w = textWidths.get(key);
+    if (w == null) {
+      ctx.font = font;
+      w = ctx.measureText(text).width;
+      if (textWidths.size > 5000) textWidths.clear();
+      textWidths.set(key, w);
+    }
+    return w;
+  }
 
-  function update() {
-    items = visible;
-    dots = dotLayer.selectAll('g.dot').data(items, (d) => d.id).join((enter) => {
-      const g = enter.append('g')
-        .attr('class', (d) => 'dot' + (d.sizeGroup === 'Unknown' ? ' hollow' : ''))
-        .attr('role', 'button')
-        .attr('aria-label', (d) => `${d.name}, ${d.sector}, ${d.city}`);
-      g.append('circle').attr('class', 'halo').attr('fill', (d) => d.sectorInfo.color);
-      g.append('circle').attr('class', 'core')
-        .attr('fill', (d) => (d.sizeGroup === 'Unknown' ? 'transparent' : d.sectorInfo.color))
-        .attr('stroke', (d) => (d.sizeGroup === 'Unknown' ? d.sectorInfo.color : null));
-      g.append('circle').attr('class', 'hit');
-      g.on('pointerenter', (ev, d) => { if (ev.pointerType !== 'touch') companyTip(ev, d); })
-        .on('pointermove', moveTip)
-        .on('pointerleave', hideTip)
-        .on('click', (ev, d) => { ev.stopPropagation(); G.auto = false; hideTip(); selectCompany(d); });
-      return g;
-    });
-    G.lastK = -1;
-    schedule();
+  const zoomFactor = () => Math.max(0.9, Math.min(1.55, 0.9 + 0.11 * Math.log2(Math.max(1, G.k))));
+  const companyR = (c) => SIZE_BY_KEY.get(c.sizeGroup).r * zoomFactor();
+  // Group circles are a little smaller on phones so neighbours do not crowd each other.
+  const clusterR = (n) => (G.w < 600 ? 0.78 : 1) * Math.min(24, 8 + 3.2 * Math.log2(n));
+  function viewVector() {
+    const lam = -G.rot[0] * DEG, phi = -G.rot[1] * DEG;
+    return [Math.cos(phi) * Math.cos(lam), Math.cos(phi) * Math.sin(lam), Math.sin(phi)];
   }
 
   function layout() {
-    const center = [-G.rot[0], -G.rot[1]];
-    const rs = radiusScale();
-    const gap = coarsePointer ? 6 : 2.5;
-    const list = [];
-    for (const c of items) {
-      if (geoDistance([c.lon, c.lat], center) > Math.PI / 2 - 0.03) { c._vis = false; continue; }
-      const p = projection([c.lon, c.lat]);
-      const a = c.id * 2.399963; // golden-angle seed separates identical points deterministically
-      c._vis = true;
-      c._ax = p[0]; c._ay = p[1];
-      c._x = p[0] + Math.cos(a) * 0.4;
-      c._y = p[1] + Math.sin(a) * 0.4;
-      c._r = SIZE_BY_KEY.get(c.sizeGroup).r * rs;
-      list.push(c);
+    const [Vx, Vy, Vz] = viewVector();
+    const facing = (o) => o.vx * Vx + o.vy * Vy + o.vz * Vz;
+    const onScreen = (p, m) => p[0] > -m && p[0] < G.w + m && p[1] > -m && p[1] < G.h + m;
+    const items = [];
+    const gap = coarsePointer ? 5 : 2;
+
+    if (G.k < K_SPREAD) {
+      for (const cl of clustersAt(levelFor(G.k))) {
+        if (facing(cl) < 0.03) continue;
+        const p = projection([cl.lon, cl.lat]);
+        if (!p || !onScreen(p, 40)) continue;
+        const single = cl.count === 1;
+        items.push({ ax: p[0], ay: p[1], x: p[0], y: p[1], r: single ? companyR(cl.seed) : clusterR(cl.count),
+          company: single ? cl.seed : null, cluster: single ? null : cl, imp: cl.seed.importance * (single ? 1 : 1.2) });
+      }
+      relax(items, (d) => d.r + gap / 2, 12);
+    } else {
+      // Fan out companies that share a location (sunflower pattern), then push the groups apart.
+      const groupsOut = [];
+      const s = (2 * 5.2 * zoomFactor() + gap) / 1.7;
+      for (const g of locationGroups()) {
+        if (facing(g) < 0.03) continue;
+        const p = projection([g.lon, g.lat]);
+        if (!p || !onScreen(p, 400)) continue;
+        groupsOut.push({ g, x: p[0], y: p[1], ax: p[0], ay: p[1], R: s * Math.sqrt(g.members.length) + 6 });
+      }
+      relax(groupsOut, (o) => o.R, 24);
+      for (const o of groupsOut) {
+        o.g.members.forEach((c, i) => {
+          const rr = s * Math.sqrt(i), a = i * 2.399963;
+          const x = o.x + rr * Math.cos(a), y = o.y + rr * Math.sin(a);
+          if (x < -20 || y < -20 || x > G.w + 20 || y > G.h + 20) return;
+          items.push({ ax: o.ax, ay: o.ay, x, y, r: companyR(c), company: c, cluster: null, imp: c.importance, lead: i === 0 });
+        });
+      }
+      // The fan spacing assumes average dot sizes; separate any big dots that still touch.
+      relax(items, (d) => d.r + gap / 2, 10);
     }
-    // Spread out overlapping dots so each one stays clickable.
-    for (let it = 0; it < 60; it++) {
+    return items;
+  }
+
+  // Push overlapping circles apart (sweep along x), a few passes.
+  function relax(list, radius, passes) {
+    for (let it = 0; it < passes; it++) {
       let moved = false;
-      list.sort((a, b) => a._x - b._x);
+      list.sort((a, b) => a.x - b.x);
       for (let i = 0; i < list.length; i++) {
-        const a = list[i];
+        const a = list[i], ra = radius(a);
         for (let j = i + 1; j < list.length; j++) {
-          const b = list[j];
-          const min = a._r + b._r + gap;
-          if (b._x - a._x > min) break;
-          let dx = b._x - a._x, dy = b._y - a._y;
+          const b = list[j], rb = radius(b);
+          const min = ra + rb;
+          if (b.x - a.x > min) break;
+          let dx = b.x - a.x, dy = b.y - a.y;
+          if (!dx && !dy) { dx = 0.01 * (j % 2 ? 1 : -1); dy = 0.01; }
           const d2 = dx * dx + dy * dy;
           if (d2 < min * min) {
-            const d = Math.sqrt(d2) || 0.01;
-            const push = (min - d) / 2 / d + 0.001;
+            const d = Math.sqrt(d2);
+            const push = (min - d) / 2 / d + 0.0005;
             dx *= push; dy *= push;
-            a._x -= dx; a._y -= dy; b._x += dx; b._y += dy;
+            a.x -= dx; a.y -= dy; b.x += dx; b.y += dy;
             moved = true;
           }
         }
       }
       if (!moved) break;
     }
-    return list;
   }
 
   function render() {
+    if (state.view !== 'globe' || !G.w) return;
     // Keep the globe in the free area when the details panel covers part of the stage.
     let tx = 0, ty = 0;
-    if (state.selected && panel.classList.contains('open')) {
-      if (G.w > 760) tx = -Math.min(380, G.w) / 2;
-      else ty = -Math.min(panel.offsetHeight, G.h * 0.64) / 2;
+    if (panel.classList.contains('open')) {
+      if (G.w > 760) tx = -Math.min(390, G.w) / 2;
+      else ty = -Math.min(panel.offsetHeight, G.h * 0.62) / 2;
     }
-    G.ox += (tx - G.ox) * (reducedMotion ? 1 : 0.18);
-    G.oy += (ty - G.oy) * (reducedMotion ? 1 : 0.18);
-    if (Math.abs(tx - G.ox) > 0.5 || Math.abs(ty - G.oy) > 0.5) schedule();
-    else { G.ox = tx; G.oy = ty; }
-    const cx = G.w / 2 + G.ox, cy = G.h / 2 + G.oy;
-    projection.translate([cx, cy]).scale(G.base * G.k).rotate(G.rot);
-    const R = G.base * G.k;
-    atmo.attr('cx', cx).attr('cy', cy).attr('r', R * 1.09);
-    sphere.attr('d', path({ type: 'Sphere' }));
-    grat.attr('d', path(graticule));
-    land.attr('d', path(landShape));
-    borders.attr('d', path(borderShape));
+    G.ox += (tx - G.ox) * (reducedMotion ? 1 : 0.2);
+    G.oy += (ty - G.oy) * (reducedMotion ? 1 : 0.2);
+    if (Math.abs(tx - G.ox) > 0.5 || Math.abs(ty - G.oy) > 0.5) schedule(); else { G.ox = tx; G.oy = ty; }
+    const cx = G.w / 2 + G.ox, cy = G.h / 2 + G.oy, R = G.base * G.k;
+    projection.translate([cx, cy]).scale(R).rotate(G.rot);
 
-    layout();
-    const rs = radiusScale();
-    if (rs !== G.lastK) {
-      G.lastK = rs;
-      const gap = coarsePointer ? 6 : 2.5;
-      dots.each(function (d) {
-        const r = SIZE_BY_KEY.get(d.sizeGroup).r * rs;
-        const g = select(this);
-        g.select('.halo').attr('r', r * 2.3);
-        g.select('.core').attr('r', r);
-        g.select('.hit').attr('r', r + gap / 2 + (coarsePointer ? 4 : 1));
-      });
-    }
-    let lead = '', anc = '';
-    dots.each(function (d) {
-      if (!d._vis) { this.style.display = 'none'; return; }
-      this.style.display = '';
-      this.setAttribute('transform', `translate(${d._x.toFixed(1)},${d._y.toFixed(1)})`);
-      if (Math.hypot(d._x - d._ax, d._y - d._ay) > d._r * 0.8) {
-        lead += `M${d._ax.toFixed(1)},${d._ay.toFixed(1)}L${d._x.toFixed(1)},${d._y.toFixed(1)}`;
-        anc += `M${(d._ax - 1.3).toFixed(1)},${d._ay.toFixed(1)}a1.3,1.3 0 1,0 2.6,0a1.3,1.3 0 1,0 -2.6,0`;
-      }
+    earth.draw(cx, cy, R, G.rot, G.k);
+    ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+    ctx.clearRect(0, 0, G.w, G.h);
+    if (!earth.ok) drawVectorEarth();
+
+    // Country borders (detailed outlines once zoomed in).
+    const detailed = G.k >= 3;
+    // Angular radius of the part of the globe that can be on screen, around the view centre.
+    const reach = Math.max(Math.hypot(cx, cy), Math.hypot(G.w - cx, cy), Math.hypot(cx, G.h - cy), Math.hypot(G.w - cx, G.h - cy));
+    const cone = reach >= R ? Math.PI / 2 : Math.asin(reach / R);
+    const [vx0, vy0, vz0] = viewVector();
+    const visibleLines = (chunks) => ({
+      type: 'MultiLineString',
+      coordinates: chunks.filter((c) => Math.acos(Math.max(-1, Math.min(1, c.x * vx0 + c.y * vy0 + c.z * vz0))) <= cone + c.rad + 0.01).map((c) => c.pts)
     });
-    leaders.attr('d', lead || null);
-    anchors.attr('d', anc || null);
-    drawSelection();
-  }
-
-  function drawSelection() {
-    const s = state.selected;
-    if (!s || !items.includes(s) || !s._vis) {
-      ring.style('display', 'none');
-    } else {
-      ring.style('display', null).attr('cx', s._x).attr('cy', s._y).attr('r', s._r + 5)
-        .attr('stroke', s.sectorInfo.color);
+    ctx.beginPath();
+    path(detailed ? visibleLines(DETAIL_CHUNKS.borders50) : WORLD.borders110);
+    ctx.lineWidth = detailed ? 0.9 : 0.7;
+    ctx.strokeStyle = 'rgba(232,240,255,0.5)';
+    ctx.stroke();
+    if (detailed && WORLD.coast50) {
+      ctx.beginPath();
+      path(visibleLines(DETAIL_CHUNKS.coast50));
+      ctx.lineWidth = 0.7;
+      ctx.strokeStyle = 'rgba(170,205,255,0.35)';
+      ctx.stroke();
     }
-    const rel = s && items.includes(s) ? relatedOf(s).filter((r) => items.includes(r)) : [];
-    const links = rel.map((r) => {
-      let d;
-      if (s._vis && r._vis) {
-        const mx = (s._x + r._x) / 2, my = (s._y + r._y) / 2;
-        const dx = r._x - s._x, dy = r._y - s._y;
-        const len = Math.hypot(dx, dy) || 1;
-        const lift = Math.min(120, 12 + len * 0.25);
-        // Bend the curve away from the globe's centre so it reads as an arc.
-        let nx = -dy / len, ny = dx / len;
-        if ((mx - G.w / 2 - G.ox) * nx + (my - G.h / 2 - G.oy) * ny < 0) { nx = -nx; ny = -ny; }
-        d = `M${s._x},${s._y}Q${mx + nx * lift},${my + ny * lift} ${r._x},${r._y}`;
+
+    const items = layout();
+    // Selected, related and sponsored companies are always drawn as individual dots on top.
+    const byCompany = new Map();
+    for (const d of items) if (d.company) byCompany.set(d.company, d);
+    const [Vx, Vy, Vz] = viewVector();
+    const extras = [state.selected, ...relatedOf(state.selected), sponsor?.company].filter((c) => c && matches(c));
+    for (const c of extras) {
+      if (byCompany.has(c) || c.vx * Vx + c.vy * Vy + c.vz * Vz < 0.02) continue;
+      const p = projection([c.lon, c.lat]);
+      if (!p) continue;
+      const d = { ax: p[0], ay: p[1], x: p[0], y: p[1], r: companyR(c), company: c, cluster: null, imp: Infinity };
+      items.push(d);
+      byCompany.set(c, d);
+    }
+
+    drawLinks(byCompany);
+    drawItems(items);
+    drawLabels(items, Vx, Vy, Vz);
+    drawn = items;
+    placeRing(selRing, state.selected && byCompany.get(state.selected));
+    placeRing(sponsorRing, sponsor?.company && byCompany.get(sponsor.company));
+  }
+
+  function drawVectorEarth() {
+    ctx.beginPath();
+    path({ type: 'Sphere' });
+    ctx.fillStyle = '#0b1d3a';
+    ctx.fill();
+    ctx.beginPath();
+    path(graticule);
+    ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+    ctx.lineWidth = 0.6;
+    ctx.stroke();
+    ctx.beginPath();
+    path(WORLD.land110);
+    ctx.fillStyle = '#29415f';
+    ctx.fill();
+  }
+
+  function drawItems(items) {
+    items.sort((a, b) => (a.imp === Infinity) - (b.imp === Infinity) || b.imp - a.imp);
+    // Leader lines from moved dots back to their true location.
+    ctx.beginPath();
+    for (const d of items) {
+      if (d.lead === false) continue;
+      const off = Math.hypot(d.x - d.ax, d.y - d.ay);
+      if (off > d.r * 0.9) { ctx.moveTo(d.ax, d.ay); ctx.lineTo(d.x, d.y); }
+    }
+    ctx.strokeStyle = 'rgba(226,232,240,0.3)';
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+    // Glow (sprites) under everything.
+    ctx.globalCompositeOperation = 'lighter';
+    for (const d of items) {
+      const color = d.company ? d.company.sectorInfo.color : SECTOR_BY_KEY.get(d.cluster.shares[0][0]).color;
+      const g = d.r * (d.company ? 2.6 : 1.8);
+      ctx.drawImage(glowSprite(color), d.x - g, d.y - g, g * 2, g * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    for (const d of items) {
+      if (d.company) {
+        const c = d.company;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        if (c.sizeGroup === 'Unknown') {
+          ctx.fillStyle = 'rgba(6,12,24,0.75)';
+          ctx.fill();
+          ctx.lineWidth = 1.7;
+          ctx.strokeStyle = c.sectorInfo.color;
+        } else {
+          ctx.fillStyle = c.sectorInfo.color;
+          ctx.fill();
+          ctx.lineWidth = 0.8;
+          ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        }
+        ctx.stroke();
       } else {
-        d = path({ type: 'LineString', coordinates: [[s.lon, s.lat], [r.lon, r.lat]] });
+        const cl = d.cluster;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(7,13,27,0.88)';
+        ctx.fill();
+        let a0 = -Math.PI / 2;
+        const lw = Math.max(2.5, d.r * 0.24);
+        ctx.lineWidth = lw;
+        for (const [key, n] of cl.shares) {
+          const a1 = a0 + (n / cl.count) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r - lw / 2, a0, a1);
+          ctx.strokeStyle = SECTOR_BY_KEY.get(key).color;
+          ctx.stroke();
+          a0 = a1;
+        }
+        ctx.fillStyle = '#fff';
+        ctx.font = `650 ${d.r > 14 ? 11 : 9.5}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cl.count >= 1000 ? compact.format(cl.count) : String(cl.count), d.x, d.y + 0.5);
       }
-      return { id: `${s.id}-${r.id}`, d, color: s.sectorInfo.color };
-    }).filter((l) => l.d);
-    linkLayer.selectAll('path').data(links, (l) => l.id).join('path')
-      .attr('class', 'link').attr('d', (l) => l.d).attr('stroke', (l) => l.color);
+    }
   }
 
-  function highlight() {
+  function drawLabels(items, Vx, Vy, Vz) {
+    // The banner and type chips float over the globe: keep labels out from under them.
+    const base = overlay.getBoundingClientRect();
+    const placed = ['#sponsor', '#quick-chips'].map((s) => document.querySelector(s))
+      .filter((n) => n && !n.hidden && n.offsetParent)
+      .map((n) => { const b = n.getBoundingClientRect(); return { x: b.left - base.left, y: b.top - base.top, w: b.width, h: b.height }; });
+    const fits = (r) => {
+      if (r.x < 4 || r.y < 4 || r.x + r.w > G.w - 4 || r.y + r.h > G.h - 4) return false;
+      for (const q of placed) if (r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y) return false;
+      return true;
+    };
+    // Dots are obstacles for labels (checked with a coarse grid).
+    const CELL = 24;
+    const grid = new Map();
+    for (const d of items) {
+      for (let gx = Math.floor((d.x - d.r) / CELL); gx <= Math.floor((d.x + d.r) / CELL); gx++) {
+        for (let gy = Math.floor((d.y - d.r) / CELL); gy <= Math.floor((d.y + d.r) / CELL); gy++) {
+          const k = gx * 10000 + gy;
+          let a = grid.get(k);
+          if (!a) grid.set(k, (a = []));
+          a.push(d);
+        }
+      }
+    }
+    const hitsDot = (r, self) => {
+      for (let gx = Math.floor(r.x / CELL); gx <= Math.floor((r.x + r.w) / CELL); gx++) {
+        for (let gy = Math.floor(r.y / CELL); gy <= Math.floor((r.y + r.h) / CELL); gy++) {
+          const a = grid.get(gx * 10000 + gy);
+          if (a) for (const d of a) if (d !== self && d.x + d.r > r.x && d.x - d.r < r.x + r.w && d.y + d.r > r.y && d.y - d.r < r.y + r.h) return true;
+        }
+      }
+      return false;
+    };
+    const labels = [];
+    const maxLabels = G.w < 600 ? 35 : 110;
+    const ranked = items.slice().sort((a, b) => b.imp - a.imp);
+    for (const d of ranked) {
+      if (labels.length >= maxLabels) break;
+      const big = d.company ? d.company.sizeGroup === 'Giant' || d.imp === Infinity : true;
+      const text = d.company ? d.company.name : `${d.cluster.seed.name} +${fmt.format(d.cluster.count - 1)}`;
+      const font = `${big ? 650 : 500} ${big ? 12 : 11}px system-ui, sans-serif`;
+      const w = measure(text, font);
+      const r = { x: d.x + d.r + 4, y: d.y - 7, w: w + 2, h: 14 };
+      if (!fits(r) || hitsDot(r, d)) {
+        r.x = d.x - d.r - 4 - r.w;
+        if (!fits(r) || hitsDot(r, d)) continue;
+      }
+      placed.push(r);
+      labels.push({ text, x: r.x + 1, y: d.y, font, color: d.company ? '#f8fafc' : '#cbd5e1' });
+    }
+    // Country names in the space that is left, largest countries first.
+    const R = G.base * G.k;
+    const countryLabels = [];
+    for (const [name, lon, lat, area] of WORLD.labels) {
+      const size = Math.sqrt(area) * R;
+      if (size < 34) continue;
+      const a = lat * DEG, b = lon * DEG;
+      if (Math.cos(a) * Math.cos(b) * Vx + Math.cos(a) * Math.sin(b) * Vy + Math.sin(a) * Vz < 0.2) continue;
+      const p = projection([lon, lat]);
+      if (!p) continue;
+      const fs = Math.max(9.5, Math.min(16, size / 8));
+      const text = name.toUpperCase();
+      const font = `650 ${fs.toFixed(1)}px system-ui, sans-serif`;
+      const w = measure(text, font) + text.length * 1.4;
+      const r = { x: p[0] - w / 2, y: p[1] - fs / 2, w, h: fs };
+      if (!fits(r)) continue;
+      placed.push(r);
+      countryLabels.push({ text, font, x: p[0], y: p[1] });
+    }
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.textAlign = 'center';
+    const spacing = 'letterSpacing' in ctx;
+    if (spacing) ctx.letterSpacing = '1.4px';
+    for (const l of countryLabels) {
+      ctx.font = l.font;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(2,8,22,0.7)';
+      ctx.strokeText(l.text, l.x, l.y);
+      ctx.fillStyle = 'rgba(220,232,255,0.82)';
+      ctx.fillText(l.text, l.x, l.y);
+    }
+    if (spacing) ctx.letterSpacing = '0px';
+    ctx.textAlign = 'left';
+    for (const l of labels) {
+      ctx.font = l.font;
+      ctx.lineWidth = 3.4;
+      ctx.strokeStyle = 'rgba(2,8,20,0.92)';
+      ctx.strokeText(l.text, l.x, l.y);
+      ctx.fillStyle = l.color;
+      ctx.fillText(l.text, l.x, l.y);
+    }
+  }
+
+  function drawLinks(byCompany) {
     const s = state.selected;
-    const rel = new Set(relatedOf(s));
-    dots.classed('selected', (d) => d === s).classed('related', (d) => rel.has(d));
-    if (s) G.auto = false;
-    drawSelection();
-    schedule();
+    if (!s || !byCompany.has(s)) return;
+    const a = byCompany.get(s);
+    ctx.save();
+    ctx.setLineDash([6, 5]);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = s.sectorInfo.color;
+    ctx.shadowColor = s.sectorInfo.color;
+    ctx.shadowBlur = 6;
+    for (const r of relatedOf(s)) {
+      const b = byCompany.get(r);
+      ctx.beginPath();
+      if (b) {
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        let nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+        if ((mx - G.w / 2 - G.ox) * nx + (my - G.h / 2 - G.oy) * ny < 0) { nx = -nx; ny = -ny; }
+        const lift = Math.min(140, 14 + len * 0.25);
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(mx + nx * lift, my + ny * lift, b.x, b.y);
+      } else if (matches(r)) {
+        path({ type: 'LineString', coordinates: [[s.lon, s.lat], [r.lon, r.lat]] });
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
-  function flyTo(c, kTarget) {
-    G.auto = false;
-    const r0 = G.rot.slice();
-    const k0 = G.k;
-    const dl = ((-c.lon - r0[0] + 540) % 360) - 180;
-    const k1 = kTarget ?? Math.max(G.k, 2.6);
-    const p1 = -c.lat;
-    svg.interrupt('fly').transition('fly').duration(reducedMotion ? 0 : 1100).ease(easeCubicInOut)
-      .tween('fly', () => (t) => {
-        G.rot = [r0[0] + dl * t, r0[1] + (p1 - r0[1]) * t, 0];
-        G.k = k0 + (k1 - k0) * t;
-        syncZoom();
-        render();
-      });
+  function placeRing(node, d) {
+    if (!d) { node.hidden = true; return; }
+    node.hidden = false;
+    const size = d.r * 2 + 12;
+    node.style.width = node.style.height = `${size}px`;
+    node.style.transform = `translate(${d.x - size / 2}px, ${d.y - size / 2}px)`;
   }
 
-  function reset() {
-    svg.interrupt('fly');
+  /* ---------- Camera ---------- */
+  function animate(r1, k1, duration, done) {
     const r0 = G.rot.slice(), k0 = G.k;
-    const target = [-10, -22];
-    const dl = ((target[0] - r0[0] + 540) % 360) - 180;
-    svg.transition('fly').duration(reducedMotion ? 0 : 900).ease(easeCubicInOut)
+    const dl = ((r1[0] - r0[0] + 540) % 360) - 180;
+    const hop = Math.min(0.45, Math.abs(dl) / 400 + Math.abs(r1[1] - r0[1]) / 300);
+    overlaySel.interrupt('fly').transition('fly').duration(reducedMotion ? 0 : duration).ease(easeCubicInOut)
       .tween('fly', () => (t) => {
-        G.rot = [r0[0] + dl * t, r0[1] + (target[1] - r0[1]) * t, 0];
-        G.k = k0 + (1 - k0) * t;
+        G.rot = [r0[0] + dl * t, r0[1] + (r1[1] - r0[1]) * t, 0];
+        // Pull back a little mid-flight on long trips, like a camera arc.
+        G.k = Math.exp(Math.log(k0) + (Math.log(k1) - Math.log(k0)) * t) * (1 - hop * Math.sin(Math.PI * t));
         syncZoom();
         render();
       })
-      .on('end', () => { G.auto = !reducedMotion; });
+      .on('end', () => { if (done) done(); });
   }
-
-  function zoomBy(f) {
-    svg.transition().duration(reducedMotion ? 0 : 300).call(zoomer.scaleBy, f);
-  }
+  function flyToPoint(lon, lat, k) { G.auto = false; animate([-lon, -lat], k, 1200); }
+  function flyTo(c, k) { flyToPoint(c.lon, c.lat, k ?? Math.max(G.k, 7)); }
+  function reset() { animate([-10, -25], 1, 900, () => { G.auto = !reducedMotion; }); }
+  function zoomBy(f) { overlaySel.transition().duration(reducedMotion ? 0 : 300).call(zoomer.scaleBy, f); }
+  $('#zoom-in').addEventListener('click', () => zoomBy(1.8));
+  $('#zoom-out').addEventListener('click', () => zoomBy(1 / 1.8));
 
   // Slow auto-rotation until the user interacts.
   let last = 0;
   timer((elapsed) => {
-    const dt = elapsed - last;
+    const dt = Math.min(64, elapsed - last);
     last = elapsed;
     if (!G.auto || state.view !== 'globe' || document.hidden) return;
-    G.rot[0] += dt * 0.004;
+    G.rot[0] += dt * 0.0045;
     schedule();
   });
 
-  $('#zoom-in').addEventListener('click', () => zoomBy(1.6));
-  $('#zoom-out').addEventListener('click', () => zoomBy(1 / 1.6));
+  function update() { schedule(); }
+  function highlight() { if (state.selected) G.auto = false; schedule(); }
 
-  return { resize, update, render: schedule, renderNow: render, highlight, flyTo, reset, G, items: () => items };
+  return { resize, update, render: schedule, renderNow: render, highlight, flyTo, flyToPoint, reset, G, drawn: () => drawn, clustersAt, levelFor, earth };
 })();
 
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 /* Groups (bubble) view                                                */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 const groups = (() => {
   const svg = select('#bubbles');
   const linkLayer = svg.append('g').attr('class', 'links');
   const layer = svg.append('g');
   const crumbs = $('#breadcrumb');
   const empty = $('#groups-empty');
-  const B = { w: 0, h: 0, nodes: [] };
+  const B = { w: 0, h: 0, nodes: [], hiddenCount: 0 };
+  const COMPANY_CAP = 250;
   const TYPICAL = { Giant: 450, Large: 180, Medium: 60, Small: 20, Unknown: 90 };
 
   function resize() {
@@ -723,20 +1229,20 @@ const groups = (() => {
   function nodesFor(pathArr) {
     const [sec, size] = pathArr;
     if (!sec) {
-      return SECTORS.map((s) => {
-        const count = visible.filter((c) => c.sector === s.name).length;
-        return { kind: 'sector', id: `s:${s.name}`, label: s.name, sector: s.name, color: s.color, count, value: count };
-      }).filter((n) => n.count > 0);
+      const counts = new Map();
+      visible.forEach((c) => counts.set(c.sector, (counts.get(c.sector) || 0) + 1));
+      return SECTORS.filter((s) => counts.get(s.key)).map((s) => ({ kind: 'sector', id: `s:${s.key}`, label: s.name, sector: s.key, color: s.color, count: counts.get(s.key), value: counts.get(s.key) }));
     }
     if (!size) {
-      const color = SECTOR_BY_NAME.get(sec).color;
-      return SIZES.map((z) => {
-        const count = visible.filter((c) => c.sector === sec && c.sizeGroup === z.key).length;
-        return { kind: 'size', id: `z:${sec}:${z.key}`, label: z.key, sub: z.range, sector: sec, size: z.key, color, count, value: count };
-      }).filter((n) => n.count > 0);
+      const color = SECTOR_BY_KEY.get(sec).color;
+      const counts = new Map();
+      visible.forEach((c) => { if (c.sector === sec) counts.set(c.sizeGroup, (counts.get(c.sizeGroup) || 0) + 1); });
+      return SIZES.filter((z) => counts.get(z.key)).map((z) => ({ kind: 'size', id: `z:${sec}:${z.key}`, label: z.key, sub: z.range, sector: sec, size: z.key, color, count: counts.get(z.key), value: counts.get(z.key) }));
     }
-    return visible.filter((c) => c.sector === sec && c.sizeGroup === size).map((c) => ({
-      kind: 'company', id: `c:${c.id}`, label: c.name, company: c, color: c.sectorInfo.color,
+    const all = visible.filter((c) => c.sector === sec && c.sizeGroup === size).sort((a, b) => b.importance - a.importance);
+    B.hiddenCount = Math.max(0, all.length - COMPANY_CAP);
+    return all.slice(0, COMPANY_CAP).map((c) => ({
+      kind: 'company', id: `c:${c.idx}`, label: c.name, company: c, color: c.sectorInfo.color,
       value: c.employees ? Math.sqrt(c.employees) : TYPICAL[c.sizeGroup]
     }));
   }
@@ -761,12 +1267,13 @@ const groups = (() => {
 
   function renderCrumbs() {
     crumbs.replaceChildren();
-    const parts = [{ label: `All sectors (${visible.length})`, path: [] }];
+    const parts = [{ label: `All types (${fmt.format(visible.length)})`, path: [] }];
     if (state.path[0]) {
-      parts.push({ label: `${state.path[0]} (${visible.filter((c) => c.sector === state.path[0]).length})`, path: [state.path[0]], color: SECTOR_BY_NAME.get(state.path[0]).color });
+      const s = SECTOR_BY_KEY.get(state.path[0]);
+      parts.push({ label: `${s.name} (${fmt.format(visible.filter((c) => c.sector === s.key).length)})`, path: [s.key], color: s.color });
     }
     if (state.path[1]) {
-      parts.push({ label: `${state.path[1]} (${visible.filter((c) => c.sector === state.path[0] && c.sizeGroup === state.path[1]).length})`, path: state.path.slice() });
+      parts.push({ label: `${state.path[1]} (${fmt.format(visible.filter((c) => c.sector === state.path[0] && c.sizeGroup === state.path[1]).length)})`, path: state.path.slice() });
     }
     parts.forEach((p, i) => {
       if (i > 0) crumbs.append(el('span', 'sep', '›'));
@@ -785,15 +1292,17 @@ const groups = (() => {
 
   function render(opts = {}) {
     if (!B.w) resize();
-    // Step back up if the current level has become empty after filtering.
     while (state.path.length && nodesFor(state.path).length === 0) state.path = state.path.slice(0, -1);
     renderCrumbs();
+    B.hiddenCount = 0;
     const nodes = nodesFor(state.path);
     empty.hidden = nodes.length > 0;
+    const capNote = $('#groups-cap');
+    capNote.hidden = !B.hiddenCount;
+    capNote.textContent = B.hiddenCount ? `Showing the ${COMPANY_CAP} largest. ${fmt.format(B.hiddenCount)} more are in the List view.` : '';
     const level = state.path.length;
     const root = hierarchy({ children: nodes }).sum((d) => d.value || 0).sort((a, b) => b.value - a.value);
-    const pad = level === 2 ? 4 : 10;
-    pack().size([Math.max(10, B.w - 16), Math.max(10, B.h - 16)]).padding(pad)(root);
+    pack().size([Math.max(10, B.w - 16), Math.max(10, B.h - 16)]).padding(level === 2 ? 3 : 10)(root);
     const leaves = (root.children || []).map((d) => ({ ...d.data, x: d.x + 8, y: d.y + 8, r: d.r }));
     B.nodes = leaves;
 
@@ -803,18 +1312,14 @@ const groups = (() => {
 
     const sel = layer.selectAll('g.bubble').data(leaves, (d) => d.id);
     sel.exit().interrupt().transition().duration(dur * 0.6).style('opacity', 0)
-      .attr('transform', function (d) {
-        const dx = (d.x - cx) * 0.4, dy = (d.y - cy) * 0.4;
-        return opts.from === 'up' ? `translate(${d.x},${d.y}) scale(0.4)` : `translate(${d.x + dx},${d.y + dy}) scale(1.3)`;
-      }).remove();
+      .attr('transform', (d) => (opts.from === 'up' ? `translate(${d.x},${d.y}) scale(0.4)` : `translate(${d.x + (d.x - cx) * 0.4},${d.y + (d.y - cy) * 0.4}) scale(1.3)`))
+      .remove();
 
     const enter = sel.enter().append('g')
       .attr('class', (d) => `bubble ${d.kind}` + (d.kind === 'company' && d.company.sizeGroup === 'Unknown' ? ' hollow' : ''))
       .attr('role', 'button')
       .attr('tabindex', 0)
-      .attr('aria-label', (d) => (d.kind === 'company'
-        ? `${d.label}, ${d.company.sector}, ${d.company.sizeGroup}`
-        : `${d.label}: ${d.count} companies`))
+      .attr('aria-label', (d) => (d.kind === 'company' ? `${d.label}, ${d.company.sectorInfo.name}, ${d.company.sizeGroup}` : `${d.label}: ${d.count} companies`))
       .attr('transform', (d) => (from ? `translate(${from.x},${from.y}) scale(0.05)` : `translate(${d.x},${d.y}) scale(0.6)`))
       .style('opacity', 0);
     enter.append('circle').attr('class', 'glow');
@@ -831,10 +1336,7 @@ const groups = (() => {
       const g = select(this);
       const hollow = d.kind === 'company' && d.company.sizeGroup === 'Unknown';
       g.select('.glow').attr('r', d.r).attr('fill', d.color);
-      g.select('.body').attr('r', d.r)
-        .attr('fill', hollow ? 'rgba(7,11,20,0.6)' : d.color)
-        .attr('stroke', d.color)
-        .attr('stroke-dasharray', hollow ? '4 3' : null);
+      g.select('.body').attr('r', d.r).attr('fill', hollow ? 'rgba(7,11,20,0.6)' : d.color).attr('stroke', d.color).attr('stroke-dasharray', hollow ? '4 3' : null);
       const text = g.select('.label');
       text.selectAll('tspan').remove();
       const fs = Math.max(9, Math.min(d.kind === 'company' ? 15 : 20, d.r / (d.kind === 'company' ? 3.6 : 4.4)));
@@ -842,29 +1344,25 @@ const groups = (() => {
       const lines = wrap(d.label, d.r, fs);
       const extra = d.kind === 'company'
         ? (d.r > 34 ? [employeesText(d.company, true)] : [])
-        : [`${d.count} ${d.count === 1 ? 'company' : 'companies'}`, ...(d.kind === 'size' && d.r > 50 ? [d.sub] : [])];
+        : [`${fmt.format(d.count)} ${d.count === 1 ? 'company' : 'companies'}`, ...(d.kind === 'size' && d.r > 50 ? [d.sub] : [])];
       const subFs = Math.max(9, fs * 0.72);
       for (let i = extra.length - 1; i >= 0; i--) if (extra[i].length * subFs * 0.55 > d.r * 1.75) extra.splice(i, 1);
-      const total = lines.length + extra.length;
       const lh = fs * 1.15;
-      let y0 = -((total - 1) * lh) / 2;
+      const y0 = -((lines.length + extra.length - 1) * lh) / 2;
       lines.forEach((l, i) => text.append('tspan').attr('x', 0).attr('y', y0 + i * lh).attr('class', 'main').style('font-size', `${fs}px`).text(l));
-      extra.forEach((l, i) => text.append('tspan').attr('x', 0).attr('y', y0 + (lines.length + i) * lh)
-        .attr('class', 'sub').style('font-size', `${subFs}px`).text(l));
+      extra.forEach((l, i) => text.append('tspan').attr('x', 0).attr('y', y0 + (lines.length + i) * lh).attr('class', 'sub').style('font-size', `${subFs}px`).text(l));
     });
-    all.interrupt().transition().duration(dur).ease(easeCubicInOut)
-      .attr('transform', (d) => `translate(${d.x},${d.y})`)
-      .style('opacity', 1);
-
+    all.interrupt().transition().duration(dur).ease(easeCubicInOut).attr('transform', (d) => `translate(${d.x},${d.y})`).style('opacity', 1);
     highlight(dur);
   }
 
   function nodeTip(ev, d) {
-    if (d.kind === 'company') return companyTip(ev, d.company);
+    if (d.kind === 'company') return companyTip(ev.clientX, ev.clientY, d.company);
+    const s = SECTOR_BY_KEY.get(d.sector);
     const lines = d.kind === 'sector'
-      ? [d.sector, `${d.count} matching companies`, 'Click to see size groups']
-      : [d.sector, `${d.label}: ${d.sub}`, `${d.count} matching ${d.count === 1 ? 'company' : 'companies'} · click to list`];
-    showTip(ev, d.label, d.color, lines);
+      ? [s.name, `${fmt.format(d.count)} matching companies`, 'Click to see size groups']
+      : [s.name, `${d.label}: ${d.sub}`, `${fmt.format(d.count)} matching · click to list`];
+    showTip(ev.clientX, ev.clientY, d.label, d.color, lines);
   }
 
   function activate(d) {
@@ -885,11 +1383,10 @@ const groups = (() => {
     const links = a ? [...rel].filter((r) => pos.has(r)).map((r) => {
       const b = pos.get(r);
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - Math.hypot(b.x - a.x, b.y - a.y) * 0.25;
-      return { id: `${s.id}-${r.id}`, d: `M${a.x},${a.y}Q${mx},${my} ${b.x},${b.y}`, color: s.sectorInfo.color };
+      return { id: `${s.idx}-${r.idx}`, d: `M${a.x},${a.y}Q${mx},${my} ${b.x},${b.y}`, color: s.sectorInfo.color };
     }) : [];
     linkLayer.selectAll('path').data(links, (l) => l.id).join(
-      (en) => en.append('path').attr('class', 'link').style('opacity', 0)
-        .call((p) => p.transition().delay(delay).duration(300).style('opacity', 1)),
+      (en) => en.append('path').attr('class', 'link').style('opacity', 0).call((p) => p.transition().delay(delay).duration(300).style('opacity', 1)),
       (up) => up,
       (ex) => ex.remove()
     ).attr('d', (l) => l.d).attr('stroke', (l) => l.color);
@@ -898,10 +1395,158 @@ const groups = (() => {
   return { render, resize, highlight, B };
 })();
 
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
+/* List view: every matching company in a fast, sortable table         */
+/* ================================================================== */
+const list = (() => {
+  const scroller = $('#list-scroll');
+  const spacer = $('#list-spacer');
+  const filterInput = $('#list-filter');
+  const countEl = $('#list-count');
+  const ROW = 44;
+  let rows = [];
+  let sortKey = 'importance', sortDir = -1;
+  const pool = [];
+  const normText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  const sorters = {
+    importance: (a, b) => a.importance - b.importance,
+    name: (a, b) => a.name.localeCompare(b.name),
+    sector: (a, b) => a.sectorInfo.name.localeCompare(b.sectorInfo.name) || b.importance - a.importance,
+    country: (a, b) => a.country.localeCompare(b.country) || b.importance - a.importance,
+    employees: (a, b) => (a.employees ?? -1) - (b.employees ?? -1),
+    founded: (a, b) => (a.founded ?? 9999) - (b.founded ?? 9999)
+  };
+
+  document.querySelectorAll('.list-cols button[data-sort]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const k = b.dataset.sort;
+      if (sortKey === k) sortDir = -sortDir;
+      else { sortKey = k; sortDir = ['name', 'sector', 'country', 'founded'].includes(k) ? 1 : -1; }
+      document.querySelectorAll('.list-cols button[data-sort]').forEach((x) => x.setAttribute('aria-sort', x.dataset.sort === sortKey ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'));
+      refresh();
+    });
+  });
+  let ft;
+  filterInput.addEventListener('input', () => { clearTimeout(ft); ft = setTimeout(refresh, 120); });
+  scroller.addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true });
+
+  function refresh() {
+    const q = normText(filterInput.value.trim());
+    rows = q ? visible.filter((c) => c._key.includes(q) || normText(c.city).includes(q) || normText(c.country).includes(q)) : visible.slice();
+    const f = sorters[sortKey];
+    rows.sort((a, b) => sortDir * f(a, b));
+    spacer.style.height = `${rows.length * ROW}px`;
+    countEl.textContent = `${fmt.format(rows.length)} companies`;
+    draw();
+  }
+
+  function makeRow() {
+    const r = el('div', 'lrow');
+    r.setAttribute('role', 'row');
+    r.tabIndex = 0;
+    const cell = (cls) => { const c = el('span', cls); c.setAttribute('role', 'cell'); return c; };
+    const name = cell('c-name');
+    const sw = el('span', 'swatch');
+    const nm = el('span', 'nm');
+    name.append(sw, nm);
+    const sec = cell('c-sector'), ctry = cell('c-country'), emp = cell('c-emp'), fnd = cell('c-founded');
+    r.append(name, sec, ctry, emp, fnd);
+    r.addEventListener('click', () => { if (r._c) selectCompany(r._c); });
+    r.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && r._c) { ev.preventDefault(); selectCompany(r._c); } });
+    r._parts = { sw, nm, sec, ctry, emp, fnd };
+    spacer.append(r);
+    return r;
+  }
+
+  function draw() {
+    const top = scroller.scrollTop, h = scroller.clientHeight || 600;
+    const first = Math.max(0, Math.floor(top / ROW) - 6);
+    const last = Math.min(rows.length, Math.ceil((top + h) / ROW) + 6);
+    const need = last - first;
+    while (pool.length < need) pool.push(makeRow());
+    pool.forEach((r, i) => {
+      const c = rows[first + i];
+      if (i >= need || !c) { r.hidden = true; r._c = null; return; }
+      r.hidden = false;
+      r._c = c;
+      r.style.transform = `translateY(${(first + i) * ROW}px)`;
+      const p = r._parts;
+      const hollow = c.sizeGroup === 'Unknown';
+      p.sw.className = 'swatch' + (hollow ? ' hollow' : '');
+      p.sw.style.background = hollow ? 'transparent' : c.sectorInfo.color;
+      p.sw.style.borderColor = c.sectorInfo.color;
+      p.nm.textContent = c.name;
+      p.sec.textContent = c.sectorInfo.short;
+      p.ctry.textContent = `${c.city}, ${c.country}`;
+      p.emp.textContent = c.employees ? `${fmt.format(c.employees)}${c.employeesYear ? ` (${c.employeesYear})` : ''}` : 'Unknown';
+      p.fnd.textContent = c.founded ?? '—';
+      r.classList.toggle('selected', c === state.selected);
+      r.setAttribute('aria-selected', String(c === state.selected));
+    });
+  }
+
+  function scrollTo(c) {
+    let i = rows.indexOf(c);
+    if (i < 0) { filterInput.value = ''; refresh(); i = rows.indexOf(c); }
+    if (i >= 0) scroller.scrollTop = Math.max(0, i * ROW - scroller.clientHeight / 3);
+    draw();
+  }
+
+  return { refresh, highlight: () => draw(), scrollTo, rows: () => rows };
+})();
+
+/* ================================================================== */
+/* Company of the day (sponsored banner)                               */
+/* ================================================================== */
+function buildSponsorBanner() {
+  const box = $('#sponsor');
+  const body = $('#sponsor-body');
+  let dismissed = false;
+  try { dismissed = sessionStorage.getItem('sponsor-dismissed') === todayKey(); } catch { /* storage blocked */ }
+  if (dismissed) { box.hidden = true; return; }
+  body.replaceChildren();
+  if (sponsor) {
+    box.classList.add('active');
+    body.append(el('strong', 'sp-name', sponsor.name));
+    if (sponsor.tagline) body.append(el('span', 'sp-tag', sponsor.tagline));
+    if (sponsor.company) {
+      const b = el('button', 'sp-btn', 'Show on map');
+      b.type = 'button';
+      b.addEventListener('click', () => { setView('globe'); focusCompany(sponsor.company); });
+      body.append(b);
+    }
+    if (sponsor.url) {
+      const a = el('a', 'sp-btn', 'Visit ↗');
+      a.href = sponsor.url;
+      a.target = '_blank';
+      a.rel = 'sponsored noopener noreferrer';
+      body.append(a);
+    }
+  } else {
+    box.classList.add('vacant');
+    const contact = SPONSORS.contact || {};
+    const text = typeof contact.text === 'string' && contact.text.trim() ? contact.text.trim().slice(0, 140) : 'This spot is available: feature your company here for a day.';
+    body.append(el('span', 'sp-tag', text));
+    const url = safeUrl(contact.url);
+    if (url) {
+      const a = el('a', 'sp-btn', 'Get featured ↗');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      body.append(a);
+    }
+  }
+  box.hidden = false;
+  $('#sponsor-close').addEventListener('click', () => {
+    box.hidden = true;
+    try { sessionStorage.setItem('sponsor-dismissed', todayKey()); } catch { /* storage blocked */ }
+  });
+}
+
+/* ================================================================== */
 /* View switching                                                      */
-/* ------------------------------------------------------------------ */
-let legendWasOpen = false;
+/* ================================================================== */
 function setView(v) {
   if (state.view === v) return;
   state.view = v;
@@ -911,20 +1556,19 @@ function setView(v) {
     b.classList.toggle('active', on);
     b.setAttribute('aria-selected', String(on));
   });
-  $('#globe-view').classList.toggle('active', v === 'globe');
-  $('#groups-view').classList.toggle('active', v === 'groups');
-  const legend = $('#legend');
-  if (v === 'groups') { legendWasOpen = !legend.classList.contains('collapsed'); legend.classList.add('collapsed'); }
-  else if (legendWasOpen) legend.classList.remove('collapsed');
-  $('#legend-toggle').setAttribute('aria-expanded', String(!legend.classList.contains('collapsed')));
+  for (const name of ['globe', 'groups', 'list']) $(`#${name}-view`).classList.toggle('active', v === name);
+  $('#legend').hidden = v !== 'globe';
+  $('#quick-chips').hidden = v === 'list';
   if (v === 'groups') { groups.resize(); groups.render({ instant: true }); }
-  else globe.render();
+  else if (v === 'list') list.refresh();
+  else { globe.resize(); globe.render(); }
+  if (state.selected) renderPanel(state.selected);
 }
 document.querySelectorAll('.view-switch button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
 
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 /* Search                                                              */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 const searchInput = $('#search');
 const results = $('#search-results');
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/gi, 'o').replace(/æ/gi, 'ae').toLowerCase();
@@ -936,11 +1580,15 @@ function runSearch() {
   const q = norm(searchInput.value.trim());
   results.replaceChildren();
   active = -1;
+  hits = [];
   if (!q) { results.hidden = true; searchInput.setAttribute('aria-expanded', 'false'); return; }
-  hits = companies
-    .filter((c) => c._key.includes(q))
-    .sort((a, b) => (b._key.startsWith(q) - a._key.startsWith(q)) || a.name.localeCompare(b.name))
-    .slice(0, 8);
+  const starts = [], contains = [];
+  for (const c of companies) {
+    if (c._key.startsWith(q)) starts.push(c);
+    else if (c._key.includes(q)) contains.push(c);
+  }
+  const byImp = (a, b) => b.importance - a.importance;
+  hits = [...starts.sort(byImp), ...contains.sort(byImp)].slice(0, 8);
   if (!hits.length) {
     results.append(el('li', 'none', 'No company found'));
   } else {
@@ -948,7 +1596,7 @@ function runSearch() {
       const li = el('li');
       li.id = `result-${i}`;
       li.setAttribute('role', 'option');
-      li.append(swatch(c.sectorInfo.color), el('span', 'r-name', c.name), el('span', 'r-meta', `${c.sector} · ${c.country}`));
+      li.append(swatch(c.sectorInfo.color), el('span', 'r-name', c.name), el('span', 'r-meta', `${c.sectorInfo.name} · ${c.city}, ${c.country}`));
       li.addEventListener('mousedown', (ev) => { ev.preventDefault(); choose(c); });
       results.append(li);
     });
@@ -971,7 +1619,8 @@ function choose(c) {
   closeDrawer();
   focusCompany(c);
 }
-searchInput.addEventListener('input', runSearch);
+let searchTimer;
+searchInput.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 60); });
 searchInput.addEventListener('focus', () => { if (searchInput.value) { searchInput.select(); runSearch(); } });
 searchInput.addEventListener('blur', () => setTimeout(() => { results.hidden = true; }, 120));
 searchInput.addEventListener('keydown', (ev) => {
@@ -979,14 +1628,15 @@ searchInput.addEventListener('keydown', (ev) => {
   else if (ev.key === 'ArrowUp') { ev.preventDefault(); setActive(active - 1); }
   else if (ev.key === 'Enter') {
     ev.preventDefault();
+    if (active < 0) { clearTimeout(searchTimer); runSearch(); }
     const c = hits[active >= 0 ? active : 0];
-    if (c && !results.hidden) choose(c);
+    if (c) choose(c);
   } else if (ev.key === 'Escape') { results.hidden = true; searchInput.blur(); }
 });
 
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 /* Mobile drawer, reset, keyboard, resize                              */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 const drawer = $('#filters');
 const backdrop = $('#backdrop');
 function closeDrawer() { drawer.classList.remove('open'); backdrop.hidden = true; $('#filters-toggle').setAttribute('aria-expanded', 'false'); }
@@ -1003,8 +1653,9 @@ $('#reset').addEventListener('click', () => {
   resetFilterState();
   state.path = [];
   searchInput.value = '';
+  $('#list-filter').value = '';
   results.hidden = true;
-  selectCompany(null);
+  closePanel();
   applyFilters();
   globe.reset();
   toast('Map reset.');
@@ -1013,25 +1664,28 @@ $('#reset').addEventListener('click', () => {
 document.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Escape') return;
   if (drawer.classList.contains('open')) closeDrawer();
-  else if (state.selected) selectCompany(null);
+  else if (panel.classList.contains('open')) closePanel();
 });
 
 new ResizeObserver(() => {
   globe.resize();
   if (state.view === 'groups') { groups.resize(); groups.render({ instant: true }); }
   else groups.B.w = 0;
+  if (state.view === 'list') list.highlight();
 }).observe(stage);
 
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 /* Start                                                               */
-/* ------------------------------------------------------------------ */
+/* ================================================================== */
 buildFilters();
 buildLegend();
+buildSponsorBanner();
+$('#data-note').textContent = `${fmt.format(companies.length)} companies in ${new Set(companies.map((c) => c.country)).size} countries. Employee numbers are approximate and labelled with the year they refer to; “Unknown” means no reliable figure.`;
 globe.resize();
 applyFilters();
 document.body.classList.add('ready');
 
 // Read-only hooks used by the automated browser tests.
 window.__companiesMap = Object.freeze({
-  state, companies, visible: () => visible, globe, groups, focusCompany, setView, selectCompany
+  state, companies, visible: () => visible, globe, groups, list, focusCompany, setView, selectCompany, sponsor
 });

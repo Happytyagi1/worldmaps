@@ -115,3 +115,31 @@ export function validate(companies, { geo = true } = {}) {
   }
   return { errors, warnings, stats: { companies: companies.length, countries: countries.size, perSector, geoChecked } };
 }
+
+// Checks for the full embedded dataset (Wikidata + hand-checked rows).
+const SECTOR_KEY_LIST = ['tech', 'finance', 'health', 'energy', 'consumer', 'industrial', 'auto', 'media', 'food', 'materials', 'other'];
+export function validateDataset(companies) {
+  const errors = [];
+  const warnings = [];
+  const ids = new Set();
+  for (const c of companies) {
+    const at = `${c.name} (${c.id}):`;
+    if (ids.has(c.id)) errors.push(`${at} duplicate id`);
+    ids.add(c.id);
+    if (typeof c.name !== 'string' || !c.name.trim()) errors.push(`${at} missing name`);
+    if (!SECTOR_KEY_LIST.includes(c.sector)) errors.push(`${at} unknown sector ${c.sector}`);
+    if (!(c.lat >= -90 && c.lat <= 90 && c.lon >= -180 && c.lon <= 180)) errors.push(`${at} bad coordinates`);
+    if (c.employees != null) {
+      if (!Number.isInteger(c.employees) || c.employees <= 0) errors.push(`${at} bad employees`);
+      else if (sizeFromEmployees(c.employees) !== c.size) errors.push(`${at} size ${c.size} does not match ${c.employees}`);
+      if (c.employees > 3000000) warnings.push(`${at} unusually large employee count ${c.employees}`);
+    } else if (!SIZE_KEYS.includes(c.size)) errors.push(`${at} bad size`);
+    if (!['Public', 'Private', 'Unknown'].includes(c.ownership)) errors.push(`${at} bad ownership`);
+    if (c.website != null) {
+      try { if (!/^https?:$/.test(new URL(c.website).protocol)) errors.push(`${at} website must be http(s)`); } catch { errors.push(`${at} invalid website`); }
+    }
+    if (c.founded != null && (!Number.isInteger(c.founded) || c.founded > 2026)) errors.push(`${at} bad founded year`);
+  }
+  for (const c of companies) if (c.parent != null && !ids.has(c.parent)) errors.push(`${c.name}: parent ${c.parent} not in data`);
+  return { errors, warnings };
+}

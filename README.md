@@ -1,58 +1,104 @@
 # World Companies Map
 
-An interactive map of 226 well-known companies from 46 countries, grouped into 10 sectors and 5 size groups. It is built for curious people and students.
+An interactive 3D Earth showing thousands of companies from around the world. Each company is a dot at its headquarters, coloured by industry and sized by number of employees.
 
 **Open [`index.html`](index.html) in any modern browser.** It is one self-contained file: no server, no internet connection and no external requests.
 
 ## What it does
 
-- **Globe view:** a 3D globe you can rotate and zoom, with a glowing dot at each headquarters. The dot's colour shows the sector and its size shows the number of employees; a hollow dot means the size is unknown. When several dots share a city, they spread apart with short lines back to their true position, so each one can be clicked.
-- **Groups view:** a bubble chart that goes from sector to size group to company, with a breadcrumb (`All sectors › Technology › Giant`) to step back up.
-- **Filters:** sector, size, country, and public or private. They apply to both views and show a live count.
-- **Search** finds companies by name, ignoring accents ("nestle" finds Nestlé), and takes you to the company. If filters hide it, they are cleared.
-- **Side panel** with company details and a website link. When a company has a parent or subsidiaries in the data, lines connect them.
-- **Legend**, **Reset** button, keyboard support, and a layout for phones (filters in a drawer, details in a bottom sheet).
+- **Globe view:** a satellite image of the Earth (NASA Blue Marble) drawn with WebGL, with country borders and names. Drag to rotate, scroll or pinch to zoom.
+  - When zoomed out, nearby companies are grouped into numbered circles. The ring around each circle shows the mix of industries.
+  - As you zoom in, the groups split up. Companies in the same city fan out so that each dot can be clicked.
+  - Click a dot to see the company's details. Click a group to zoom in, or to list its companies.
+- **Type chips** across the top (Tech, Finance, Energy & oil, Health…): click one to show only that type, then click others to add them. The sidebar has the same types with checkboxes and an "only" button, plus filters for size, country and public or private. The live count updates as you go.
+- **List view:** every matching company in a fast, sortable table with its own text filter.
+- **Groups view:** a bubble chart from type to size group to company, with a breadcrumb to step back.
+- **Search** finds companies by name, ignoring accents ("nestle" finds Nestlé).
+- **Company of the day:** a small sponsored banner at the top (see below).
+- Phone layout: filters open in a drawer and details in a bottom sheet. The keyboard works throughout.
+
+## Company of the day (sponsored banner)
+
+The banner shows one company per day. Edit `src/sponsors.json` and run `npm run build`. You can also edit the `<script type="application/json" id="sponsors">` block in `index.html` directly.
+
+```json
+{
+  "contact": { "text": "This spot is available: feature your company here for a day.", "url": "https://your-site.example/advertise" },
+  "schedule": [
+    { "date": "2027-01-15", "name": "Example Corp", "tagline": "Short line, up to 140 characters", "website": "https://example.com", "companyId": "Q12345" }
+  ]
+}
+```
+
+- `date` uses the visitor's local date (YYYY-MM-DD).
+- If `name` or `companyId` matches a company on the map, the banner gets a **Show on map** button, and the dot gets a gold ring.
+- The banner is always labelled **Sponsored**, and its links use `rel="sponsored"`. Only `https` links are accepted.
+- On days with no sponsor, the banner shows `contact.text`, plus a "Get featured" link if `contact.url` is set. Put your own page or form there.
+- Visitors can close the banner for the rest of their session.
 
 ## Data
 
-The data is in one clearly marked JSON block in `index.html` (`<script type="application/json" id="company-data">`). It has one company per line, so you can edit or replace it directly. Its fields are listed in the comment above the block.
+| Source | Used for | Licence |
+| --- | --- | --- |
+| [Wikidata](https://www.wikidata.org/) | Companies with an employee count, an industry and headquarters coordinates | CC0 |
+| `src/companies.src.js` | 226 hand-checked well-known companies; these override Wikidata | — |
+| [Natural Earth](https://www.naturalearthdata.com/) via world-atlas | Borders and coastlines; the HQ country is taken from the polygon that contains the point | Public domain |
+| [NASA Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) (via Wikimedia Commons) | Earth texture | Public domain |
 
-- Employee numbers are **approximate**, and each one shows the year it refers to.
-- `employees: null` means we were not confident of a number. When the size group itself is known (for example, clearly over 100,000 staff), `size` gives it. Otherwise `size` is `"Unknown"` and the dot is hollow.
-- Coordinates are those of the headquarters **city**, not the exact building.
+- Each company's type is mapped from its Wikidata industry labels by `scripts/sectors.mjs`. Companies that fit no type are shown as "Other".
+- Employee counts are **approximate** and show the year they refer to. Wikidata figures can be out of date. If no count is known, the size is "Unknown" and the dot is hollow.
+- Coordinates are those of the headquarters city or site from Wikidata. Each company panel links to its Wikidata entry.
+- The data sits in one JSON block in `index.html` (`id="company-data"`), as a list of field names followed by one row per company.
 
-To edit the data at its source, change `src/companies.src.js` and rebuild (see below). The build checks the data before it writes the page.
+Refreshing the data:
+
+```bash
+npm run fetch     # Wikidata → data/wikidata-raw.json (takes several minutes; not committed)
+npm run process   # → data/companies.json (filters, maps types, merges the hand-checked list)
+npm run build     # → index.html
+npm run texture   # only to regenerate assets/earth.webp (needs .cache/bluemarble.jpg; see the script)
+```
 
 ## Development
 
 ```bash
-npm ci              # install build/test tools (d3 modules, esbuild, puppeteer-core)
-npm run validate    # check data: fields, size groups vs employees, parent links,
-                    # ≥12 per sector, ≥30 countries, every HQ point inside its country (1:50m)
-npm run build       # writes index.html from src/
-npm run test:e2e    # headless Chrome tests of both views, filters, search, panel, phone layout
+npm ci              # install build/test tools
+npm run validate    # hand-checked rows (incl. HQ inside its country) + the full dataset
+npm run build       # writes index.html
+npm run test:e2e    # headless Chrome tests: globe, clusters, clicks, chips, filters, list,
+                    # groups, search, sponsor banner, phone layout, frame-time budget
 npm test            # all of the above
 ```
 
-The browser tests need Chrome or Edge installed. If it isn't in a standard location, set `CHROME_PATH`.
+The browser tests need Chrome or Edge. If it isn't in a standard location, set `CHROME_PATH`.
 
 | Path | What it is |
 | --- | --- |
-| `src/app.js` | Application code (bundled with only the d3 modules it uses) |
+| `src/app.js`, `src/earth-gl.js` | Application code and the WebGL Earth renderer |
 | `src/styles.css`, `src/index.template.html` | Styles and page template |
-| `src/companies.src.js` | Company rows and the city-coordinate table |
-| `scripts/` | Build and data validation |
+| `src/companies.src.js`, `src/sponsors.json` | Hand-checked companies; sponsor schedule |
+| `data/companies.json` | Processed dataset that is embedded in the page |
+| `assets/earth.webp` | Earth texture (4096×2048) |
+| `scripts/` | Data fetch and processing, build, validation |
 | `tests/e2e.mjs` | End-to-end browser tests |
+
+## Performance
+
+- Only the d3 modules the app uses are bundled.
+- Map outlines are stored as delta-encoded integers.
+- The Earth is drawn on the GPU.
+- Clusters are computed once for each zoom level and filter.
+- When zoomed in, only the parts of the borders that can be on screen are drawn.
+- Frames are drawn only when something changes.
+- The list renders only the rows that are on screen.
 
 ## Security
 
-- A strict Content-Security-Policy: scripts and styles may run only if they match the hash of the built code. All other sources, including network requests, are blocked.
-- The data is inert JSON, not script, so you can edit it without breaking the policy.
-- Data is inserted as text, never as HTML. Website links must be http(s) and open with `noopener noreferrer`.
-- CI checks for known vulnerabilities in the build tools with `npm audit`.
+- A strict Content-Security-Policy: scripts and styles run only if they match the hash of the built code. `img-src` allows only the embedded texture. Everything else is blocked, including all network requests.
+- Company data, sponsors and map shapes are inert JSON, not script, so you can edit them without breaking the policy.
+- All text is inserted as text, never as HTML. Links must be http(s) and open with `noopener noreferrer`.
+- CI validates the data, checks that `index.html` is up to date, runs the browser tests, and runs `npm audit`.
 
 ## Credits
 
-- Map outlines: [Natural Earth](https://www.naturalearthdata.com/) (public domain) via [world-atlas](https://github.com/topojson/world-atlas).
-- Built with [d3](https://d3js.org/) modules (ISC licence).
-- Company facts come from public sources such as annual reports and company websites, as of 2024–2025. They may be out of date or approximate. Please check them before relying on them.
+Data from Wikidata (CC0). Earth imagery: NASA Visible Earth, Blue Marble. Borders: Natural Earth. Built with [d3](https://d3js.org/) modules (ISC) and topojson-client (ISC). Company facts may be out of date or approximate; check them before relying on them.

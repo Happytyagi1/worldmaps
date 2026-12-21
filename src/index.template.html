@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Interactive globe and bubble map of about 200 well-known companies by sector, size and location.">
+<meta name="description" content="Explore thousands of companies on a 3D Earth globe, by type, size and country.">
 <title>World Companies Map</title>
 <style>{{STYLE}}</style>
 </head>
@@ -16,6 +16,7 @@
   <div class="view-switch" role="tablist" aria-label="View">
     <button type="button" role="tab" data-view="globe" class="active" aria-selected="true">Globe</button>
     <button type="button" role="tab" data-view="groups" aria-selected="false">Groups</button>
+    <button type="button" role="tab" data-view="list" aria-selected="false">List</button>
   </div>
   <div class="search">
     <input id="search" type="search" placeholder="Search a company…" autocomplete="off" spellcheck="false"
@@ -35,7 +36,7 @@
       <button type="button" id="filters-close" class="mobile-only icon-btn" aria-label="Close filters">✕</button>
     </div>
     <section>
-      <div class="sec-head"><h2>Sector</h2>
+      <div class="sec-head"><h2>Company type</h2>
         <span class="mini"><button type="button" id="sectors-all">All</button><button type="button" id="sectors-none">None</button></span></div>
       <div id="sector-filters" class="checklist"></div>
     </section>
@@ -51,28 +52,58 @@
       <h2>Public or private</h2>
       <div id="own-filters" class="seg" role="group" aria-label="Public or private"></div>
     </section>
-    <p class="note">Employee numbers are approximate and labelled with the year they refer to. “Unknown” means no figure we were confident about.</p>
+    <p id="data-note" class="note"></p>
+    <p class="note">Data: Wikidata (CC0) plus hand-checked facts for well-known companies. Earth imagery: NASA Blue Marble. Borders: Natural Earth.</p>
   </aside>
 
   <div id="stage">
+    <div id="sponsor" class="sponsor" hidden>
+      <span class="sp-label">★ Company of the day <em>Sponsored</em></span>
+      <span id="sponsor-body" class="sp-body"></span>
+      <button type="button" id="sponsor-close" class="sp-close" aria-label="Hide company of the day">✕</button>
+    </div>
+    <div id="quick-chips" class="quick-chips" role="toolbar" aria-label="Show company types"></div>
+
     <section id="globe-view" class="view active" aria-label="Globe view">
-      <svg id="globe" role="img" aria-label="Rotating globe with a dot at each company headquarters. Use search to jump to a company."></svg>
+      <canvas id="earth" aria-hidden="true"></canvas>
+      <canvas id="overlay" role="img" aria-label="3D Earth with company headquarters. Use search or the List view to find companies."></canvas>
+      <div id="sel-ring" class="ring" hidden></div>
+      <div id="sponsor-ring" class="ring sponsor-ring" hidden></div>
       <div class="zoom-ctl">
         <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
         <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
       </div>
-      <p class="hint">Drag to rotate · scroll or pinch to zoom · click a dot</p>
+      <p class="hint">Drag to rotate · scroll or pinch to zoom · click a dot or group</p>
     </section>
+
     <section id="groups-view" class="view" aria-label="Groups view">
       <nav id="breadcrumb" aria-label="Breadcrumb"></nav>
       <svg id="bubbles" role="group" aria-label="Bubble chart of companies"></svg>
+      <p id="groups-cap" class="cap-note" hidden></p>
       <p id="groups-empty" class="empty" hidden>No companies match these filters. Try widening them or press Reset.</p>
+    </section>
+
+    <section id="list-view" class="view" aria-label="List view">
+      <div class="list-head">
+        <input id="list-filter" type="search" placeholder="Filter by name, city or country" autocomplete="off" aria-label="Filter the list">
+        <span id="list-count" class="muted" aria-live="polite"></span>
+      </div>
+      <div class="list-table" role="table" aria-label="Companies">
+        <div class="list-cols" role="row">
+          <button type="button" data-sort="name" role="columnheader" aria-sort="none">Company</button>
+          <button type="button" data-sort="sector" role="columnheader" aria-sort="none">Type</button>
+          <button type="button" data-sort="country" role="columnheader" aria-sort="none">Headquarters</button>
+          <button type="button" data-sort="employees" role="columnheader" aria-sort="none">Employees</button>
+          <button type="button" data-sort="founded" role="columnheader" aria-sort="none">Founded</button>
+        </div>
+        <div id="list-scroll" class="list-scroll"><div id="list-spacer" class="list-spacer" role="rowgroup"></div></div>
+      </div>
     </section>
 
     <div id="legend" class="legend">
       <button type="button" id="legend-toggle" aria-controls="legend-body">Legend</button>
       <div id="legend-body">
-        <h3>Sectors</h3><ul id="legend-sectors"></ul>
+        <h3>Company type</h3><ul id="legend-sectors"></ul>
         <h3>Dot size</h3><ul id="legend-sizes" class="sizes"></ul>
       </div>
     </div>
@@ -91,24 +122,51 @@
 <noscript><p class="empty">This map needs JavaScript to run.</p></noscript>
 
 <!-- =====================================================================
+     COMPANY OF THE DAY (sponsored banner)
+     Add one entry per paid day. "date" is the viewer's local date (YYYY-MM-DD).
+       name      company name shown in the banner (required)
+       tagline   short line, up to 140 characters (optional)
+       website   https link for the "Visit" button (optional)
+       companyId id of the company in the data below, e.g. "Q312" for Apple,
+                 so "Show on map" can fly to it (optional; matched by name otherwise)
+     "contact" is shown on days with no sponsor (put your own page or form in "url").
+     Example entry:
+       {"date": "2027-01-15", "name": "Example Co", "tagline": "We make things.",
+        "website": "https://example.com", "companyId": null}
+     ===================================================================== -->
+<script type="application/json" id="sponsors">
+{{SPONSORS}}
+</script>
+
+<!-- =====================================================================
      COMPANY DATA (replace this block to use your own data)
-     One JSON object per company. Fields:
-       name, sector (one of the 10 sector names), industry,
-       employees (approximate number or null for Unknown), employeesYear,
-       size (Giant | Large | Medium | Small | Unknown; used only when employees is null,
-             otherwise it is worked out from employees),
-       city, country, lat, lon (headquarters city), founded (year or null),
-       ownership (Public | Private), website, parent (name of another company in
-       this list, or null), description (one sentence).
-     Keep it valid JSON: double quotes, no trailing comma, no comments.
+     "fields" names the columns; each line in "rows" is one company.
+     Columns listed in "dicts" (sector, industry, size, city, country, ownership)
+     hold an index into that list, e.g. country 0 = dicts.country[0].
+     Websites without a scheme get "https://". Plain text values also work:
+     you may write "Japan" instead of an index, or leave "dicts" out entirely.
+     A missing description is written by the page from industry and location.
+       id              Wikidata id (Q…) or any unique text
+       sector          tech, finance, health, energy, consumer, industrial, auto,
+                       media, food, materials or other
+       employees       approximate number, or null if unknown; employeesYear = its year
+       size            Giant | Large | Medium | Small | Unknown (only used when employees is null)
+       city, country, lat, lon   headquarters
+       ownership       Public | Private | Unknown
+       parent          id of the parent company in this list, or null
+       wikipedia       number of Wikipedia language editions (used to rank labels)
+       checked         1 if the facts were checked by hand
+     Keep it valid JSON (double quotes, no trailing commas, no comments).
      ===================================================================== -->
 <script type="application/json" id="company-data">
 {{DATA}}
 </script>
 <!-- ======================= END OF COMPANY DATA ======================= -->
 
-<!-- World outline (Natural Earth 1:110m via world-atlas, public domain) -->
+<!-- Borders and country labels: Natural Earth (public domain) via world-atlas -->
 <script type="application/json" id="world-shapes">{{WORLD}}</script>
+<!-- Earth imagery: NASA Blue Marble (public domain) -->
+<script type="application/json" id="earth-texture">{{TEXTURE}}</script>
 <script>{{APP}}</script>
 </body>
 </html>

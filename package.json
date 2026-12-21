@@ -1,8 +1,11 @@
 {
   "name": "companies-map",
-  "version": "1.0.0",
-  "description": "Interactive world map of ~200 well-known companies by sector, size and location — a single self-contained HTML page.",
+  "version": "2.0.0",
+  "description": "Interactive 3D Earth globe of thousands of companies by sector, size and location: a single self-contained HTML page.",
   "scripts": {
+    "fetch": "node scripts/fetch-wikidata.mjs",
+    "process": "node scripts/process-data.mjs",
+    "texture": "node scripts/make-texture.mjs",
     "build": "node scripts/build.mjs",
     "validate": "node scripts/validate.mjs",
     "test:e2e": "node tests/e2e.mjs",
@@ -20,6 +23,7 @@
     "d3-zoom": "^3.0.1",
     "esbuild": "^0.28.2",
     "puppeteer-core": "^26.3.0",
+    "sharp": "^0.35.6",
     "topojson-client": "^3.1.0",
     "world-atlas": "^2.0.2"
   },
