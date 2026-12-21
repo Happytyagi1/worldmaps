@@ -73,6 +73,18 @@ async function typeSearch(p, q) {
 }
 const app = (page, fn, ...args) => page.evaluate(fn, ...args);
 const stopSpin = (page) => app(page, () => { window.__companiesMap.globe.G.auto = false; });
+// Wait until the globe stops moving (fly-to and panel-offset animations), so drawn positions are final.
+async function waitStill(page, timeout = 8000) {
+  const snap = () => app(page, () => { const g = window.__companiesMap.globe.G; return JSON.stringify([g.rot.map((v) => v.toFixed(3)), g.k.toFixed(3), g.ox?.toFixed(1), g.oy?.toFixed(1), window.__companiesMap.globe.drawn().length]); });
+  const end = Date.now() + timeout;
+  let prev = await snap();
+  while (Date.now() < end) {
+    await sleep(250);
+    const cur = await snap();
+    if (cur === prev) return;
+    prev = cur;
+  }
+}
 // Screen position (page coordinates) of a drawn globe item chosen by `pick`.
 const drawnPoint = (page, pick) => app(page, (src) => {
   const g = window.__companiesMap.globe;
@@ -148,8 +160,9 @@ await test('dragging rotates the globe and wheel zooms', async () => {
 
 await test('clicking a single dot opens the company panel', async () => {
   await app(page, () => window.__companiesMap.globe.reset());
-  await sleep(1200);
+  await sleep(800);
   await stopSpin(page);
+  await waitStill(page);
   const pt = await drawnPoint(page, (d, w, h) => d.company && d.x > 320 && d.x < w - 420 && d.y > 120 && d.y < h - 80);
   assert(pt, 'no single dot on screen');
   await page.mouse.click(pt.x, pt.y);
@@ -163,6 +176,7 @@ await test('clicking a single dot opens the company panel', async () => {
 
 await test('clicking a cluster zooms in or lists its companies', async () => {
   await page.click('#panel-close');
+  await waitStill(page);
   const pt = await drawnPoint(page, (d, w, h) => d.cluster && d.x > 320 && d.x < w - 420 && d.y > 120 && d.y < h - 80);
   assert(pt, 'no cluster on screen');
   const k0 = await app(page, () => window.__companiesMap.globe.G.k);
@@ -174,7 +188,8 @@ await test('clicking a cluster zooms in or lists its companies', async () => {
 
 await test('zoomed in on Tokyo, same-city dots fan out without overlapping and each is clickable', async () => {
   await app(page, () => { const m = window.__companiesMap; const c = m.companies.find((x) => x.name === 'Sony Group'); m.focusCompany(c); m.globe.flyToPoint(c.lon, c.lat, 26); });
-  await sleep(1800);
+  await sleep(1000);
+  await waitStill(page);
   const r = await app(page, () => {
     const d = window.__companiesMap.globe.drawn().filter((x) => x.company);
     const bad = [];
@@ -436,7 +451,7 @@ await test('phone: Sponsored label stays visible in the banner', async () => {
 await test('phone: tapping a dot opens a bottom sheet', async () => {
   await stopSpin(mp);
   await mp.screenshot({ path: path.join(shots, 'phone-globe.png') });
-  await sleep(400);
+  await waitStill(mp);
   const pt = await drawnPoint(mp, (d, w, h) => d.company && d.x > 40 && d.x < w - 60 && d.y > 60 && d.y < h - 140);
   assert(pt, 'no single dot visible on phone');
   await mp.touchscreen.tap(pt.x, pt.y);
