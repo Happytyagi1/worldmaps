@@ -1,5 +1,6 @@
 // The pages that scripts/build.mjs makes: one globe map each, sharing src/app.js, plus the home
 // page (index.html) that links to them. homeCenter: [lon, lat] the home page's preview globe faces.
+import { existsSync } from 'node:fs';
 import { validateDataset } from './data-lib.mjs';
 import { SECTORS as COMPANY_TYPES } from '../src/kinds/companies.js';
 import { SECTORS as GENRES } from '../src/kinds/movies.js';
@@ -203,7 +204,22 @@ const bodyPage = (body, Name, credit) => ({
     CREDITS: credit
   }
 });
-export const DRAFT_PAGES = [
+const BODY_PAGES = [
   bodyPage('moon', 'Moon', 'Moon: NASA LRO LROC WAC mosaic (NASA SVS CGI Moon Kit) · Planetocentric coordinates'),
   bodyPage('mars', 'Mars', 'Mars: Viking MDIM 2.1 colour mosaic (NASA/JPL/USGS) · Planetocentric coordinates')
 ];
+// A body with a data file (scripts/fetch-body-sites.mjs: landers, rovers and crewed landings from
+// Wikidata, plus its best-known named features) is published like any other map.
+const BODY_TEXT = {
+  moon: { navName: 'Moon landings', HOME: 'Every landing on the Moon, from Luna and Apollo to Chang’e, on a globe of the Moon, with its best-known craters and seas.' },
+  mars: { navName: 'Mars rovers and landers', HOME: 'Every rover and lander on Mars, from Viking to Perseverance, on a globe of Mars, with its best-known volcanoes and craters.' }
+};
+const hasBodyData = (p) => existsSync(new URL(`../data/${p.key}.json`, import.meta.url));
+PAGES.push(...BODY_PAGES.filter(hasBodyData).map((p) => ({
+  ...p, out: `${p.key}.html`, draft: false, group: 'Space', navName: BODY_TEXT[p.key].navName, noun: 'sites',
+  data: `data/${p.key}.json`, listKey: 'items', makeData: `node scripts/fetch-body-sites.mjs ${p.key}`,
+  docText: `     ${p.key.toUpperCase()} DATA (made by scripts/fetch-body-sites.mjs from Wikidata, CC0): landings (landers, rovers,\n     crewed landings) and named features. Planetocentric latitude, east-positive longitude.\n`,
+  validate: (items) => validateItems(items, SITE_TYPES, (c, at, errors) => { if (c.country !== p.navName && !['Moon', 'Mars'].includes(c.country)) errors.push(`${at}: bad body`); }),
+  text: { ...p.text, HOME: BODY_TEXT[p.key].HOME, TITLE: `${BODY_TEXT[p.key].navName} Map`, H1: `The ${BODY_TEXT[p.key].navName} map`, DESCRIPTION: BODY_TEXT[p.key].HOME }
+})));
+export const DRAFT_PAGES = BODY_PAGES.filter((p) => !hasBodyData(p));

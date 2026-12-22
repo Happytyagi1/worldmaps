@@ -391,7 +391,7 @@ export const COLLECTIONS = [
   {
     key: 'martial-arts', name: 'Martial arts', category: 'Sports', noun: ['martial art', 'martial arts'],
     home: 'Martial arts and combat sports where they come from.',
-    where: `?item wdt:P31/wdt:P279* wd:Q11417 . ${originPlace}`,
+    where: `{ ?item wdt:P31/wdt:P279* wd:Q11417 . } UNION { ?item wdt:P279+ wd:Q11417 . } ${originPlace}`,
     minSl: 2, limit: 1500, typeProp: 'P279',
     facts: [{ key: 'origin', label: 'Country of origin', prop: 'P495', kind: 'item' }, { key: 'creator', label: 'Founded by', prop: 'P61', kind: 'item' }],
     types: types([['striking', 'Striking (karate, boxing…)', 'Striking', /strik|karate|box|kick|taekwondo|muay|punch/], ['grappling', 'Grappling (judo, wrestling…)', 'Grappling', /grappl|judo|wrestl|jiu|jujutsu|sambo|aikido|throw/], ['weapons', 'Weapons (fencing, kendo…)', 'Weapons', /weapon|sword|fenc|kendo|stick|staff|archery|spear|blade/], ['mixed', 'Mixed and other styles', 'Mixed', /mixed|hybrid|kung fu|wushu|self-defen/], ['other', 'Other', 'Other']])
