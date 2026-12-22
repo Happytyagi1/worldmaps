@@ -170,11 +170,11 @@ async function common(file, { page, problems }, d, expect) {
     await page.screenshot({ path: path.join(shots, `${file.replace('.html', '')}-zoomed.png`) });
   });
 }
-async function linksSafe(page, file) {
+async function linksSafe(page, file, otherLinks = false) {
   await test(`${file}: card links are https Wikipedia/Wikidata links in a new tab, no opener`, async () => {
     const links = await page.$$eval('#card a', (as) => as.map((a) => ({ href: a.href, target: a.target, rel: a.rel })));
     assert(links.length >= 1, 'no links');
-    for (const a of links) assert(/^https:\/\/(en\.wikipedia\.org|www\.wikidata\.org)\//.test(a.href) && a.target === '_blank' && /noopener/.test(a.rel) && /noreferrer/.test(a.rel), JSON.stringify(a));
+    for (const a of links) assert((/^https:\/\/(en\.wikipedia\.org|www\.wikidata\.org)\//.test(a.href) || (otherLinks && a.href.startsWith('https://'))) && a.target === '_blank' && /noopener/.test(a.rel) && /noreferrer/.test(a.rel), JSON.stringify(a));
   });
 }
 
@@ -289,8 +289,14 @@ for (const p of PAGES.filter((x) => x.listKey === 'items')) {
   // Zoom into the 2° cell with the most items, so names have room to show.
   const cells = new Map();
   for (const c of d.rows) { const k = `${Math.round(c.lat / 2) * 2},${Math.round(c.lon / 2) * 2}`; cells.set(k, (cells.get(k) || 0) + 1); }
-  const dense = [...cells].sort((a, b) => b[1] - a[1])[0][0].split(",").map(Number);
-  await common(file, s, d, { h1: p.text.H1, title: p.text.TITLE, min: 100, sponsor: 'Sponsor of the day', zoomAt: [dense[1], dense[0], 40], minNames: 3 });
+  // The middle of that cell's items (the cell's centre can be open water, e.g. Lake Ontario).
+  const denseKey = [...cells].sort((a, b) => b[1] - a[1])[0][0];
+  const inCell = d.rows.filter((c) => `${Math.round(c.lat / 2) * 2},${Math.round(c.lon / 2) * 2}` === denseKey);
+  const dense = [inCell.reduce((t, c) => t + c.lat, 0) / inCell.length, inCell.reduce((t, c) => t + c.lon, 0) / inCell.length];
+  // Collection maps (scripts/collections.mjs) can be small (17 empires) and sparse; maps from
+  // other sources link to their own records (GBIF, The Economist, a station's website).
+  const small = p.makeKind && d.rows.length < 500;
+  await common(file, s, d, { h1: p.text.H1, title: p.text.TITLE, min: p.makeKind ? 10 : 100, sponsor: 'Sponsor of the day', zoomAt: [dense[1], dense[0], 40], minNames: small ? 1 : 3, otherLinks: d.rows.some((c) => c.link) });
   const top = d.rows.slice().sort((a, b) => b.value - a.value)[0];
   await test(`${file}: Find "${top.name}" opens its card with its value`, async () => {
     const page = s.page;
@@ -302,7 +308,7 @@ for (const p of PAGES.filter((x) => x.listKey === 'items')) {
     assert(r.h === top.name, `card shows ${r.h}`);
     assert(r.text.includes(p.text.TYPES_LABEL) || r.text.length > 40, r.text.slice(0, 200));
   });
-  await linksSafe(s.page, file);
+  await linksSafe(s.page, file, d.rows.some((c) => c.link));
   await test(`${file}: only real values, every type known, places on Earth`, async () => {
     const keys = new Set(p.types.map((t) => t.key));
     for (const c of d.rows) {

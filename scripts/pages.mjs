@@ -5,6 +5,8 @@ import { SECTORS as COMPANY_TYPES } from '../src/kinds/companies.js';
 import { SECTORS as GENRES } from '../src/kinds/movies.js';
 import { SECTORS as WEALTH } from '../src/kinds/people.js';
 import { SIMPLE_MAPS } from './simple-maps.mjs';
+import { collectionPages } from './collection-pages.mjs';
+import { CATEGORIES } from './collections.mjs';
 
 // Checks shared by the movie and people data (the company data has its own, in data-lib.mjs).
 function validateItems(items, types, extra) {
@@ -99,11 +101,13 @@ export const PAGES = [
     }
   },
   // The maps defined in src/maps/*.js (scripts/simple-maps.mjs), all built the same way.
-  ...SIMPLE_MAPS.map(simplePage)
+  ...SIMPLE_MAPS.map(simplePage),
+  // The maps defined in scripts/collections.mjs (pages made by scripts/collection-pages.mjs).
+  ...collectionPages(validateItems)
 ];
 
 // Groups on the home page, in order.
-export const GROUPS = ['People & business', 'Culture', 'Places', 'Science', 'Nature'];
+export const GROUPS = [...new Set(['People & business', 'Culture', 'Places', 'Science', 'Nature', ...CATEGORIES])];
 
 function simplePage(m) {
   const { key, meta, SECTORS, source } = m;

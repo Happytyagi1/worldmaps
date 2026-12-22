@@ -1,0 +1,2092 @@
+{
+ "generated": "2026-12-22",
+ "source": "The Economist Big Mac index (CC BY 4.0)",
+ "sizeMode": "measured",
+ "sizeLabel": "price in US dollars",
+ "types": [
+  {
+   "key": "over6",
+   "name": "US$6 or more",
+   "short": "US$6+",
+   "color": "#f43f5e"
+  },
+  {
+   "key": "5to6",
+   "name": "US$5 to US$6",
+   "short": "US$5–6",
+   "color": "#f97316"
+  },
+  {
+   "key": "4to5",
+   "name": "US$4 to US$5",
+   "short": "US$4–5",
+   "color": "#facc15"
+  },
+  {
+   "key": "3to4",
+   "name": "US$3 to US$4",
+   "short": "US$3–4",
+   "color": "#84cc16"
+  },
+  {
+   "key": "under3",
+   "name": "Under US$3",
+   "short": "<US$3",
+   "color": "#22d3ee"
+  }
+ ],
+ "items": [
+  {
+   "id": "bigmac-CHE",
+   "name": "Switzerland",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$9.04 in Switzerland (July 2026)",
+   "country": "Switzerland",
+   "place": "Bern",
+   "placeKind": "capital",
+   "lat": 46.948,
+   "lon": 7.4474,
+   "value": 9.04,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$9.04"
+    ],
+    [
+     "Local price",
+     "7.3 CHF"
+    ],
+    [
+     "Against the US dollar",
+     "+45% overvalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-URY",
+   "name": "Uruguay",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$8.94 in Uruguay (July 2026)",
+   "country": "Uruguay",
+   "place": "Montevideo",
+   "placeKind": "capital",
+   "lat": -34.9059,
+   "lon": -56.1913,
+   "value": 8.94,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$8.94"
+    ],
+    [
+     "Local price",
+     "359 UYU"
+    ],
+    [
+     "Against the US dollar",
+     "+44% overvalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-NOR",
+   "name": "Norway",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$8.05 in Norway (July 2026)",
+   "country": "Norway",
+   "place": "Oslo",
+   "placeKind": "capital",
+   "lat": 59.9133,
+   "lon": 10.7389,
+   "value": 8.05,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$8.05"
+    ],
+    [
+     "Local price",
+     "78 NOK"
+    ],
+    [
+     "Against the US dollar",
+     "+29% overvalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-COL",
+   "name": "Colombia",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$8.00 in Colombia (July 2026)",
+   "country": "Colombia",
+   "place": "Bogotá",
+   "placeKind": "capital",
+   "lat": 4.6097,
+   "lon": -74.0817,
+   "value": 8,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$8.00"
+    ],
+    [
+     "Local price",
+     "25,900 COP"
+    ],
+    [
+     "Against the US dollar",
+     "+29% overvalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-ISR",
+   "name": "Israel",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$7.67 in Israel (July 2026)",
+   "country": "Israel",
+   "place": "Jerusalem",
+   "placeKind": "capital",
+   "lat": 31.7767,
+   "lon": 35.2342,
+   "value": 7.67,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$7.67"
+    ],
+    [
+     "Local price",
+     "23 ILS"
+    ],
+    [
+     "Against the US dollar",
+     "+23% overvalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-GBR",
+   "name": "United Kingdom",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$7.40 in the United Kingdom (July 2026)",
+   "country": "United Kingdom",
+   "place": "London",
+   "placeKind": "capital",
+   "lat": 51.5072,
+   "lon": -0.1275,
+   "value": 7.4,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$7.40"
+    ],
+    [
+     "Local price",
+     "5.49 GBP"
+    ],
+    [
+     "Against the US dollar",
+     "+19% overvalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-SWE",
+   "name": "Sweden",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$7.16 in Sweden (July 2026)",
+   "country": "Sweden",
+   "place": "Stockholm",
+   "placeKind": "capital",
+   "lat": 59.3294,
+   "lon": 18.0686,
+   "value": 7.16,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$7.16"
+    ],
+    [
+     "Local price",
+     "69 SEK"
+    ],
+    [
+     "Against the US dollar",
+     "+15% overvalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-EUZ",
+   "name": "Euro area",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$7.08 in the euro area (July 2026)",
+   "country": "Euro area",
+   "place": "Brussels",
+   "placeKind": "capital",
+   "lat": 50.8467,
+   "lon": 4.3517,
+   "value": 7.08,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$7.08"
+    ],
+    [
+     "Local price",
+     "6.19 EUR"
+    ],
+    [
+     "Against the US dollar",
+     "+14% overvalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-DNK",
+   "name": "Denmark",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$7.04 in Denmark (July 2026)",
+   "country": "Denmark",
+   "place": "Copenhagen",
+   "placeKind": "capital",
+   "lat": 55.6761,
+   "lon": 12.5689,
+   "value": 7.04,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$7.04"
+    ],
+    [
+     "Local price",
+     "46 DKK"
+    ],
+    [
+     "Against the US dollar",
+     "+13% overvalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-CRI",
+   "name": "Costa Rica",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$7.00 in Costa Rica (July 2026)",
+   "country": "Costa Rica",
+   "place": "San José",
+   "placeKind": "capital",
+   "lat": 9.9327,
+   "lon": -84.0796,
+   "value": 7,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$7.00"
+    ],
+    [
+     "Local price",
+     "3,150 CRC"
+    ],
+    [
+     "Against the US dollar",
+     "+12% overvalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-TUR",
+   "name": "Turkey",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$6.91 in Turkey (July 2026)",
+   "country": "Turkey",
+   "place": "Ankara",
+   "placeKind": "capital",
+   "lat": 39.9358,
+   "lon": 32.8387,
+   "value": 6.91,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$6.91"
+    ],
+    [
+     "Local price",
+     "325 TRY"
+    ],
+    [
+     "Against the US dollar",
+     "+11% overvalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-MEX",
+   "name": "Mexico",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$6.27 in Mexico (July 2026)",
+   "country": "Mexico",
+   "place": "Mexico City",
+   "placeKind": "capital",
+   "lat": 19.3538,
+   "lon": -99.1359,
+   "value": 6.27,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$6.27"
+    ],
+    [
+     "Local price",
+     "109 MXN"
+    ],
+    [
+     "Against the US dollar",
+     "+1% overvalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-POL",
+   "name": "Poland",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$6.22 in Poland (July 2026)",
+   "country": "Poland",
+   "place": "Warsaw",
+   "placeKind": "capital",
+   "lat": 52.23,
+   "lon": 21.0111,
+   "value": 6.22,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$6.22"
+    ],
+    [
+     "Local price",
+     "23.5 PLN"
+    ],
+    [
+     "Against the US dollar",
+     "0% (about the same as the US)"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-USA",
+   "name": "United States",
+   "sector": "over6",
+   "status": null,
+   "description": "A Big Mac costs US$6.22 in the United States (July 2026)",
+   "country": "United States",
+   "place": "Washington, D.C.",
+   "placeKind": "capital",
+   "lat": 38.895,
+   "lon": -77.0367,
+   "value": 6.22,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$6.22"
+    ],
+    [
+     "Local price",
+     "6.22 USD"
+    ],
+    [
+     "Against the US dollar",
+     "0% (the US)"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-AUS",
+   "name": "Australia",
+   "sector": "5to6",
+   "status": null,
+   "description": "A Big Mac costs US$5.95 in Australia (July 2026)",
+   "country": "Australia",
+   "place": "Canberra",
+   "placeKind": "capital",
+   "lat": -35.2931,
+   "lon": 149.1269,
+   "value": 5.95,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$5.95"
+    ],
+    [
+     "Local price",
+     "8.5 AUD"
+    ],
+    [
+     "Against the US dollar",
+     "−4% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-ARG",
+   "name": "Argentina",
+   "sector": "5to6",
+   "status": null,
+   "description": "A Big Mac costs US$5.91 in Argentina (July 2026)",
+   "country": "Argentina",
+   "place": "Buenos Aires",
+   "placeKind": "capital",
+   "lat": -34.5997,
+   "lon": -58.3819,
+   "value": 5.91,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$5.91"
+    ],
+    [
+     "Local price",
+     "8,700 ARS"
+    ],
+    [
+     "Against the US dollar",
+     "−5% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-CAN",
+   "name": "Canada",
+   "sector": "5to6",
+   "status": null,
+   "description": "A Big Mac costs US$5.81 in Canada (July 2026)",
+   "country": "Canada",
+   "place": "Ottawa",
+   "placeKind": "capital",
+   "lat": 45.4247,
+   "lon": -75.695,
+   "value": 5.81,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$5.81"
+    ],
+    [
+     "Local price",
+     "8.17 CAD"
+    ],
+    [
+     "Against the US dollar",
+     "−7% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-SGP",
+   "name": "Singapore",
+   "sector": "5to6",
+   "status": null,
+   "description": "A Big Mac costs US$5.77 in Singapore (July 2026)",
+   "country": "Singapore",
+   "place": "Singapore",
+   "placeKind": "capital",
+   "lat": 1.3,
+   "lon": 103.8,
+   "value": 5.77,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$5.77"
+    ],
+    [
+     "Local price",
+     "7.45 SGD"
+    ],
+    [
+     "Against the US dollar",
+     "−7% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-CZE",
+   "name": "Czech Republic",
+   "sector": "5to6",
+   "status": null,
+   "description": "A Big Mac costs US$5.43 in the Czech Republic (July 2026)",
+   "country": "Czech Republic",
+   "place": "Prague",
+   "placeKind": "capital",
+   "lat": 50.0875,
+   "lon": 14.4214,
+   "value": 5.43,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$5.43"
+    ],
+    [
+     "Local price",
+     "115 CZK"
+    ],
+    [
+     "Against the US dollar",
+     "−13% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-CHL",
+   "name": "Chile",
+   "sector": "5to6",
+   "status": null,
+   "description": "A Big Mac costs US$5.41 in Chile (July 2026)",
+   "country": "Chile",
+   "place": "Santiago",
+   "placeKind": "capital",
+   "lat": -33.4375,
+   "lon": -70.65,
+   "value": 5.41,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$5.41"
+    ],
+    [
+     "Local price",
+     "4,990 CLP"
+    ],
+    [
+     "Against the US dollar",
+     "−13% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-LBN",
+   "name": "Lebanon",
+   "sector": "5to6",
+   "status": null,
+   "description": "A Big Mac costs US$5.36 in Lebanon (July 2026)",
+   "country": "Lebanon",
+   "place": "Beirut",
+   "placeKind": "capital",
+   "lat": 33.8869,
+   "lon": 35.5131,
+   "value": 5.36,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$5.36"
+    ],
+    [
+     "Local price",
+     "480,000 LBP"
+    ],
+    [
+     "Against the US dollar",
+     "−14% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-HUN",
+   "name": "Hungary",
+   "sector": "5to6",
+   "status": null,
+   "description": "A Big Mac costs US$5.30 in Hungary (July 2026)",
+   "country": "Hungary",
+   "place": "Budapest",
+   "placeKind": "capital",
+   "lat": 47.4983,
+   "lon": 19.0408,
+   "value": 5.3,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$5.30"
+    ],
+    [
+     "Local price",
+     "1,660 HUF"
+    ],
+    [
+     "Against the US dollar",
+     "−15% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-HND",
+   "name": "Honduras",
+   "sector": "5to6",
+   "status": null,
+   "description": "A Big Mac costs US$5.19 in Honduras (July 2026)",
+   "country": "Honduras",
+   "place": "Tegucigalpa",
+   "placeKind": "capital",
+   "lat": 14.1058,
+   "lon": -87.2047,
+   "value": 5.19,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$5.19"
+    ],
+    [
+     "Local price",
+     "139 HNL"
+    ],
+    [
+     "Against the US dollar",
+     "−17% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-ARE",
+   "name": "United Arab Emirates",
+   "sector": "5to6",
+   "status": null,
+   "description": "A Big Mac costs US$5.17 in the United Arab Emirates (July 2026)",
+   "country": "United Arab Emirates",
+   "place": "Abu Dhabi",
+   "placeKind": "capital",
+   "lat": 24.4511,
+   "lon": 54.3969,
+   "value": 5.17,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$5.17"
+    ],
+    [
+     "Local price",
+     "19 AED"
+    ],
+    [
+     "Against the US dollar",
+     "−17% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-NZL",
+   "name": "New Zealand",
+   "sector": "5to6",
+   "status": null,
+   "description": "A Big Mac costs US$5.14 in New Zealand (July 2026)",
+   "country": "New Zealand",
+   "place": "Wellington",
+   "placeKind": "capital",
+   "lat": -41.2889,
+   "lon": 174.7772,
+   "value": 5.14,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$5.14"
+    ],
+    [
+     "Local price",
+     "8.8 NZD"
+    ],
+    [
+     "Against the US dollar",
+     "−17% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-NIC",
+   "name": "Nicaragua",
+   "sector": "5to6",
+   "status": null,
+   "description": "A Big Mac costs US$5.11 in Nicaragua (July 2026)",
+   "country": "Nicaragua",
+   "place": "Managua",
+   "placeKind": "capital",
+   "lat": 12.1547,
+   "lon": -86.2737,
+   "value": 5.11,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$5.11"
+    ],
+    [
+     "Local price",
+     "187 NIO"
+    ],
+    [
+     "Against the US dollar",
+     "−18% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-SAU",
+   "name": "Saudi Arabia",
+   "sector": "5to6",
+   "status": null,
+   "description": "A Big Mac costs US$5.06 in Saudi Arabia (July 2026)",
+   "country": "Saudi Arabia",
+   "place": "Riyadh",
+   "placeKind": "capital",
+   "lat": 24.6383,
+   "lon": 46.715,
+   "value": 5.06,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$5.06"
+    ],
+    [
+     "Local price",
+     "19 SAR"
+    ],
+    [
+     "Against the US dollar",
+     "−19% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-PER",
+   "name": "Peru",
+   "sector": "4to5",
+   "status": null,
+   "description": "A Big Mac costs US$4.99 in Peru (July 2026)",
+   "country": "Peru",
+   "place": "Lima",
+   "placeKind": "capital",
+   "lat": -12.06,
+   "lon": -77.0375,
+   "value": 4.99,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$4.99"
+    ],
+    [
+     "Local price",
+     "16.9 PEN"
+    ],
+    [
+     "Against the US dollar",
+     "−20% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-QAT",
+   "name": "Qatar",
+   "sector": "4to5",
+   "status": null,
+   "description": "A Big Mac costs US$4.94 in Qatar (July 2026)",
+   "country": "Qatar",
+   "place": "Doha",
+   "placeKind": "capital",
+   "lat": 25.2861,
+   "lon": 51.5294,
+   "value": 4.94,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$4.94"
+    ],
+    [
+     "Local price",
+     "18 QAR"
+    ],
+    [
+     "Against the US dollar",
+     "−21% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-BHR",
+   "name": "Bahrain",
+   "sector": "4to5",
+   "status": null,
+   "description": "A Big Mac costs US$4.77 in Bahrain (July 2026)",
+   "country": "Bahrain",
+   "place": "Manama",
+   "placeKind": "capital",
+   "lat": 26.2167,
+   "lon": 50.5833,
+   "value": 4.77,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$4.77"
+    ],
+    [
+     "Local price",
+     "1.8 BHD"
+    ],
+    [
+     "Against the US dollar",
+     "−23% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-BRA",
+   "name": "Brazil",
+   "sector": "4to5",
+   "status": null,
+   "description": "A Big Mac costs US$4.71 in Brazil (July 2026)",
+   "country": "Brazil",
+   "place": "Brasília",
+   "placeKind": "capital",
+   "lat": -15.7939,
+   "lon": -47.8828,
+   "value": 4.71,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$4.71"
+    ],
+    [
+     "Local price",
+     "23.9 BRL"
+    ],
+    [
+     "Against the US dollar",
+     "−24% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-MDA",
+   "name": "Moldova",
+   "sector": "4to5",
+   "status": null,
+   "description": "A Big Mac costs US$4.56 in Moldova (July 2026)",
+   "country": "Moldova",
+   "place": "Chișinău",
+   "placeKind": "capital",
+   "lat": 47.0228,
+   "lon": 28.8353,
+   "value": 4.56,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$4.56"
+    ],
+    [
+     "Local price",
+     "80 MDL"
+    ],
+    [
+     "Against the US dollar",
+     "−27% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-KWT",
+   "name": "Kuwait",
+   "sector": "4to5",
+   "status": null,
+   "description": "A Big Mac costs US$4.52 in Kuwait (July 2026)",
+   "country": "Kuwait",
+   "place": "Kuwait City",
+   "placeKind": "capital",
+   "lat": 29.375,
+   "lon": 47.98,
+   "value": 4.52,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$4.52"
+    ],
+    [
+     "Local price",
+     "1.4 KWD"
+    ],
+    [
+     "Against the US dollar",
+     "−27% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-VEN",
+   "name": "Venezuela",
+   "sector": "4to5",
+   "status": null,
+   "description": "A Big Mac costs US$4.51 in Venezuela (July 2026)",
+   "country": "Venezuela",
+   "place": "Caracas",
+   "placeKind": "capital",
+   "lat": 10.5061,
+   "lon": -66.9144,
+   "value": 4.51,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$4.51"
+    ],
+    [
+     "Local price",
+     "3,267 VES"
+    ],
+    [
+     "Against the US dollar",
+     "−28% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-GTM",
+   "name": "Guatemala",
+   "sector": "4to5",
+   "status": null,
+   "description": "A Big Mac costs US$4.46 in Guatemala (July 2026)",
+   "country": "Guatemala",
+   "place": "Guatemala City",
+   "placeKind": "capital",
+   "lat": 14.6417,
+   "lon": -90.5133,
+   "value": 4.46,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$4.46"
+    ],
+    [
+     "Local price",
+     "34 GTQ"
+    ],
+    [
+     "Against the US dollar",
+     "−28% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-AZE",
+   "name": "Azerbaijan",
+   "sector": "4to5",
+   "status": null,
+   "description": "A Big Mac costs US$4.26 in Azerbaijan (July 2026)",
+   "country": "Azerbaijan",
+   "place": "Baku",
+   "placeKind": "capital",
+   "lat": 40.3667,
+   "lon": 49.8352,
+   "value": 4.26,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$4.26"
+    ],
+    [
+     "Local price",
+     "7.25 AZN"
+    ],
+    [
+     "Against the US dollar",
+     "−31% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-THA",
+   "name": "Thailand",
+   "sector": "4to5",
+   "status": null,
+   "description": "A Big Mac costs US$4.02 in Thailand (July 2026)",
+   "country": "Thailand",
+   "place": "Bangkok",
+   "placeKind": "capital",
+   "lat": 13.75,
+   "lon": 100.5167,
+   "value": 4.02,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$4.02"
+    ],
+    [
+     "Local price",
+     "135 THB"
+    ],
+    [
+     "Against the US dollar",
+     "−35% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-ROU",
+   "name": "Romania",
+   "sector": "4to5",
+   "status": null,
+   "description": "A Big Mac costs US$4.01 in Romania (July 2026)",
+   "country": "Romania",
+   "place": "Bucharest",
+   "placeKind": "capital",
+   "lat": 44.4134,
+   "lon": 26.0978,
+   "value": 4.01,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$4.01"
+    ],
+    [
+     "Local price",
+     "18.35 RON"
+    ],
+    [
+     "Against the US dollar",
+     "−36% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-OMN",
+   "name": "Oman",
+   "sector": "3to4",
+   "status": null,
+   "description": "A Big Mac costs US$3.97 in Oman (July 2026)",
+   "country": "Oman",
+   "place": "Muscat",
+   "placeKind": "capital",
+   "lat": 23.6139,
+   "lon": 58.5922,
+   "value": 3.97,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$3.97"
+    ],
+    [
+     "Local price",
+     "1.53 OMR"
+    ],
+    [
+     "Against the US dollar",
+     "−36% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-CHN",
+   "name": "China",
+   "sector": "3to4",
+   "status": null,
+   "description": "A Big Mac costs US$3.91 in China (July 2026)",
+   "country": "China",
+   "place": "Beijing",
+   "placeKind": "capital",
+   "lat": 39.904,
+   "lon": 116.4075,
+   "value": 3.91,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$3.91"
+    ],
+    [
+     "Local price",
+     "26.5 CNY"
+    ],
+    [
+     "Against the US dollar",
+     "−37% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-PAK",
+   "name": "Pakistan",
+   "sector": "3to4",
+   "status": null,
+   "description": "A Big Mac costs US$3.89 in Pakistan (July 2026)",
+   "country": "Pakistan",
+   "place": "Islamabad",
+   "placeKind": "capital",
+   "lat": 33.6989,
+   "lon": 73.0369,
+   "value": 3.89,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$3.89"
+    ],
+    [
+     "Local price",
+     "1,080 PKR"
+    ],
+    [
+     "Against the US dollar",
+     "−38% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-KOR",
+   "name": "South Korea",
+   "sector": "3to4",
+   "status": null,
+   "description": "A Big Mac costs US$3.84 in South Korea (July 2026)",
+   "country": "South Korea",
+   "place": "Seoul",
+   "placeKind": "capital",
+   "lat": 37.56,
+   "lon": 126.99,
+   "value": 3.84,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$3.84"
+    ],
+    [
+     "Local price",
+     "5,700 KRW"
+    ],
+    [
+     "Against the US dollar",
+     "−38% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-MYS",
+   "name": "Malaysia",
+   "sector": "3to4",
+   "status": null,
+   "description": "A Big Mac costs US$3.57 in Malaysia (July 2026)",
+   "country": "Malaysia",
+   "place": "Kuala Lumpur",
+   "placeKind": "capital",
+   "lat": 3.1478,
+   "lon": 101.6953,
+   "value": 3.57,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$3.57"
+    ],
+    [
+     "Local price",
+     "14.55 MYR"
+    ],
+    [
+     "Against the US dollar",
+     "−43% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-JOR",
+   "name": "Jordan",
+   "sector": "3to4",
+   "status": null,
+   "description": "A Big Mac costs US$3.53 in Jordan (July 2026)",
+   "country": "Jordan",
+   "place": "Amman",
+   "placeKind": "capital",
+   "lat": 31.931,
+   "lon": 35.9261,
+   "value": 3.53,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$3.53"
+    ],
+    [
+     "Local price",
+     "2.5 JOD"
+    ],
+    [
+     "Against the US dollar",
+     "−43% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-ZAF",
+   "name": "South Africa",
+   "sector": "3to4",
+   "status": null,
+   "description": "A Big Mac costs US$3.49 in South Africa (July 2026)",
+   "country": "South Africa",
+   "place": "Pretoria",
+   "placeKind": "capital",
+   "lat": -25.7464,
+   "lon": 28.1881,
+   "value": 3.49,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$3.49"
+    ],
+    [
+     "Local price",
+     "56.9 ZAR"
+    ],
+    [
+     "Against the US dollar",
+     "−44% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-UKR",
+   "name": "Ukraine",
+   "sector": "3to4",
+   "status": null,
+   "description": "A Big Mac costs US$3.34 in Ukraine (July 2026)",
+   "country": "Ukraine",
+   "place": "Kyiv",
+   "placeKind": "capital",
+   "lat": 50.45,
+   "lon": 30.5236,
+   "value": 3.34,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$3.34"
+    ],
+    [
+     "Local price",
+     "149 UAH"
+    ],
+    [
+     "Against the US dollar",
+     "−46% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-HKG",
+   "name": "Hong Kong",
+   "sector": "3to4",
+   "status": null,
+   "description": "A Big Mac costs US$3.25 in Hong Kong (July 2026)",
+   "country": "Hong Kong",
+   "place": "Hong Kong",
+   "placeKind": "capital",
+   "lat": 22.2783,
+   "lon": 114.1586,
+   "value": 3.25,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$3.25"
+    ],
+    [
+     "Local price",
+     "25.5 HKD"
+    ],
+    [
+     "Against the US dollar",
+     "−48% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-JPN",
+   "name": "Japan",
+   "sector": "3to4",
+   "status": null,
+   "description": "A Big Mac costs US$3.08 in Japan (July 2026)",
+   "country": "Japan",
+   "place": "Tokyo",
+   "placeKind": "capital",
+   "lat": 35.6894,
+   "lon": 139.6917,
+   "value": 3.08,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$3.08"
+    ],
+    [
+     "Local price",
+     "500 JPY"
+    ],
+    [
+     "Against the US dollar",
+     "−50% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-VNM",
+   "name": "Vietnam",
+   "sector": "under3",
+   "status": null,
+   "description": "A Big Mac costs US$2.89 in Vietnam (July 2026)",
+   "country": "Vietnam",
+   "place": "Hanoi",
+   "placeKind": "capital",
+   "lat": 21.0245,
+   "lon": 105.8412,
+   "value": 2.89,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$2.89"
+    ],
+    [
+     "Local price",
+     "76,000 VND"
+    ],
+    [
+     "Against the US dollar",
+     "−53% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-EGY",
+   "name": "Egypt",
+   "sector": "under3",
+   "status": null,
+   "description": "A Big Mac costs US$2.87 in Egypt (July 2026)",
+   "country": "Egypt",
+   "place": "Cairo",
+   "placeKind": "capital",
+   "lat": 30.0444,
+   "lon": 31.2358,
+   "value": 2.87,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$2.87"
+    ],
+    [
+     "Local price",
+     "145 EGP"
+    ],
+    [
+     "Against the US dollar",
+     "−54% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-PHL",
+   "name": "Philippines",
+   "sector": "under3",
+   "status": null,
+   "description": "A Big Mac costs US$2.74 in the Philippines (July 2026)",
+   "country": "Philippines",
+   "place": "Manila",
+   "placeKind": "capital",
+   "lat": 14.5958,
+   "lon": 120.9772,
+   "value": 2.74,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$2.74"
+    ],
+    [
+     "Local price",
+     "169 PHP"
+    ],
+    [
+     "Against the US dollar",
+     "−56% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-IND",
+   "name": "India",
+   "sector": "under3",
+   "status": null,
+   "description": "A Big Mac costs US$2.45 in India (July 2026)",
+   "country": "India",
+   "place": "New Delhi",
+   "placeKind": "capital",
+   "lat": 28.6139,
+   "lon": 77.2089,
+   "value": 2.45,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$2.45"
+    ],
+    [
+     "Local price",
+     "236.25 INR"
+    ],
+    [
+     "Against the US dollar",
+     "−61% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-TWN",
+   "name": "Taiwan",
+   "sector": "under3",
+   "status": null,
+   "description": "A Big Mac costs US$2.42 in Taiwan (July 2026)",
+   "country": "Taiwan",
+   "place": "Taipei",
+   "placeKind": "capital",
+   "lat": 25.0375,
+   "lon": 121.5625,
+   "value": 2.42,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$2.42"
+    ],
+    [
+     "Local price",
+     "78 TWD"
+    ],
+    [
+     "Against the US dollar",
+     "−61% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  },
+  {
+   "id": "bigmac-IDN",
+   "name": "Indonesia",
+   "sector": "under3",
+   "status": null,
+   "description": "A Big Mac costs US$2.38 in Indonesia (July 2026)",
+   "country": "Indonesia",
+   "place": "Jakarta",
+   "placeKind": "capital",
+   "lat": -6.1753,
+   "lon": 106.8269,
+   "value": 2.38,
+   "valueKind": "measured",
+   "facts": [
+    [
+     "Price in US$",
+     "US$2.38"
+    ],
+    [
+     "Local price",
+     "43,000 IDR"
+    ],
+    [
+     "Against the US dollar",
+     "−62% undervalued"
+    ],
+    [
+     "Date",
+     "July 2026"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://github.com/TheEconomist/big-mac-data",
+    "text": "The Economist data ↗"
+   }
+  }
+ ]
+}

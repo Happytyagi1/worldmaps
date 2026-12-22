@@ -48,7 +48,11 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
-const files = ['index.html', ...PAGES.map((p) => p.out)].filter((f) => existsSync(path.join(root, f)));
+// The maps from src/maps/*.js and scripts/collections.mjs share two kinds (simple.js, collection.js):
+// every size is checked on a sample of them here (small, dense, placed at birth, another source);
+// tests/e2e-maps.mjs and tests/e2e-collections.mjs check every one of them on a desktop and a phone.
+const SCREEN_SAMPLE = ['mountains', 'statues', 'youtubers', 'craters', 'battles', 'radio'];
+const files = ['index.html', ...PAGES.filter((p) => p.listKey !== 'items' || SCREEN_SAMPLE.includes(p.key)).map((p) => p.out)].filter((f) => existsSync(path.join(root, f)));
 for (const file of files) {
   console.log(file);
   for (const [name, viewport] of SCREENS) {

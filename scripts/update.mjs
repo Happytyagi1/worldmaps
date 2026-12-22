@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { PAGES } from './pages.mjs';
 import { SIMPLE_KEYS } from './simple-maps.mjs';
+import { COLLECTIONS, EXTERNAL } from './collections.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_DROP = 0.05; // refuse an update that loses more than 5% of a map's entries
@@ -21,7 +22,10 @@ const STEPS = {
   movies: { fresh: ['.cache/movies-list.json'], run: ['scripts/fetch-movies.mjs', 'scripts/process-movies.mjs'] },
   people: { fresh: [], run: ['scripts/fetch-people.mjs', 'scripts/process-people.mjs'] },
   // The maps in src/maps/*.js: one download script for all.
-  ...Object.fromEntries(SIMPLE_KEYS.map((k) => [k, { fresh: [], run: [['scripts/fetch-simple.mjs', k]] }]))
+  ...Object.fromEntries(SIMPLE_KEYS.map((k) => [k, { fresh: [], run: [['scripts/fetch-simple.mjs', k]] }])),
+  // The maps in scripts/collections.mjs: one Wikidata script for all, and one script per other source.
+  ...Object.fromEntries(COLLECTIONS.map((d) => [d.key, { fresh: [], run: [['scripts/fetch-collection.mjs', d.key]] }])),
+  ...Object.fromEntries(EXTERNAL.map((d) => [d.key, { fresh: [], run: [[d.script, `data/${d.key}.json`]] }]))
 };
 
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));

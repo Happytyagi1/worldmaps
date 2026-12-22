@@ -63,6 +63,24 @@ Every map is a single self-contained HTML page: no server, no tracking, no netwo
 | [**Mountains**](https://worldmaps.site/mountains) | The summit (2,000 m or more) | Mountain range | Height |
 | [**Lakes**](https://worldmaps.site/lakes) | The lake (10 km² or more) | Continent | Area |
 
+**More maps** (from one shared engine: [`scripts/collections.mjs`](scripts/collections.mjs); most from Wikidata, three from other open sources)
+
+*Space:* [Impact craters](https://worldmaps.site/craters) (200) · [Space agencies](https://worldmaps.site/space-agencies) (68)
+
+*Nature:* [Endangered species](https://worldmaps.site/endangered) (1,202) · [Extinct animals](https://worldmaps.site/extinct) (170) · [Dog breeds](https://worldmaps.site/dog-breeds) (546) · [Cat breeds](https://worldmaps.site/cat-breeds) (87) · [Remarkable trees](https://worldmaps.site/trees) (2,875) · [Whale sightings](https://worldmaps.site/whales) (2,967)
+
+*Extreme Earth:* [Waterfalls](https://worldmaps.site/waterfalls) (3,100) · [Caves](https://worldmaps.site/caves) (1,954) · [Deepest ocean points](https://worldmaps.site/ocean-deeps) (126) · [Tornadoes](https://worldmaps.site/tornadoes) (166) · [Tsunamis](https://worldmaps.site/tsunamis) (30) · [Volcanoes](https://worldmaps.site/volcanoes) (1,493)
+
+*History:* [Empires](https://worldmaps.site/empires) (17) · [Countries that no longer exist](https://worldmaps.site/former-countries) (2,401) · [Famous battles](https://worldmaps.site/battles) (3,849) · [Wonders and monuments](https://worldmaps.site/world-heritage) (1,624) · [Pyramids](https://worldmaps.site/pyramids) (158)
+
+*Entertainment:* [Anime settings](https://worldmaps.site/anime) (189) · [Theme parks](https://worldmaps.site/theme-parks) (1,509) · [Roller coasters](https://worldmaps.site/roller-coasters) (1,158) · [Music genres](https://worldmaps.site/music-genres) (1,326) · [Board games](https://worldmaps.site/board-games) (82) · [Radio stations](https://worldmaps.site/radio) (5,000)
+
+*Sports:* [Football clubs](https://worldmaps.site/football-clubs) (1,559) · [Marathons](https://worldmaps.site/marathons) (193) · [Ski resorts](https://worldmaps.site/ski-resorts) (1,324) · [Chess grandmasters](https://worldmaps.site/chess-grandmasters) (1,963)
+
+*Money and things:* [Gold, diamond and lithium mines](https://worldmaps.site/mines) (69) · [Car brands](https://worldmaps.site/car-brands) (1,238) · [Big Mac prices](https://worldmaps.site/bigmac) (54)
+
+Bubbles are sized by a measured fact where enough entries have one (a crater’s diameter, a grandmaster’s highest Elo, a Big Mac’s price); entries without it are shown at the typical size and the card says so. Otherwise bubbles are sized by how many Wikipedia languages cover the entry, and the card says that too. Sources: Wikidata (CC0); whale sightings from [GBIF.org](https://www.gbif.org/) (CC0 and CC BY 4.0 records); Big Mac prices from [The Economist](https://github.com/TheEconomist/big-mac-data) (CC BY 4.0); radio stations from [Radio Browser](https://www.radio-browser.info/) (public domain).
+
 <table>
 <tr>
 <td width="50%"><img src="docs/home.png" alt="The home page: a directory of maps in groups, with a search box and the sponsor of the day"></td>

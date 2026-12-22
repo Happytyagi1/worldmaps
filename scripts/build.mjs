@@ -1,7 +1,7 @@
 // Builds the self-contained pages from src/, data/ and assets/: one map per entry in scripts/pages.mjs,
 // and the home page (index.html) that links to them.
 // Usage: node scripts/build.mjs
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -116,9 +116,17 @@ const built = [];
 for (const page of PAGES) {
   const { items, json: dataJson } = packData(page);
   built.push({ page, items });
+  // A page with makeKind (the collection maps) gets a kind module made from its settings and data.
+  let kindFile = page.kind && path.join(root, page.kind);
+  if (page.makeKind) {
+    kindFile = path.join(root, '.cache/kinds', `${page.key}.js`);
+    mkdirSync(path.dirname(kindFile), { recursive: true });
+    const maker = path.join(root, 'src/kinds/collection.js').replace(/\\/g, '/');
+    writeFileSync(kindFile, `import makeKind from ${JSON.stringify(maker)};\nexport default makeKind(${JSON.stringify(page.makeKind(items))});\n`);
+  }
   const js = await esbuild.build({
     entryPoints: [path.join(root, 'src/app.js')],
-    alias: { 'map-kind': path.join(root, page.kind) },
+    alias: { 'map-kind': kindFile },
     bundle: true, minify: true, format: 'iife', target: ['es2020'], write: false, legalComments: 'none'
   });
   const app = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script').trim();
