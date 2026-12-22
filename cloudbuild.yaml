@@ -10,7 +10,8 @@ substitutions:
 
 options:
   logging: CLOUD_LOGGING_ONLY
-timeout: 1800s
+# 14 maps of browser tests take about 30 minutes on the default machine.
+timeout: 3600s
 
 steps:
   # 1. Data checks, a rebuild that must match the committed pages, and the browser tests.
