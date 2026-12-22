@@ -433,19 +433,45 @@ function selectCompany(c) {
   card.scrollTop = 0;
   globe.render();
 }
-// On wide screens the card sits on the right, just under the company of the day.
+// On wide screens the card sits on the right, just under the company of the day. On tablets the
+// zoom bar stays at the right edge under the card when there is room for both; otherwise it hides
+// while the card is open (pinch, scroll and keys still zoom), as on phones.
+const TABLET = (w) => w > 640 && w <= 1100;
 function placeCard() {
-  const sp = $('#sponsor');
-  if (window.innerWidth <= 640 || sp.hidden) { card.style.top = ''; card.style.maxHeight = ''; return; }
-  const top = Math.round(sp.getBoundingClientRect().bottom + 18);
-  card.style.top = `${top}px`;
-  card.style.maxHeight = `calc(100% - ${top + 24}px)`;
+  const sp = $('#sponsor'), zb = $('#zoombar');
+  document.body.classList.remove('card-hides-zoom');
+  if (window.innerWidth <= 640) { card.style.top = ''; card.style.maxHeight = ''; }
+  else {
+    const top = sp.hidden ? 24 : Math.round(sp.getBoundingClientRect().bottom + 18);
+    let below = 24;
+    if (TABLET(window.innerWidth) && !zb.hidden) {
+      const room = window.innerHeight - zb.getBoundingClientRect().top + 14;
+      // Keep the bar only if the whole card still fits above it.
+      if (window.innerHeight - top - room >= Math.min(card.scrollHeight, 460)) below = room;
+      else document.body.classList.add('card-hides-zoom');
+    }
+    card.style.top = `${top}px`;
+    card.style.maxHeight = `calc(100% - ${top + below}px)`;
+  }
+  centreForCard();
+}
+// Move the globe so the selected item sits in the middle of the space the card leaves free: left
+// of the card on wide screens, above the card (a sheet at the bottom) on phones.
+function centreForCard() {
+  if (card.hidden) { globe.setOffset(0, 0); return; }
+  const r = card.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+  if (W <= 640) {
+    const head = $('#sponsor').hidden ? $('#topbar').getBoundingClientRect().bottom : $('#sponsor').getBoundingClientRect().bottom;
+    globe.setOffset(0, Math.min(0, (head + r.top) / 2 - (H / 2 - 10)));
+  } else globe.setOffset(Math.min(0, r.left / 2 - W / 2), 0);
 }
 window.addEventListener('resize', () => { if (!card.hidden) placeCard(); });
 function closeCard() {
   card.hidden = true;
   state.selected = null;
   satSelected = null;
+  document.body.classList.remove('card-hides-zoom');
+  globe.setOffset(0, 0);
   globe.render();
 }
 function focusCompany(c) {
@@ -629,7 +655,9 @@ const globe = (() => {
   const lpath = geoPath(projection, lctx);
   const PHOTO_FROM = 4, PHOTO_TO = 9; // zoom range over which the photo fades into the vector map
   let landShown = false;
-  const G = { w: 0, h: 0, dpr: 1, base: 200, k: 1, rot: [-10, -25, 0], auto: !reducedMotion, prevT: null };
+  // off: how far the globe's centre is moved from the middle of the screen (CSS px), so that what
+  // the card is about sits in the space the card leaves free.
+  const G = { w: 0, h: 0, dpr: 1, base: 200, k: 1, rot: [-10, -25, 0], auto: !reducedMotion, prevT: null, off: [0, 0] };
   const earth = createEarthRenderer($('#earth'), readJson('earth-texture'), () => schedule());
   const gpuDots = earth.ok && earth.points;
 
@@ -791,7 +819,7 @@ const globe = (() => {
   function render() {
     if (!G.w) return;
     zoomBar.update(G.k);
-    const cx = G.w / 2, cy = G.h / 2 + (G.w < 700 ? -10 : 10), R = G.base * G.k;
+    const cx = G.w / 2 + G.off[0], cy = G.h / 2 + (G.w < 700 ? -10 : 10) + G.off[1], R = G.base * G.k;
     projection.translate([cx, cy]).scale(R).rotate(G.rot);
     setCamera(cx, cy, R);
     const t = Math.min(1, Math.max(0, (Math.log(G.k) - Math.log(PHOTO_FROM)) / (Math.log(PHOTO_TO) - Math.log(PHOTO_FROM))));
@@ -1145,6 +1173,20 @@ const globe = (() => {
     };
     fly = requestAnimationFrame(step);
   }
+  // Slide the globe's centre to (x, y) CSS px from the middle of the screen.
+  let slide = 0;
+  function setOffset(x, y) {
+    cancelAnimationFrame(slide);
+    const o0 = G.off.slice(), t0 = performance.now();
+    if (Math.abs(x - o0[0]) < 1 && Math.abs(y - o0[1]) < 1) return;
+    const step = (now) => {
+      const t = reducedMotion ? 1 : Math.min(1, (now - t0) / 450), e = ease(t);
+      G.off = [o0[0] + (x - o0[0]) * e, o0[1] + (y - o0[1]) * e];
+      render();
+      if (t < 1) slide = requestAnimationFrame(step);
+    };
+    slide = requestAnimationFrame(step);
+  }
   function flyToPoint(lon, lat, k) { G.auto = false; animate([-lon, -lat], Math.min(K_MAX, k), 1300); }
   // Zoom in far enough for the company's name to show inside its bubble.
   const nameZoom = (c) => Math.min(K_MAX, Math.max(6, (NAME_R * 2.6) / (c.wr * DEG * G.base)));
@@ -1167,7 +1209,7 @@ const globe = (() => {
 
   new ResizeObserver(resize).observe(stage);
   zoomBar.bind({ zoomTo, setK: (k) => { G.auto = false; stopFly(); G.k = k; syncZoom(); render(); }, getK: () => G.k });
-  return { zoomTo, resize, render: schedule, renderNow: render, filtersChanged, flyTo, flyToPoint, project, hitTest, satHit, satScreen, G, earth, gpuDots, labels: () => labelled, radiusPx, nameZoom };
+  return { zoomTo, resize, setOffset, render: schedule, renderNow: render, filtersChanged, flyTo, flyToPoint, project, hitTest, satHit, satScreen, G, earth, gpuDots, labels: () => labelled, radiusPx, nameZoom };
 })();
 
 /* ================================================================== */
