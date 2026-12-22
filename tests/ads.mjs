@@ -47,6 +47,11 @@ await test('CSP: strict without ads; with ads, only what AdSense needs', async (
   assert(off === "default-src 'none'; script-src 'sha256-a'; style-src 'sha256-b'; img-src data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'", off);
   const on = pageCsp({ script: "'sha256-a'", style: "'sha256-b'", img: 'data:', ads: { on: true } });
   assert(on.includes("script-src 'sha256-a' 'strict-dynamic' https:") && !/script-src[^;]*unsafe/.test(on), on);
+  const home = pageCsp({ script: "'sha256-a'", style: "'sha256-b'", ads: { on: false } });
+  assert(home.includes("img-src 'none'"), home);
+  const homeOn = pageCsp({ script: "'sha256-a'", style: "'sha256-b'", ads: { on: true } });
+  assert(homeOn.includes('img-src https:;') && !homeOn.includes('none https'), homeOn);
+  for (const c of [off, on, home, homeOn]) assert(!/(^|[ ;])(none|self)([ ;]|$)/.test(c), `unquoted keyword: ${c}`);
   assert(on.includes("object-src 'none'") && on.includes("base-uri 'none'") && on.includes("form-action 'none'") && on.includes('frame-src https:'), on);
 });
 
@@ -57,6 +62,7 @@ await test('built pages match src/sponsors.json', async () => {
     const csp = cspOf(html);
     assert(html.includes('google-adsense-account') === Boolean(ads.client), `${f}: AdSense site tag ${ads.client ? 'missing' : 'present'}`);
     assert(csp.includes("'strict-dynamic'") === ads.on, `${f}: CSP ${csp}`);
+    assert(!/(^|[ ;])(none|self)([ ;]|$)/.test(csp), `${f}: unquoted keyword in CSP: ${csp}`);
     if (!ads.on) assert(csp.includes("connect-src 'none'") && !/https:/.test(csp), `${f}: CSP opened without ads: ${csp}`);
     assert(!/<script[^>]+src=/.test(html), `${f}: loads a script from elsewhere`);
   }
@@ -168,7 +174,15 @@ for (const [label, viewport] of [['desktop', { width: 1400, height: 900 }], ['ph
       problems.length = 0; google.length = 0;
       await page.goto(base + route, { waitUntil: 'load' });
       loadedAt = Date.now();
-      await page.evaluate(() => new Promise((r) => setTimeout(r, 800)));
+      // The ad starts when the browser is idle (at most 3 s after load; longer on a slow machine):
+      // wait until it has filled, gone, or (with a booked sponsor) the spot shows the sponsor.
+      await page.waitForFunction(() => {
+        const box = document.querySelector('#sponsor');
+        const ins = box?.querySelector('ins.sp-ad');
+        return box && !box.hidden && (box.classList.contains('active') || !ins || ins.dataset.adStatus === 'filled');
+      }, { timeout: 15000, polling: 100 });
+      if (booked) await page.evaluate(() => new Promise((r) => setTimeout(r, 3500))); // past the idle timeout: still no request
+      await page.evaluate(() => new Promise((r) => setTimeout(r, 200)));
     };
 
     await test(`${name}: the ad shows in the spot, labelled, under the page's CSP`, async () => {

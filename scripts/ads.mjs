@@ -24,7 +24,7 @@ export function adsConfig(sponsors) {
 // 'strict-dynamic' lets the scripts it loads (adsbygoogle.js and what that loads) run; ads are
 // iframes and images from Google's ad servers, which change, so those allow any https: address.
 // Ad code sets inline styles, so style-src allows them. object-src, base-uri, form-action stay 'none'.
-export function pageCsp({ script, style, img = 'none', ads }) {
+export function pageCsp({ script, style, img = "'none'", ads }) {
   const off = [
     "default-src 'none'",
     `script-src ${script}`,
@@ -41,7 +41,7 @@ export function pageCsp({ script, style, img = 'none', ads }) {
     "default-src 'none'",
     `script-src ${script} 'strict-dynamic' https:`,
     "style-src 'unsafe-inline'",
-    `img-src ${img === 'none' ? '' : `${img} `}https:`.trim(),
+    `img-src ${img === "'none'" ? '' : `${img} `}https:`,
     'connect-src https:',
     'frame-src https:',
     "font-src 'none'",
