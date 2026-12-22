@@ -23,7 +23,7 @@ The banner shows one company per day. Edit `src/sponsors.json` and run `npm run 
 
 ```json
 {
-  "contact": { "text": "This spot is available: feature your company here for a day.", "url": "https://your-site.example/advertise" },
+  "contact": { "text": "This spot is available: feature your company", "url": "mailto:ads@your-domain.example" },
   "schedule": [
     { "date": "2027-01-15", "name": "Example Corp", "tagline": "Short line, up to 140 characters", "website": "https://example.com", "companyId": "Q12345" }
   ]
@@ -33,7 +33,7 @@ The banner shows one company per day. Edit `src/sponsors.json` and run `npm run 
 - `date` uses the visitor's local date (YYYY-MM-DD).
 - If `name` or `companyId` matches a company on the map, the banner gets a **Show on map** button, and the dot gets a gold ring.
 - The banner is always labelled **Sponsored**, and its links use `rel="sponsored"`. Only `https` links are accepted.
-- On days with no sponsor, the banner shows `contact.text`, plus a "Get featured" link if `contact.url` is set. Put your own page or form there.
+- On days with no sponsor, the banner shows `contact.text`, and a **Contact us** button that opens `contact.url`: a `mailto:` address or an `https://` page. Until it is set, the button is shown greyed out.
 - The banner cannot be closed by visitors.
 
 ## Data

@@ -298,9 +298,29 @@ await test('card links are safe (https, new tab, noopener noreferrer)', async ()
 });
 
 await test('company of the day: labelled Sponsored and cannot be closed', async () => {
-  const t = await page.$eval('#sponsor', (n) => ({ hidden: n.hidden, text: n.textContent, buttons: n.querySelectorAll('button').length }));
-  assert(!t.hidden && /Sponsored/.test(t.text) && /available/i.test(t.text), JSON.stringify(t));
-  assert(t.buttons === 0, 'banner has a close button');
+  const t = await page.$eval('#sponsor', (n) => ({ hidden: n.hidden, text: n.textContent, buttons: [...n.querySelectorAll('button, a')].map((b) => b.textContent.trim()) }));
+  assert(!t.hidden && /Sponsored/.test(t.text) && /This spot is available: feature your company/.test(t.text), JSON.stringify(t));
+  assert(!/here for a day/.test(t.text), 'old text');
+  assert(t.buttons.length === 1 && t.buttons[0] === 'Contact us', `banner controls: ${t.buttons}`);
+});
+
+await test('labels cannot be highlighted by accident; a click on the map clears a selection', async () => {
+  // Double-clicking or dragging over the title and filter must not select them.
+  const h1 = await page.$eval('#topbar h1', (n) => { const b = n.getBoundingClientRect(); return { x: b.left + 20, y: b.top + b.height / 2, r: b.right - 10 }; });
+  await page.mouse.click(h1.x, h1.y, { clickCount: 2 });
+  await page.mouse.move(h1.x, h1.y);
+  await page.mouse.down();
+  await page.mouse.move(h1.r, h1.y + 400, { steps: 6 });
+  await page.mouse.up();
+  const sel = await app(page, () => window.getSelection().toString());
+  assert(sel.trim() === '', `selected: "${sel.slice(0, 60)}"`);
+  // A selection made some other way (e.g. in the card) is cleared by clicking the globe.
+  await app(page, () => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#sponsor')); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); });
+  await page.mouse.click(800, 820);
+  await sleep(100);
+  assert(await app(page, () => window.getSelection().isCollapsed), 'selection not cleared by a click on the map');
+  await page.keyboard.press('Escape');
+  await app(page, () => { const g = window.__companiesMap; if (g.state.selected) document.querySelector('#card-close')?.click(); });
 });
 
 await test('zoom bar: + and − zoom, dragging the track sets the zoom, the handle follows', async () => {
@@ -359,6 +379,25 @@ await test('no runtime errors during the desktop session', async () => {
   assert(csp.length === 0 && problems.length === 0, [...csp, ...problems].join('\n'));
 });
 await page.close();
+
+/* ---------------- Vacant spot with a contact address ---------------- */
+console.log('Company of the day (vacant, contact address set)');
+for (const url of ['mailto:ads@example.com', 'https://example.com/advertise', 'javascript:alert(1)']) {
+  const tmp = path.join(shots, 'contact-test.html');
+  writeFileSync(tmp, html.replace(/(<script type="application\/json" id="sponsors">)[\s\S]*?(<\/script>)/, `$1${JSON.stringify({ contact: { url }, schedule: [] })}$2`));
+  const s = await openPage({ width: 1440, height: 900 }, pathToFileURL(tmp).href);
+  await test(`"Contact us" with ${url.split(':')[0]}`, async () => {
+    const r = await s.page.$eval('#sponsor', (n) => {
+      const a = n.querySelector('a.sp-btn'), b = n.querySelector('button.sp-btn');
+      return { text: n.textContent, href: a?.href, target: a?.target, rel: a?.rel, disabled: b?.disabled };
+    });
+    assert(/feature your company/.test(r.text) && /Contact us/.test(r.text), r.text);
+    if (url.startsWith('javascript')) assert(!r.href && r.disabled, `unsafe url used: ${JSON.stringify(r)}`);
+    else if (url.startsWith('mailto')) assert(r.href === url && !r.target, JSON.stringify(r));
+    else assert(r.href === url && r.target === '_blank' && r.rel.includes('noopener'), JSON.stringify(r));
+  });
+  await s.page.close();
+}
 
 /* ---------------- Company of the day with a sponsor ---------------- */
 console.log('Company of the day (sponsor scheduled for today)');

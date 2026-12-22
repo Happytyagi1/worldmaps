@@ -77,6 +77,12 @@ function safeUrl(url, httpsOnly) {
   } catch { return null; }
 }
 
+// The sponsor contact link: https:// or mailto: only.
+function contactUrl(url) {
+  if (typeof url === 'string' && /^mailto:[^\s@<>"]+@[^\s@<>"]+$/i.test(url.trim())) return url.trim();
+  return safeUrl(url, true);
+}
+
 // World lines are stored as delta-encoded integer strings (1/100 degree); see scripts/build.mjs.
 const decodeLine = (s) => {
   const n = s.split(',');
@@ -594,6 +600,11 @@ const globe = (() => {
       G.prevT = t;
       schedule();
     });
+  // d3-zoom cancels mousedown, so a click on the map would not clear a text selection by itself.
+  overlay.addEventListener('pointerdown', () => {
+    const sel = window.getSelection?.();
+    if (sel && !sel.isCollapsed) sel.removeAllRanges();
+  });
   const overlaySel = select(overlay);
   overlaySel.call(zoomer);
   function syncZoom() {
@@ -980,10 +991,23 @@ function buildSponsorBanner() {
   } else {
     box.classList.add('vacant');
     const contact = SPONSORS.contact || {};
-    const text = typeof contact.text === 'string' && contact.text.trim() ? contact.text.trim().slice(0, 140) : 'This spot is available: feature your company here for a day.';
+    const text = typeof contact.text === 'string' && contact.text.trim() ? contact.text.trim().slice(0, 140) : 'This spot is available: feature your company';
     body.append(el('span', 'sp-tag', text));
-    const url = safeUrl(contact.url, true);
-    if (url) body.append(link('Get featured ↗', url, false));
+    // contact.url: an https:// page or a mailto: address (see src/sponsors.json).
+    const url = contactUrl(contact.url);
+    const btns = el('div', 'sp-btns');
+    if (url) {
+      const a = link('Contact us', url, false);
+      if (url.startsWith('mailto:')) { a.removeAttribute('target'); a.removeAttribute('rel'); }
+      btns.append(a);
+    } else {
+      const b = el('button', 'sp-btn', 'Contact us');
+      b.type = 'button';
+      b.disabled = true;
+      b.title = 'No contact address set yet';
+      btns.append(b);
+    }
+    body.append(btns);
   }
   box.hidden = false;
 }
