@@ -1,7 +1,7 @@
 {
-  "name": "companies-map",
+  "name": "worldmaps",
   "version": "2.0.0",
-  "description": "Interactive 3D Earth globes of companies, movies and net worth: self-contained HTML pages.",
+  "description": "Interactive 3D Earth globes of the world, built from open data: self-contained HTML pages.",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "fetch": "node scripts/fetch-wikidata.mjs",

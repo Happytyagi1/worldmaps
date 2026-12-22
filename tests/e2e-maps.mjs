@@ -1,4 +1,4 @@
-// End-to-end tests for movies.html, people.html and the home page (index.html) in headless Chrome
+// End-to-end tests for movies.html, people.html, the maps from src/maps/*.js and the home page (index.html) in headless Chrome
 // (puppeteer-core). The shared globe, zoom bar, search and sponsor code is tested in depth by
 // tests/e2e.mjs on companies.html; this checks what differs on these pages, and that each one works on its own.
 // Usage: node tests/e2e-maps.mjs
@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
+import { PAGES, GROUPS } from '../scripts/pages.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const shots = path.join(root, 'tests', 'screenshots');
@@ -117,7 +118,8 @@ async function common(file, { page, problems }, d, expect) {
     assert((await overlaps(page)) === 0, 'bubbles overlap');
     const pairs = await app(page, () => window.__companiesMap.companies.map((c) => [c.value, c.wr]).sort((a, b) => a[0] - b[0]));
     for (let i = 1; i < pairs.length; i++) assert(pairs[i][1] >= pairs[i - 1][1], `size not increasing at ${pairs[i][0]}`);
-    assert(pairs.at(-1)[1] > pairs[0][1] * 3, 'sizes barely differ');
+    // Only where values really differ: Nobel laureates have one prize or two.
+    if (pairs.at(-1)[0] >= pairs[0][0] * 10) assert(pairs.at(-1)[1] > pairs[0][1] * 3, 'sizes barely differ');
   });
   await test(`${file}: type filter shows only that type, then all`, async () => {
     const key = await page.$eval('#chips .chip[data-sector]', (b) => b.dataset.sector);
@@ -155,11 +157,16 @@ async function common(file, { page, problems }, d, expect) {
     assert(ms.every((x) => x < 40), `slow frames: ${ms}`);
   });
   await test(`${file}: zoomed in, names are written inside bubbles`, async () => {
-    await app(page, (p) => { window.__companiesMap.globe.G.auto = false; window.__companiesMap.globe.flyToPoint(p[0], p[1], p[2]); }, expect.zoomAt);
-    await sleep(300);
-    await waitStill(page);
-    const n = await app(page, () => window.__companiesMap.globe.labels().length);
-    assert(n >= 10, `only ${n} names`);
+    // Zoom in, and further in if small bubbles leave no room for names yet.
+    let n = 0;
+    for (const zoom of [expect.zoomAt[2], expect.zoomAt[2] * 4, expect.zoomAt[2] * 16]) {
+      await app(page, (p) => { window.__companiesMap.globe.G.auto = false; window.__companiesMap.globe.flyToPoint(p[0], p[1], p[2]); }, [expect.zoomAt[0], expect.zoomAt[1], zoom]);
+      await sleep(300);
+      await waitStill(page);
+      n = await app(page, () => window.__companiesMap.globe.labels().length);
+      if (n >= (expect.minNames ?? 10)) break;
+    }
+    assert(n >= (expect.minNames ?? 10), `only ${n} names`);
     await page.screenshot({ path: path.join(shots, `${file.replace('.html', '')}-zoomed.png`) });
   });
 }
@@ -272,9 +279,43 @@ async function linksSafe(page, file) {
   await page.close();
 }
 
+/* ---------------- The maps defined in src/maps/*.js ---------------- */
+// The same checks as the movies and billionaires maps, plus: Find opens the card of the biggest
+// item, with its real value and safe links; the phone layout fits.
+for (const p of PAGES.filter((x) => x.listKey === 'items')) {
+  const file = p.out, d = pageData(file);
+  console.log(`${p.navName} (1440×900), ${fmt.format(d.rows.length)} ${p.noun}`);
+  const s = await openPage(file, { width: 1440, height: 900 });
+  // Zoom into the 2° cell with the most items, so names have room to show.
+  const cells = new Map();
+  for (const c of d.rows) { const k = `${Math.round(c.lat / 2) * 2},${Math.round(c.lon / 2) * 2}`; cells.set(k, (cells.get(k) || 0) + 1); }
+  const dense = [...cells].sort((a, b) => b[1] - a[1])[0][0].split(",").map(Number);
+  await common(file, s, d, { h1: p.text.H1, title: p.text.TITLE, min: 100, sponsor: 'Sponsor of the day', zoomAt: [dense[1], dense[0], 40], minNames: 3 });
+  const top = d.rows.slice().sort((a, b) => b.value - a.value)[0];
+  await test(`${file}: Find "${top.name}" opens its card with its value`, async () => {
+    const page = s.page;
+    await page.click('#search', { clickCount: 3 });
+    await page.type('#search', top.name);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.querySelector('#card').hidden, { timeout: 8000 });
+    const r = await page.$eval('#card', (n) => ({ h: n.querySelector('h2').textContent, text: n.textContent }));
+    assert(r.h === top.name, `card shows ${r.h}`);
+    assert(r.text.includes(p.text.TYPES_LABEL) || r.text.length > 40, r.text.slice(0, 200));
+  });
+  await linksSafe(s.page, file);
+  await test(`${file}: only real values, every type known, places on Earth`, async () => {
+    const keys = new Set(p.types.map((t) => t.key));
+    for (const c of d.rows) {
+      assert(c.value > 0 && keys.has(c.sector) && Math.abs(c.lat) <= 90 && Math.abs(c.lon) <= 180, JSON.stringify(c));
+    }
+  });
+  await test(`${file}: no runtime errors`, async () => assert(!s.problems.length, s.problems.join('; ')));
+  await s.page.close();
+}
+
 /* ---------------- Phone ---------------- */
 console.log('Phone (390×844)');
-for (const file of ['movies.html', 'people.html']) {
+for (const file of ['movies.html', 'people.html', ...PAGES.filter((x) => x.listKey === 'items').map((x) => x.out)]) {
   const s = await openPage(file, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await test(`${file}: phone layout fits, nothing overlaps the sponsor or search`, async () => {
     const r = await app(s.page, () => {
@@ -338,18 +379,21 @@ for (const [label, viewport] of [['desktop', { width: 1400, height: 900 }], ['ph
     const meta = await page.$eval('meta[http-equiv="Content-Security-Policy"]', (n) => n.content);
     assert(/default-src 'none'/.test(meta) && /script-src 'sha256-/.test(meta) && !/unsafe/.test(meta), meta);
   });
-  await test(`index.html (${label}): a plain card per map, with its count and no pictures`, async () => {
+  await test(`index.html (${label}): a plain card per map, in groups, with its count and no pictures`, async () => {
+    const groups = await page.$$eval('section.group > h2', (h) => h.map((x) => x.textContent));
+    assert(JSON.stringify(groups) === JSON.stringify(GROUPS.filter((g) => PAGES.some((p) => p.group === g))), `groups: ${groups}`);
     const cards = await page.evaluate(() => [...document.querySelectorAll('a.map')].map((a) => ({
-      href: a.getAttribute('href'), h2: a.querySelector('h2').textContent, count: a.querySelector('.count').textContent,
+      href: a.getAttribute('href'), h2: a.querySelector('h3').textContent, count: a.querySelector('.count').textContent,
       pics: a.querySelectorAll('svg, img, canvas').length, w: a.getBoundingClientRect().width
     })));
     assert(!(await page.$('p.lead')), 'the intro text under the title is back');
-    assert(JSON.stringify(cards.map((c) => [c.href, c.h2])) === JSON.stringify([['companies.html', 'Companies'], ['movies.html', 'Movies'], ['people.html', 'Billionaires']]), JSON.stringify(cards));
+    const expected = GROUPS.flatMap((g) => PAGES.filter((p) => p.group === g)).map((p) => [p.out, p.navName]);
+    assert(JSON.stringify(cards.map((c) => [c.href, c.h2])) === JSON.stringify(expected), JSON.stringify(cards.map((c) => c.href)));
     for (const c of cards) {
       const n = pageData(c.href).rows.length;
       assert(c.count.startsWith(fmt.format(n) + ' '), `${c.href}: "${c.count}", ${n} in the data`);
       assert(c.pics === 0, `${c.href}: card has ${c.pics} pictures`);
-      assert(c.w > 300, `${c.href}: card only ${c.w}px wide`);
+      assert(c.w > 200, `${c.href}: card only ${c.w}px wide`);
     }
     assert(!(await page.$('[role=tab]')), 'map tabs are back');
   });

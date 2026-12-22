@@ -62,7 +62,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/companies.json data/movies.json data/people.json index.html companies.html movies.html people.html
+          git add data/*.json ./*.html
           if git diff --cached --quiet; then echo "No changes today"; exit 0; fi
           git commit -m "Daily data update $(date -u +%F)"
           git push

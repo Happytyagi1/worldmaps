@@ -1,233 +1,226 @@
-# World Maps
+<div align="center">
 
-**Interactive 3D Earth maps of the world's companies, films and fortunes, built from open data.**
+# 🌍 World Maps
 
-[![CI](https://github.com/Happytyagi1/companies-map/actions/workflows/ci.yml/badge.svg)](https://github.com/Happytyagi1/companies-map/actions/workflows/ci.yml)
-[![Daily data update](https://github.com/Happytyagi1/companies-map/actions/workflows/update.yml/badge.svg)](https://github.com/Happytyagi1/companies-map/actions/workflows/update.yml)
+**Interactive 3D globes of the world, built from open data.**
+
+Companies, films, billionaires, YouTubers, museums, castles, skyscrapers, mountains, lakes and more:<br>
+one glowing bubble per entry, sized by a real value, on a globe you can spin and zoom.
+
+**[worldmaps.site](https://worldmaps.site)**
+
+[![CI](https://github.com/Happytyagi1/worldmaps/actions/workflows/ci.yml/badge.svg)](https://github.com/Happytyagi1/worldmaps/actions/workflows/ci.yml)
+[![Daily data update](https://github.com/Happytyagi1/worldmaps/actions/workflows/update.yml/badge.svg)](https://github.com/Happytyagi1/worldmaps/actions/workflows/update.yml)
 ![Data: Wikidata CC0](https://img.shields.io/badge/data-Wikidata%20CC0-0b7?style=flat)
+![Hosting: Cloud Run](https://img.shields.io/badge/hosting-Google%20Cloud%20Run-4285F4?style=flat)
 
-**Live:** [worldmaps.site](https://worldmaps.site) · [Companies](https://worldmaps.site/companies) · [Movies](https://worldmaps.site/movies) · [Billionaires](https://worldmaps.site/people)
+<img src="docs/companies.png" alt="The Companies map: a 3D globe with thousands of glowing bubbles over Europe and North America" width="860">
 
-| Map | What is on it | Bubble size |
-| --- | --- | --- |
-| **Companies** · [`companies.html`](companies.html) | 17,000+ companies in 159 countries, at their headquarters, coloured by industry | Market value, else net worth, else a labelled estimate |
-| **Movies** · [`movies.html`](movies.html) | 37,000+ films, released and upcoming, where the story is set or where they were filmed, coloured by genre | Box office, else budget (upcoming), else a labelled estimate |
-| **Billionaires** · [`people.html`](people.html) | 770+ living billionaires (reported net worth of US$1 billion or more), coloured by source of wealth | Reported net worth (never estimated) |
-
-The home page ([`index.html`](index.html)) is a directory: a card per map with a preview globe and its count, a search box that finds a map or a type (opening that map showing only that type) or opens a map searching for a name, the sponsor of the day at the top right and "Buy me a coffee" at the bottom left. Links into a map: `companies.html#type=tech` (or `tech,finance`) and `people.html#q=Elon%20Musk`.
+</div>
 
 ---
 
-## Contents
+## The maps
 
-- [Features](#features)
-- [The three maps](#the-three-maps)
-- [Data and accuracy](#data-and-accuracy)
-- [Daily updates](#daily-updates)
-- [Getting started](#getting-started)
-- [Testing](#testing)
-- [Deployment](#deployment)
-- [Project structure](#project-structure)
-- [Performance](#performance)
-- [Security](#security)
-- [Sponsored spot and support link](#sponsored-spot-and-support-link)
-- [Credits](#credits)
+Every map is a single self-contained HTML page: no server, no tracking, no network requests.
 
-## Features
+**People & business**
 
-- **A 3D globe** in the style of [internet-map.net](https://internet-map.net/). A satellite photo far out, fading into a sharp vector map of coastlines and borders as you zoom in.
-- **One glowing bubble per entry**, sized by value. The biggest stand out: the largest companies are about 70 times as wide as the smallest. Names appear inside the bubbles once they are big enough to read.
-- **No overlaps.** Entries that share a place are packed side by side, and the rest move to the nearest free spot. A company bubble sits on average about 20 km from its real address.
-- **Filter by type** (industry, genre, source of wealth) and, for films, by **released / upcoming**. Every filter shows its count.
-- **Search** by name, with accents ignored. Pick a result to fly to it and open its card.
-- **Cards** with the facts and their sources, and links to Wikipedia and Wikidata. Estimates are always labelled as estimates.
-- **Zoom bar**, plus drag to rotate and scroll, pinch or double-click to zoom. Keyboard accessible.
-- **Works on every screen.** Phones in portrait and landscape, tablets, laptops and 4K monitors are all tested automatically. On phones, the types scroll along the bottom and cards open as a bottom sheet.
+| Map | Where | Colour | Bubble size |
+| --- | --- | --- | --- |
+| [**Companies**](https://worldmaps.site/companies) | Headquarters | Industry | Market value, else net worth, else a labelled estimate |
+| [**Billionaires**](https://worldmaps.site/people) | Residence, else birthplace | Source of wealth | Reported net worth (US$1 billion or more) |
+| [**YouTubers**](https://worldmaps.site/youtubers) | Birthplace | Continent | YouTube subscribers (1 million or more) |
+| [**Nobel laureates**](https://worldmaps.site/nobel) | Birthplace | Prize | Number of prizes |
 
-## The three maps
+**Culture**
 
-### Companies
+| Map | Where | Colour | Bubble size |
+| --- | --- | --- | --- |
+| [**Movies**](https://worldmaps.site/movies) | Where the story is set, else filmed | Genre | Box office, else budget, else a labelled estimate |
+| [**Museums**](https://worldmaps.site/museums) | The museum | Type of museum | Visitors a year |
 
-- **Place:** the headquarters city or site from Wikidata. The country comes from the border polygon that contains it.
-- **Type:** mapped from Wikidata industry labels (`scripts/sectors.mjs`). Companies without an industry are kept only if Wikidata types them as a business (company, bank, manufacturer…), and are shown as "Other" unless their description says more.
-- **Value**, in this order:
-  1. Market value (market capitalisation).
-  2. Else net worth (total equity).
-  3. Else an **estimate**, with its basis shown on the card:
-     - from revenue, using the typical value-to-revenue ratio for companies of its type;
-     - else from employees;
-     - else the typical value for its type.
+**Places**
 
-  Today 287 companies have a market value, 1,006 a net worth, and the rest are estimated.
-- **225 hand-checked companies** (`src/companies.src.js`) override their Wikidata entries.
+| Map | Where | Colour | Bubble size |
+| --- | --- | --- | --- |
+| [**Castles & palaces**](https://worldmaps.site/castles) | The castle | Century built | Wikipedia languages |
+| [**Skyscrapers**](https://worldmaps.site/skyscrapers) | The tower (built, 100 m or more) | Use | Height |
+| [**Stadiums**](https://worldmaps.site/stadiums) | The stadium (5,000 seats or more) | Sport | Capacity |
+| [**Statues**](https://worldmaps.site/statues) | The statue (5 m or more) | Continent | Height |
 
-### Movies
+**Science**
 
-- **Place:** where the story is set (Wikidata *narrative location*), else where it was filmed (*filming location*), else the film centre of its country of origin (Los Angeles, Mumbai, Paris, Tokyo…).
-  - Only real places with coordinates count, never a whole country, continent or sea. Fictional places are skipped.
-  - When there are several places, the best-known is used, and the card lists up to three.
-  - Today 14,854 films are placed by setting and 3,348 by filming location.
-- **Genre:** each film's main genre, worked out from its Wikidata genres (rules in `scripts/process-movies.mjs`).
-- **Size:** box office in US$. Upcoming films use their budget. Other films without a box office get an **estimate**: the median box office of films with about as much Wikipedia coverage. Their card says "Size (estimate)".
-- **Selection:** films with 8 or more Wikipedia language editions, plus every upcoming film.
+| Map | Where | Colour | Bubble size |
+| --- | --- | --- | --- |
+| [**Universities**](https://worldmaps.site/universities) | Main campus | Public or private | Students |
+| [**Observatories**](https://worldmaps.site/observatories) | The site | Type | Wikipedia languages |
 
-### Billionaires
+**Nature**
 
-- Only **living people with a reported net worth of US$1 billion or more** on Wikidata. **Nothing is estimated.** Figures show their year and may be out of date.
-- **Place, city level only:** the city of residence, else the place of birth, else the capital of their country. The card says which.
-- **Source of wealth:** from occupation, else from the industries of companies they founded, lead or own, else from their description.
+| Map | Where | Colour | Bubble size |
+| --- | --- | --- | --- |
+| [**Mountains**](https://worldmaps.site/mountains) | The summit (2,000 m or more) | Mountain range | Height |
+| [**Lakes**](https://worldmaps.site/lakes) | The lake (10 km² or more) | Continent | Area |
 
-## Data and accuracy
+<table>
+<tr>
+<td width="50%"><img src="docs/home.png" alt="The home page: a directory of maps in groups, with a search box and the sponsor of the day"></td>
+<td width="50%"><img src="docs/phone.png" alt="A map on a phone: title and search on top, the globe in the middle, types along the bottom"></td>
+</tr>
+<tr>
+<td align="center"><sub>The home page: every map in groups, with search</sub></td>
+<td align="center"><sub>Built for phones too</sub></td>
+</tr>
+</table>
 
-| Source | Used for | Licence |
-| --- | --- | --- |
-| [Wikidata](https://www.wikidata.org/) | Companies, films, people, places, values | CC0 |
-| `src/companies.src.js` | Hand-checked well-known companies | — |
-| [Natural Earth](https://www.naturalearthdata.com/) via world-atlas | Land, borders, coastlines | Public domain |
-| [NASA Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) | Earth photo | Public domain |
+## Highlights
 
-- **Real data only.** Unknown facts are shown as "Unknown", never invented.
-- **Approximate figures.** They show the year they refer to. Amounts in other currencies are converted to US$ at approximate 2024 exchange rates.
-- **What values are for.** Values are rough and from different years: they size the bubbles; they are not financial data.
-- **Checking facts.** Every card links to its Wikidata entry, so any fact can be checked or corrected at the source.
+- 🌐 **A real 3D globe.** A satellite photo far out, fading into sharp coastlines and borders as you zoom in.
+- 🫧 **No overlaps.** Entries that share a place are packed side by side; names appear inside bubbles once they are big enough to read.
+- 🔎 **Search and filter.** Find any entry by name (accents ignored), or show only one type. The home page finds maps and types and opens the map already filtered.
+- 📇 **Cards with sources.** Every fact links back to Wikipedia and Wikidata. Estimates are always labelled as estimates.
+- 📱 **Every screen.** Phones, tablets, laptops and 4K monitors are tested automatically at 12 sizes.
+- 🔄 **Fresh every day.** A daily job downloads the data again, tests everything and deploys.
+- 🔒 **Locked down.** A strict Content-Security-Policy, no cookies or tracking of its own. The only outside requests are the optional AdSense ad in the sponsor spot.
 
-## Daily updates
+## How it works
 
-A scheduled GitHub Actions workflow ([`update.yml`](.github/workflows/update.yml)) runs every day at 04:17 UTC. It can also be started by hand from the Actions tab.
-
-1. **Download** all three maps again from Wikidata. This picks up new companies, newly announced films and new net worth entries. Films from the last year and upcoming films are refreshed too, so their release dates and box office stay current.
-2. **Guard.** A map keeps yesterday's data if its download fails, or if it suddenly has more than 5% fewer entries. That usually means a Wikidata outage, not real change.
-3. **Rebuild** the pages and run **every test**.
-4. **Commit** only if everything passes. The push deploys the live site (see [Deployment](#deployment)).
-
-Downloads are cached between runs, so only new and recent films are fetched again. To run the same update locally:
-
-```bash
-npm run update                   # all three maps
-node scripts/update.mjs movies   # one map
+```mermaid
+flowchart LR
+  W[(Wikidata<br/>CC0)] -->|SPARQL| F[fetch scripts]
+  F --> D[data/*.json]
+  D -->|validate| B[build.mjs]
+  S[src/ app, styles,<br/>map definitions] --> B
+  B --> P[self-contained<br/>HTML pages]
+  P -->|tests pass| C[Cloud Run<br/>worldmaps.site]
 ```
+
+1. **Download.** Each map's data comes from Wikidata. The first three maps have their own pipelines; the rest are **short definitions** in [`src/maps/`](src/maps/) read by one shared engine.
+2. **Build.** Data, code, styles, map shapes and the Earth photo are packed into one HTML file per map, with a hash-based security policy.
+3. **Test and deploy.** Every push runs the data checks and browser tests; only then is the site deployed.
+
+**Adding a map** takes one file. See [src/maps/README.md](src/maps/README.md).
 
 ## Getting started
 
-Requires **Node.js 22+**. The browser tests also need Chrome or Edge; set `CHROME_PATH` if it is not in a standard location.
+Requires **Node.js 22+**. The browser tests also need Chrome or Edge (set `CHROME_PATH` if it is not in a standard place).
 
 ```bash
 npm ci          # install build and test tools
-npm run dev     # live preview at http://localhost:5173
+npm run dev     # live preview at http://localhost:5173, reloads on every change
+npm test        # data checks, build and every browser test
 ```
 
-The preview rebuilds on every change to `src/`, `assets/`, `data/*.json` or the build scripts, and open tabs reload by themselves.
-- If a build fails, the error shows in the terminal and on the page, and the last good version stays up.
-- The server listens on this computer only and serves nothing but the four pages.
-- Use `PORT=8080 npm run dev` for another port.
+<details>
+<summary><b>All commands</b></summary>
 
 | Command | What it does |
 | --- | --- |
-| `npm run build` | Writes `index.html`, `companies.html`, `movies.html` and `people.html` |
-| `npm run validate` | Checks the hand-checked companies and all three datasets |
-| `npm run update` | Downloads, processes and rebuilds everything (see [Daily updates](#daily-updates)) |
+| `npm run build` | Builds the home page and every map |
+| `npm run validate` | Checks every dataset |
+| `npm run update` | Downloads, processes and rebuilds everything ([daily updates](#daily-updates)) |
+| `node scripts/fetch-simple.mjs <map>` | Downloads one map defined in `src/maps/` (or `all`) |
 | `npm run fetch` · `finance` · `process` | Companies: download, financials, process |
-| `npm run fetch:movies` · `fetch:movie-places` · `process:movies` | Movies: download, settings and filming places, process |
+| `npm run fetch:movies` · `fetch:movie-places` · `process:movies` | Movies: download, places, process |
 | `npm run fetch:people` · `process:people` | Billionaires: download, process |
-| `npm run texture` | Regenerates `assets/earth.webp` (needs `.cache/bluemarble.jpg`) |
+| `npm run texture` | Regenerates `assets/earth.webp` |
+| `npm run test:e2e` | Companies map: globe, overlaps, sizes, names, filters, search, sponsor, speed |
+| `npm run test:maps` | Every other map and the home page: the same checks plus their own data rules |
+| `npm run test:screens` | 12 screen sizes for every page (`WIDE_FONT=1` with a wide font) |
 
-## Testing
+</details>
+
+## Data and accuracy
+
+**Real data only.** An entry without a recorded value, place or type is left out, and unknown facts show as "Unknown". The only estimates are on the Companies and Movies maps, and they are labelled on every card.
+
+| Source | Used for | Licence |
+| --- | --- | --- |
+| [Wikidata](https://www.wikidata.org/) | Every map's entries, places and values | CC0 |
+| `src/companies.src.js` | 225 hand-checked well-known companies | — |
+| [Natural Earth](https://www.naturalearthdata.com/) via world-atlas | Land, borders, coastlines | Public domain |
+| [NASA Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) | Earth photo | Public domain |
+
+<details>
+<summary><b>How each map is put together</b></summary>
+
+**Companies.** Placed at their headquarters; the country comes from the border it lies in. Value: market capitalisation, else total equity, else an estimate from revenue, employees or the typical value for the industry (the card says which).
+
+**Movies.** Placed where the story is set, else where it was filmed, else at the film centre of its country (Los Angeles, Mumbai, Paris…). Only real places count, never a country or a fictional place. Size: box office, else budget for upcoming films, else an estimate from Wikipedia coverage. Films with 8 or more Wikipedia languages, plus every upcoming film.
+
+**Billionaires.** Living people with a reported net worth of US$1 billion or more. Placed at their city of residence, else birthplace, else their country's capital. Nothing estimated.
+
+**Maps from definitions** (YouTubers, Nobel laureates, museums, castles, skyscrapers, stadiums, statues, universities, observatories, mountains, lakes):
+- **Places must exist.** Proposed, under-construction, on-hold and demolished places are dropped, and so are places described as planned.
+- **Latest figure.** When a value was recorded several times, the preferred one wins, then the most recent.
+- **When the asked-for figure is rarely recorded** (how famous a castle is), size is the number of Wikipedia languages with an article, and the card says so.
+- **People** are placed at their birthplace, or their country's capital when none is recorded; the card says which.
+
+</details>
+
+<details>
+<summary><b>Daily updates</b></summary>
+
+A GitHub Actions workflow ([`update.yml`](.github/workflows/update.yml)) runs every day at 04:17 UTC, and can be started by hand.
+
+1. **Download** every map again from Wikidata.
+2. **Guard.** A map keeps yesterday's data if its download fails or it suddenly loses more than 5% of its entries (usually a Wikidata outage, not real change).
+3. **Rebuild** and run **every test**.
+4. **Commit** only if everything passes. The push deploys the site.
 
 ```bash
-npm test               # everything below, after validate and build
-npm run test:e2e       # companies map: globe, overlaps, sizes, names, filters, search, sponsor, frame times
-npm run test:maps      # movies, billionaires and home page: the same checks plus their own data rules
-npm run test:screens   # 12 screen sizes × 3 maps (WIDE_FONT=1: with a wide font): no sideways scroll,
-                       # nothing off screen or overlapping, cards fit, touch targets at least 24 px
-npm run test:dev       # a running dev server serves the right pages
+npm run update                 # every map
+node scripts/update.mjs lakes  # one map
 ```
 
-The tests run in headless Chrome against the built files. They also check:
-- the Content-Security-Policy holds, and no network request is made;
-- no runtime errors occur;
-- every link is safe;
-- the page is ready in under 15 s and frames draw within budget.
-
-They run on every push (CI), before every deploy (Cloud Build), and before every daily data commit.
+</details>
 
 ## Deployment
 
-The live site, **https://worldmaps.site**, is served by nginx on **Google Cloud Run**. **Every push to `main` deploys**, including the daily data commits. A Cloud Build trigger runs [`cloudbuild.yaml`](cloudbuild.yaml):
+**https://worldmaps.site** is served by nginx on **Google Cloud Run**, and **every push to `main` deploys**, daily data commits included. A Cloud Build trigger runs [`cloudbuild.yaml`](cloudbuild.yaml): tests, then an unprivileged nginx image with pre-compressed pages, then Cloud Run (scales to zero when idle). If any test fails, the live site keeps the last good version.
 
-1. **Test:** validate the data, check that a fresh build matches the committed pages, and run the browser tests. If anything fails, the live site keeps the last good version.
-2. **Image:** the four pages, pre-compressed, in an unprivileged nginx container ([`Dockerfile`](Dockerfile), [`deploy/nginx.conf`](deploy/nginx.conf)).
-3. **Deploy** to the Cloud Run service `worldmaps` (us-central1). It scales to zero when idle.
+Addresses: `/` is the home page and each map is `/<name>` (`/companies`, `/lakes`…). Old `.html` addresses redirect there.
 
-**Addresses:** the home page is `/`, and the maps are `/companies`, `/movies` and `/people`. Old `.html` addresses redirect there, and unknown addresses go to the home page.
+<details>
+<summary><b>Setup and manual deploys</b></summary>
 
 - **Deploy by hand:** `gcloud builds submit --config cloudbuild.yaml`
-- **One-time setup** (already done): `PROJECT_ID=your-project ./deploy/setup-gcp.sh` creates the image repository, a runtime service account with no permissions, and the trigger.
-- **Custom domain:**
-  1. Verify it: `gcloud domains verify worldmaps.site`.
-  2. Map it: `gcloud beta run domain-mappings create --service worldmaps --domain worldmaps.site --region us-central1`.
-  3. Add the DNS records it prints. Google issues the HTTPS certificate automatically.
+- **One-time setup:** `PROJECT_ID=your-project ./deploy/setup-gcp.sh` creates the image repository, a runtime service account with no permissions, and the trigger.
+- **Custom domain:** verify it (`gcloud domains verify worldmaps.site`), map it (`gcloud beta run domain-mappings create --service worldmaps --domain worldmaps.site --region us-central1`), then add the DNS records it prints. Google issues the HTTPS certificate.
 
-## Project structure
-
-```
-src/
-  app.js, earth-gl.js        shared map code and the WebGL renderer (Earth + bubbles)
-  kinds/                     what differs per map: types, colours, bubble size, card, wording
-  index.template.html        map page template        styles.css   map styles
-  home.template.html         home page                home.css     home styles
-  home.js                    home page script         sponsor-spot.js  sponsor spot + coffee link (all pages)
-  companies.src.js           hand-checked companies   sponsors.json  sponsor schedule
-scripts/
-  pages.mjs                  the three maps: data, fields, checks, page text
-  build.mjs, dev.mjs         build and live preview
-  update.mjs                 daily update of all three datasets
-  fetch-*.mjs, movie-places.mjs, process-*.mjs, finance.mjs   data pipeline
-  validate.mjs               data checks
-data/                        processed datasets embedded in the pages
-assets/earth.webp            Earth texture (4096×2048)
-tests/                       headless browser tests
-deploy/, Dockerfile, cloudbuild.yaml   Cloud Run hosting
-.github/workflows/           CI and the daily update
-```
-
-## Performance
-
-- **GPU drawing.** The Earth and all 37,000 film bubbles are drawn on the GPU in one pass, and frames are drawn only when something changes. Filters just switch bubbles on or off.
-- **2D canvas.** Only very large bubbles and the names use it. Country names skip spots covered by named bubbles.
-- **Layout once.** The bubble layout is computed once, when the page loads, using a spatial grid.
-- **Compact data.** Repeated values are dictionary-encoded and map outlines are delta-encoded. Only borders that can be on screen are drawn.
-- **Measured:** the largest map (37,000 films) is ready in about 1 s, and frames take under 10 ms in the browser tests.
+</details>
 
 ## Security
 
-- **Strict Content-Security-Policy.** Scripts and styles run only if they match the hash of the built code. Images are limited to the embedded texture, and all network requests are blocked (unless the AdSense ad is turned on; see below).
-- **Inert data.** Data, sponsors and map shapes are JSON blocks, not script. `<` is escaped, so downloaded text cannot end the block.
-- **Safe text and links.** All text is inserted as text, never as HTML. Links must be https (or a `mailto:` address for "Contact us") and open with `noopener noreferrer`.
-- **Wikipedia links** are stored as article names and rebuilt as `https://en.wikipedia.org/wiki/…`. The build rejects anything else.
-- **Checked daily updates.** Every update is validated and tested before it is committed, and the workflow only reads from Wikidata.
-- **Locked-down hosting.** Cloud Run runs as a service account with no permissions. nginx serves only the four pages, with `nosniff`, `SAMEORIGIN` framing and a strict referrer policy.
-- **Dependencies** are checked with `npm audit` in CI.
+- **Strict Content-Security-Policy.** Scripts and styles run only if they match the hash of the built code; all network requests are blocked (unless the AdSense ad is turned on; see below).
+- **Inert data.** Data and map shapes are JSON blocks, not script, with `<` escaped so downloaded text cannot break out.
+- **Safe text and links.** Text is always inserted as text, never HTML. Links must be https (or `mailto:` for Contact us) and open with `noopener noreferrer`. Wikipedia links are rebuilt from article names.
+- **Checked updates.** Every data update is validated and tested before it is committed; the workflow only reads from Wikidata.
+- **Locked-down hosting.** Cloud Run runs as a service account with no permissions; nginx serves only the site's pages with `nosniff`, `SAMEORIGIN` framing and a strict referrer policy.
 
-## Sponsored spot and support link
+## Performance
 
-Every page, the home page included, has one general **Sponsor of the day** banner, always labelled **Sponsored**. Edit [`src/sponsors.json`](src/sponsors.json) and run `npm run build`:
+- **GPU drawing.** The Earth and every bubble (37,000 on the Movies map) are drawn on the GPU in one pass, only when something changes.
+- **Layout once.** Bubble positions are worked out once on load with a spatial grid.
+- **Compact data.** Repeated values are dictionary-encoded and map outlines delta-encoded; pages are served pre-compressed.
+- **Measured in the tests:** the largest map is ready in about 1.5 s and frames take under 12 ms.
+
+## Sponsor and support
+
+Every page has one **Sponsor of the day** spot, always labelled *Sponsored*. Bookings go in [`src/sponsors.json`](src/sponsors.json):
 
 ```json
 {
   "contact": { "url": "mailto:ads@your-domain.example?subject=Sponsor%20World%20Maps" },
   "support": { "text": "Buy me a coffee", "url": "https://buymeacoffee.com/your-page" },
   "schedule": [
-    { "date": "2027-01-15", "name": "Example Corp",
-      "tagline": "Up to 140 characters", "website": "https://example.com", "companyId": "Q12345" }
+    { "date": "2027-01-15", "name": "Example Corp", "tagline": "Up to 140 characters", "website": "https://example.com" }
   ]
 }
 ```
 
-- **`date`** is the visitor's local date. An entry shows on **every page**; add **`map`** (`home`, `companies`, `movies` or `people`) to limit it to one.
-- **Show on map.** On a map where the name or `companyId` matches an entry, the banner gets a **Show on map** button.
-- **No sponsor that day.** The banner offers **Contact us** (`contact.url`).
-- **Links.** Only `https` and `mailto:` links are accepted. Sponsor links use `rel="sponsored"`.
-- **`support`** is the small button at the bottom left. It is shown dimmed until its URL is set.
+An entry shows on every page that day; add `"map": "lakes"` (or `home`, `companies`…) to limit it to one. With no booking, the spot shows **Contact us**. Only `https` and `mailto:` links are accepted, and sponsor links use `rel="sponsored"`.
 
 ### Google AdSense
 
@@ -242,7 +235,37 @@ On days with no booked sponsor, the spot can show one small Google AdSense ad (a
 - **`client` and `slot`** (a Display ad unit): the ad shows. Its script loads only after the page has loaded and the globe has drawn. If it is blocked or no ad fills, the spot shows its usual text again. Only then does the CSP allow Google's ad servers (`'strict-dynamic'` from the page's hashed script, ad frames and images over https).
 - Turn on Google's consent message (AdSense → Privacy & messaging) before adding the slot: visitors in the EEA, the UK and Switzerland must be asked first. The privacy page is `/privacy`.
 
+If you enjoy the maps, you can [buy me a coffee ☕](https://buymeacoffee.com/happytyagi1).
+
+<details>
+<summary><b>Project structure</b></summary>
+
+```
+src/
+  app.js, earth-gl.js        the globe: layout, drawing, search, filters, cards (WebGL)
+  kinds/                     what differs per map; simple.js serves every map in src/maps/
+  maps/                      one short definition per map (see src/maps/README.md)
+  index.template.html        map page          styles.css    map styles
+  home.template.html         home page         home.css      home styles     home.js  home search
+  sponsor-spot.js            sponsor of the day and the coffee link, on every page
+  sponsors.json              sponsor bookings
+scripts/
+  pages.mjs                  every page: data, fields, checks, wording, home page groups
+  simple-maps.mjs            the list of maps in src/maps/
+  fetch-simple.mjs           downloads any map in src/maps/ from Wikidata
+  fetch-*.mjs, process-*.mjs, finance.mjs, movie-places.mjs   companies, movies, billionaires
+  build.mjs, dev.mjs         build and live preview
+  update.mjs, validate.mjs   daily update and data checks
+data/                        the datasets embedded in the pages
+tests/                       headless browser tests
+deploy/, Dockerfile, cloudbuild.yaml   Cloud Run hosting
+.github/workflows/           CI and the daily update
+```
+
+</details>
+
 ## Credits
 
-Data from [Wikidata](https://www.wikidata.org/) (CC0). Earth imagery: NASA Visible Earth, Blue Marble. Borders: Natural Earth. Built with [d3](https://d3js.org/) modules and topojson-client (ISC).
-Facts may be out of date or approximate; check them before relying on them.
+Data: [Wikidata](https://www.wikidata.org/) (CC0). Earth imagery: NASA Visible Earth, Blue Marble. Borders: Natural Earth. Built with [d3](https://d3js.org/) modules and topojson-client.
+
+Facts may be out of date or approximate: every card links to its source, so check before relying on them.

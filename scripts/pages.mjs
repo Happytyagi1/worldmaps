@@ -4,6 +4,7 @@ import { validateDataset } from './data-lib.mjs';
 import { SECTORS as COMPANY_TYPES } from '../src/kinds/companies.js';
 import { SECTORS as GENRES } from '../src/kinds/movies.js';
 import { SECTORS as WEALTH } from '../src/kinds/people.js';
+import { SIMPLE_MAPS } from './simple-maps.mjs';
 
 // Checks shared by the movie and people data (the company data has its own, in data-lib.mjs).
 function validateItems(items, types, extra) {
@@ -31,7 +32,7 @@ function validateItems(items, types, extra) {
 
 export const PAGES = [
   {
-    key: 'companies', out: 'companies.html', navName: 'Companies', noun: 'companies', types: COMPANY_TYPES, homeCenter: [-15, 35], kind: 'src/kinds/companies.js', doc: 'src/kinds/companies.doc.txt',
+    key: 'companies', out: 'companies.html', navName: 'Companies', noun: 'companies', group: 'People & business', types: COMPANY_TYPES, homeCenter: [-15, 35], kind: 'src/kinds/companies.js', doc: 'src/kinds/companies.doc.txt',
     data: 'data/companies.json', listKey: 'companies', makeData: 'node scripts/process-data.mjs',
     fields: ['id', 'name', 'sector', 'industry', 'employees', 'employeesYear', 'size', 'city', 'country', 'lat', 'lon',
       'founded', 'ownership', 'website', 'parent', 'description', 'wikipedia', 'checked',
@@ -49,7 +50,7 @@ export const PAGES = [
     }
   },
   {
-    key: 'movies', out: 'movies.html', navName: 'Movies', noun: 'films', types: GENRES, homeCenter: [-85, 28], kind: 'src/kinds/movies.js', doc: 'src/kinds/movies.doc.txt',
+    key: 'movies', out: 'movies.html', navName: 'Movies', noun: 'films', group: 'Culture', types: GENRES, homeCenter: [-85, 28], kind: 'src/kinds/movies.js', doc: 'src/kinds/movies.doc.txt',
     data: 'data/movies.json', listKey: 'movies', makeData: 'node scripts/process-movies.mjs',
     fields: ['id', 'name', 'sector', 'genres', 'status', 'date', 'country', 'countries', 'city', 'lat', 'lon',
       'directors', 'minutes', 'value', 'valueKind', 'boxOfficeYear', 'budget', 'wikipedia', 'wiki',
@@ -78,7 +79,7 @@ export const PAGES = [
     }
   },
   {
-    key: 'people', out: 'people.html', navName: 'Billionaires', noun: 'billionaires', types: WEALTH, homeCenter: [95, 25], kind: 'src/kinds/people.js', doc: 'src/kinds/people.doc.txt',
+    key: 'people', out: 'people.html', navName: 'Billionaires', noun: 'billionaires', group: 'People & business', types: WEALTH, homeCenter: [95, 25], kind: 'src/kinds/people.js', doc: 'src/kinds/people.doc.txt',
     data: 'data/people.json', listKey: 'people', makeData: 'node scripts/process-people.mjs',
     fields: ['id', 'name', 'sector', 'description', 'born', 'city', 'country', 'placeKind', 'lat', 'lon',
       'value', 'valueYear', 'occupations', 'sources', 'wikipedia', 'wiki'],
@@ -96,5 +97,43 @@ export const PAGES = [
       TYPES_LABEL: 'Source of wealth', SPONSOR_LABEL: 'Sponsor of the day',
       CREDITS: 'Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth · Reported net worth, US$'
     }
-  }
+  },
+  // The maps defined in src/maps/*.js (scripts/simple-maps.mjs), all built the same way.
+  ...SIMPLE_MAPS.map(simplePage)
 ];
+
+// Groups on the home page, in order.
+export const GROUPS = ['People & business', 'Culture', 'Places', 'Science', 'Nature'];
+
+function simplePage(m) {
+  const { key, meta, SECTORS, source } = m;
+  const title = meta.navName;
+  return {
+    key, out: `${key}.html`, navName: title, noun: meta.noun, group: meta.group, types: SECTORS, homeCenter: meta.homeCenter,
+    kind: m.kindFile, data: `data/${key}.json`, listKey: 'items', makeData: `node scripts/fetch-simple.mjs ${key}`,
+    fields: ['id', 'name', 'sector', 'value', 'valueYear', 'year', 'extra', 'description', 'city', 'country', 'placeKind', 'lat', 'lon', 'wikipedia', 'wiki'],
+    dictFields: ['sector', 'country', 'city', 'placeKind', 'extra'],
+    docText: [
+      `     ${title.toUpperCase()} DATA (made by scripts/fetch-simple.mjs from src/maps/${key}.js)`,
+      `     ${meta.text.DESCRIPTION} Nothing is estimated.`,
+      '       id              Wikidata id (Q…)',
+      `       sector          ${meta.text.TYPES_LABEL.toLowerCase()}: ${SECTORS.map((s) => s.key).join(', ')}`,
+      `       value           the size value (${source.value.kind === 'sitelinks' ? 'number of Wikipedia languages' : source.value.kind === 'awards' ? 'number of Nobel Prizes' : `Wikidata ${source.value.prop}`}); valueYear its year when recorded`,
+      '       year, extra     a year and one more fact, where the map uses them',
+      '       city, country, lat, lon   where it is (placeKind: place, or country = their country’s capital)',
+      '       wikipedia       number of Wikipedia language editions; wiki = English Wikipedia article name',
+      ''
+    ].join('\n'),
+    validate: (items) => validateItems(items, SECTORS, (c, at, errors) => {
+      if (!(c.value > 0)) errors.push(`${at}: missing value`);
+      if (source.value.min && c.value < source.value.min) errors.push(`${at}: value ${c.value} under the minimum ${source.value.min}`);
+      if (!['place', 'country'].includes(c.placeKind)) errors.push(`${at}: bad placeKind`);
+    }),
+    text: {
+      HOME: meta.text.HOME, TITLE: `World ${title} Map`, H1: `The ${title} map`, DESCRIPTION: meta.text.DESCRIPTION,
+      STAGE_LABEL: `Globe of ${meta.noun}.`, OVERLAY_LABEL: `${title} on a globe`,
+      SEARCH_PLACEHOLDER: meta.text.SEARCH_PLACEHOLDER, SEARCH_LABEL: `Find ${meta.noun} by name`,
+      TYPES_LABEL: meta.text.TYPES_LABEL, SPONSOR_LABEL: 'Sponsor of the day', CREDITS: meta.text.CREDITS
+    }
+  };
+}

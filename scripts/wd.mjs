@@ -1,6 +1,6 @@
 // Shared Wikidata SPARQL helper for the data scripts (generic User-Agent, retries with back-off).
 const ENDPOINT = 'https://query.wikidata.org/sparql';
-const UA = 'companies-map-build/1.0 (open-source data build script)';
+const UA = 'worldmaps-build/1.0 (open-source data build script)';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const qid = (uri) => uri.slice(uri.lastIndexOf('/') + 1);
 

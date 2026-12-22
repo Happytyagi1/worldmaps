@@ -8,7 +8,7 @@ const SRC = '.cache/bluemarble.jpg';
 const URL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Whole_world_-_land_and_oceans_12000.jpg/3840px-Whole_world_-_land_and_oceans_12000.jpg';
 if (!existsSync(SRC)) {
   mkdirSync('.cache', { recursive: true });
-  const res = await fetch(URL, { headers: { 'User-Agent': 'companies-map-build/1.0' } });
+  const res = await fetch(URL, { headers: { 'User-Agent': 'worldmaps-build/1.0' } });
   if (!res.ok) throw new Error(`Download failed: HTTP ${res.status}`);
   writeFileSync(SRC, Buffer.from(await res.arrayBuffer()));
 }

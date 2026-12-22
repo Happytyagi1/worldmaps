@@ -2,7 +2,7 @@
 // 1. the hand-checked rows in src/companies.src.js: required fields, size vs employees, parent links,
 //    coverage, and that each HQ lies inside its country (Natural Earth 1:50m);
 // 2. the full processed dataset in data/companies.json (Wikidata + hand-checked rows);
-// 3. data/movies.json and data/people.json (checks in scripts/pages.mjs).
+// 3. every other map's data (checks in scripts/pages.mjs).
 import { existsSync, readFileSync } from 'node:fs';
 import { loadCompanies, validate, validateDataset } from './data-lib.mjs';
 import { PAGES } from './pages.mjs';

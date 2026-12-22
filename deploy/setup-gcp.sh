@@ -13,7 +13,7 @@ SERVICE=worldmaps
 REPO=worldmaps
 RUN_SA=worldmaps-run
 GITHUB_OWNER="${GITHUB_OWNER:-Happytyagi1}"
-GITHUB_REPO="${GITHUB_REPO:-companies-map}"
+GITHUB_REPO="${GITHUB_REPO:-worldmaps}"
 
 echo "▶ Enabling APIs"
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com --project "$PROJECT_ID"

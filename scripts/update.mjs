@@ -1,4 +1,4 @@
-// Daily data update: downloads all three maps again from Wikidata (new companies, films and
+// Daily data update: downloads every map again from Wikidata (new companies, films and
 // people included), processes them and rebuilds the pages. Run by .github/workflows/update.yml;
 // also works locally: npm run update
 //
@@ -10,6 +10,7 @@ import { existsSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { PAGES } from './pages.mjs';
+import { SIMPLE_KEYS } from './simple-maps.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_DROP = 0.05; // refuse an update that loses more than 5% of a map's entries
@@ -18,7 +19,9 @@ const STEPS = {
   // Candidate lists are cached for resuming; delete them so new entries are found.
   companies: { fresh: ['.cache/wikidata-list.json'], run: ['scripts/fetch-wikidata.mjs', 'scripts/fetch-finance.mjs', 'scripts/process-data.mjs'] },
   movies: { fresh: ['.cache/movies-list.json'], run: ['scripts/fetch-movies.mjs', 'scripts/process-movies.mjs'] },
-  people: { fresh: [], run: ['scripts/fetch-people.mjs', 'scripts/process-people.mjs'] }
+  people: { fresh: [], run: ['scripts/fetch-people.mjs', 'scripts/process-people.mjs'] },
+  // The maps in src/maps/*.js: one download script for all.
+  ...Object.fromEntries(SIMPLE_KEYS.map((k) => [k, { fresh: [], run: [['scripts/fetch-simple.mjs', k]] }]))
 };
 
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
@@ -33,9 +36,10 @@ for (const page of PAGES) {
   console.log(`\n=== ${page.key}: ${n0} entries now ===`);
   for (const f of STEPS[page.key].fresh) rmSync(path.join(root, f), { force: true });
   let failed = null;
-  for (const script of STEPS[page.key].run) {
-    console.log(`--- node ${script}`);
-    const r = spawnSync(process.execPath, [script], { cwd: root, stdio: 'inherit', timeout: 90 * 60e3 });
+  for (const step of STEPS[page.key].run) {
+    const [script, ...args] = [].concat(step);
+    console.log(`--- node ${script} ${args.join(' ')}`);
+    const r = spawnSync(process.execPath, [script, ...args], { cwd: root, stdio: 'inherit', timeout: 90 * 60e3 });
     if (r.status !== 0) { failed = `${script} failed (${r.error?.message || `exit ${r.status}`})`; break; }
   }
   let n1 = 0;
