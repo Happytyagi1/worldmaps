@@ -6,16 +6,15 @@ An interactive 3D Earth showing thousands of companies from around the world. Ea
 
 ## What it does
 
-- **Globe view:** a satellite image of the Earth (NASA Blue Marble) drawn with WebGL, with country borders and names. Drag to rotate, scroll or pinch to zoom.
-  - When zoomed out, nearby companies are grouped into numbered circles. The ring around each circle shows the mix of industries.
-  - As you zoom in, the groups split up. Companies in the same city fan out so that each dot can be clicked.
-  - Click a dot to see the company's details. Click a group to zoom in, or to list its companies.
-- **Type chips** across the top (Tech, Finance, Energy & oil, Health…): click one to show only that type, then click others to add them. The sidebar has the same types with checkboxes and an "only" button, plus filters for size, country and public or private. The live count updates as you go.
-- **List view:** every matching company in a fast, sortable table with its own text filter.
-- **Groups view:** a bubble chart from type to size group to company, with a breadcrumb to step back.
-- **Search** finds companies by name, ignoring accents ("nestle" finds Nestlé).
-- **Company of the day:** a small sponsored banner at the top (see below).
-- Phone layout: filters open in a drawer and details in a bottom sheet. The keyboard works throughout.
+It's designed after [internet-map.net](https://internet-map.net/), but on a 3D Earth:
+
+- **One glowing bubble per company** at its headquarters, coloured by type and sized by number of employees (bigger company, bigger bubble).
+- Each bubble has a fixed real-world size. From far away it is a small dot; zoom in and it grows, with the **company name written inside** once it is big enough.
+- **Bubbles never overlap.** Companies that share one address are packed side by side around it, and the others are moved to the nearest free spot. On average a bubble sits about 30 km from its real address, at most about 140 km in the most crowded cities.
+- **Left:** title, a **Find** box (search by name, accents ignored), and the **company type filter**. Click one type to show only it, click more to add them, and click "All types" to reset. Each type shows its company count.
+- **Right:** the **company of the day** (sponsored, always visible). Clicking a bubble opens the **company card** just below it, with industry, employees and year, founded, listing, parent or subsidiaries, website, and source.
+- Drag to rotate; scroll, pinch or double-click to zoom. The globe turns slowly until you touch it.
+- On phones, the types scroll along the bottom and the card opens as a bottom sheet.
 
 ## Company of the day (sponsored banner)
 
@@ -34,7 +33,7 @@ The banner shows one company per day. Edit `src/sponsors.json` and run `npm run 
 - If `name` or `companyId` matches a company on the map, the banner gets a **Show on map** button, and the dot gets a gold ring.
 - The banner is always labelled **Sponsored**, and its links use `rel="sponsored"`. Only `https` links are accepted.
 - On days with no sponsor, the banner shows `contact.text`, plus a "Get featured" link if `contact.url` is set. Put your own page or form there.
-- Visitors can close the banner for the rest of their session.
+- The banner cannot be closed by visitors.
 
 ## Data
 
@@ -72,7 +71,7 @@ npm run texture   # only to regenerate assets/earth.webp (needs .cache/bluemarbl
 npm ci              # install build/test tools
 npm run validate    # hand-checked rows (incl. HQ inside its country) + the full dataset
 npm run build       # writes index.html
-npm run test:e2e    # headless Chrome tests: globe, clusters, clicks, chips, filters, list,
+npm run test:e2e    # headless Chrome tests: globe, no overlaps, sizes, names, clicks, filter,
                     # groups, search, sponsor banner, phone layout, frame-time budget
 npm test            # all of the above
 ```
@@ -81,7 +80,7 @@ The browser tests need Chrome or Edge. If it isn't in a standard location, set `
 
 | Path | What it is |
 | --- | --- |
-| `src/app.js`, `src/earth-gl.js` | Application code and the WebGL Earth renderer |
+| `src/app.js`, `src/earth-gl.js` | Application code, and the WebGL renderer for the Earth and the company bubbles |
 | `src/styles.css`, `src/index.template.html` | Styles and page template |
 | `src/companies.src.js`, `src/sponsors.json` | Hand-checked companies; sponsor schedule |
 | `data/companies.json` | Processed dataset that is embedded in the page |
@@ -91,13 +90,11 @@ The browser tests need Chrome or Edge. If it isn't in a standard location, set `
 
 ## Performance
 
-- Only the d3 modules the app uses are bundled.
-- Map outlines are stored as delta-encoded integers.
-- The Earth is drawn on the GPU.
-- Clusters are computed once for each zoom level and filter.
-- When zoomed in, only the parts of the borders that can be on screen are drawn.
+- The Earth and all 11,000+ bubbles are drawn on the GPU in one pass. Filters only switch bubbles on or off.
+- Only bubbles too big for a GPU point, and the names, are drawn on a 2D canvas.
+- The bubble layout is computed once when the page loads.
+- Map outlines are delta-encoded, and only the parts of the borders that can be on screen are drawn.
 - Frames are drawn only when something changes.
-- The list renders only the rows that are on screen.
 
 ## Security
 

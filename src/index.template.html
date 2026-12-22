@@ -6,120 +6,46 @@
 <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Explore thousands of companies on a 3D Earth globe, by type, size and country.">
+<meta name="description" content="Thousands of companies on a 3D globe: one glowing dot per company, coloured by type.">
 <title>World Companies Map</title>
 <style>{{STYLE}}</style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand"><span class="logo" aria-hidden="true"></span><h1>World Companies Map</h1></div>
-  <div class="view-switch" role="tablist" aria-label="View">
-    <button type="button" role="tab" data-view="globe" class="active" aria-selected="true">Globe</button>
-    <button type="button" role="tab" data-view="groups" aria-selected="false">Groups</button>
-    <button type="button" role="tab" data-view="list" aria-selected="false">List</button>
-  </div>
-  <div class="search">
-    <input id="search" type="search" placeholder="Search a company…" autocomplete="off" spellcheck="false"
-      role="combobox" aria-label="Search companies by name" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
-    <ul id="search-results" role="listbox" hidden></ul>
-  </div>
-  <div class="actions">
-    <button type="button" id="filters-toggle" class="mobile-only" aria-controls="filters" aria-expanded="false">Filters</button>
-    <button type="button" id="reset">Reset</button>
-  </div>
-</header>
+<main id="stage" aria-label="Globe of companies. Drag to rotate, scroll or pinch to zoom, click a dot for details.">
+  <canvas id="earth" aria-hidden="true"></canvas>
+  <canvas id="overlay" role="img" aria-label="Company headquarters on a globe"></canvas>
 
-<main>
-  <aside id="filters" class="sidebar" aria-label="Filters">
-    <div class="sidebar-head">
-      <p id="count" class="count" aria-live="polite"></p>
-      <button type="button" id="filters-close" class="mobile-only icon-btn" aria-label="Close filters">✕</button>
-    </div>
-    <section>
-      <div class="sec-head"><h2>Company type</h2>
-        <span class="mini"><button type="button" id="sectors-all">All</button><button type="button" id="sectors-none">None</button></span></div>
-      <div id="sector-filters" class="checklist"></div>
-    </section>
-    <section>
-      <h2>Size <small>by employees</small></h2>
-      <div id="size-filters" class="chips"></div>
-    </section>
-    <section>
-      <h2><label for="country-filter">Country</label></h2>
-      <select id="country-filter"></select>
-    </section>
-    <section>
-      <h2>Public or private</h2>
-      <div id="own-filters" class="seg" role="group" aria-label="Public or private"></div>
-    </section>
-    <p id="data-note" class="note"></p>
-    <p class="note">Data: Wikidata (CC0) plus hand-checked facts for well-known companies. Earth imagery: NASA Blue Marble. Borders: Natural Earth.</p>
+  <header id="topbar">
+    <h1>The Companies map</h1>
+    <form id="search-form" class="search" role="search">
+      <input id="search" type="search" placeholder="Company name" autocomplete="off" spellcheck="false"
+        role="combobox" aria-label="Find a company by name" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+      <button type="submit" id="find">Find</button>
+      <ul id="search-results" role="listbox" hidden></ul>
+    </form>
+    <nav id="filters" aria-label="Filter by company type">
+      <div class="filters-head"><span>Company type</span><span id="count" aria-live="polite"></span></div>
+      <div id="chips" class="types" role="group" aria-label="Show company types"></div>
+    </nav>
+  </header>
+
+  <aside id="sponsor" class="sponsor" hidden aria-label="Company of the day (sponsored)">
+    <div class="sp-label">Company of the day <em>Sponsored</em></div>
+    <div id="sponsor-body" class="sp-body"></div>
   </aside>
 
-  <div id="stage">
-    <div id="sponsor" class="sponsor" hidden>
-      <span class="sp-label">★ Company of the day <em>Sponsored</em></span>
-      <span id="sponsor-body" class="sp-body"></span>
-      <button type="button" id="sponsor-close" class="sp-close" aria-label="Hide company of the day">✕</button>
-    </div>
-    <div id="quick-chips" class="quick-chips" role="toolbar" aria-label="Show company types"></div>
+  <aside id="card" class="card" hidden aria-live="polite">
+    <button type="button" id="card-close" class="card-close" aria-label="Close details">✕</button>
+    <div id="card-body"></div>
+  </aside>
 
-    <section id="globe-view" class="view active" aria-label="Globe view">
-      <canvas id="earth" aria-hidden="true"></canvas>
-      <canvas id="overlay" role="img" aria-label="3D Earth with company headquarters. Use search or the List view to find companies."></canvas>
-      <div id="sel-ring" class="ring" hidden></div>
-      <div id="sponsor-ring" class="ring sponsor-ring" hidden></div>
-      <div class="zoom-ctl">
-        <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
-        <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
-      </div>
-      <p class="hint">Drag to rotate · scroll or pinch to zoom · click a dot or group</p>
-    </section>
 
-    <section id="groups-view" class="view" aria-label="Groups view">
-      <nav id="breadcrumb" aria-label="Breadcrumb"></nav>
-      <svg id="bubbles" role="group" aria-label="Bubble chart of companies"></svg>
-      <p id="groups-cap" class="cap-note" hidden></p>
-      <p id="groups-empty" class="empty" hidden>No companies match these filters. Try widening them or press Reset.</p>
-    </section>
-
-    <section id="list-view" class="view" aria-label="List view">
-      <div class="list-head">
-        <input id="list-filter" type="search" placeholder="Filter by name, city or country" autocomplete="off" aria-label="Filter the list">
-        <span id="list-count" class="muted" aria-live="polite"></span>
-      </div>
-      <div class="list-table" role="table" aria-label="Companies">
-        <div class="list-cols" role="row">
-          <button type="button" data-sort="name" role="columnheader" aria-sort="none">Company</button>
-          <button type="button" data-sort="sector" role="columnheader" aria-sort="none">Type</button>
-          <button type="button" data-sort="country" role="columnheader" aria-sort="none">Headquarters</button>
-          <button type="button" data-sort="employees" role="columnheader" aria-sort="none">Employees</button>
-          <button type="button" data-sort="founded" role="columnheader" aria-sort="none">Founded</button>
-        </div>
-        <div id="list-scroll" class="list-scroll"><div id="list-spacer" class="list-spacer" role="rowgroup"></div></div>
-      </div>
-    </section>
-
-    <div id="legend" class="legend">
-      <button type="button" id="legend-toggle" aria-controls="legend-body">Legend</button>
-      <div id="legend-body">
-        <h3>Company type</h3><ul id="legend-sectors"></ul>
-        <h3>Dot size</h3><ul id="legend-sizes" class="sizes"></ul>
-      </div>
-    </div>
-
-    <div id="tooltip" role="tooltip" hidden></div>
-
-    <aside id="panel" class="panel" aria-hidden="true" aria-labelledby="panel-title">
-      <button type="button" id="panel-close" class="icon-btn" aria-label="Close details">✕</button>
-      <div id="panel-body"></div>
-    </aside>
-  </div>
+  <p class="credits">Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth · Employee counts are approximate</p>
+  <p class="hint">Drag to rotate · scroll to zoom · names appear as you zoom in</p>
 </main>
-<div id="backdrop" hidden></div>
-<div id="toast" role="status"></div>
+<div id="tooltip" role="tooltip" hidden></div>
 <div id="fatal" hidden></div>
-<noscript><p class="empty">This map needs JavaScript to run.</p></noscript>
+<noscript><p class="noscript">This map needs JavaScript to run.</p></noscript>
 
 <!-- =====================================================================
      COMPANY OF THE DAY (sponsored banner)

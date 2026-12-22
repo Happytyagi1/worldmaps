@@ -20,23 +20,21 @@ const BODY = `
     float phi = asin(clamp(zc * cp - xc * sp, -1.0, 1.0));
     vec2 uv = vec2(fract((lam + PI) / (2.0 * PI)), (PI * 0.5 - phi) / PI);
     vec3 tex = SAMPLE(uv);
+    // Slightly desaturated so the coloured company dots stand out.
+    tex = mix(vec3(dot(tex, vec3(0.3, 0.59, 0.11))), tex, 0.7);
     vec3 n = vec3(q.x, q.y, z);
     vec3 L = normalize(vec3(-0.5, 0.55, 0.7));
     float diff = max(dot(n, L), 0.0);
-    vec3 c = tex * (0.42 + 0.78 * diff) * uDim;
-    // Ocean sheen.
-    float ocean = smoothstep(0.02, 0.10, tex.b - max(tex.r, tex.g) * 0.92);
-    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
-    c += ocean * pow(max(dot(n, H), 0.0), 45.0) * 0.35;
+    vec3 c = tex * (0.32 + 0.62 * diff) * uDim;
     // Blue rim (Fresnel).
     float rim = pow(1.0 - z, 3.0);
-    c = mix(c, vec3(0.38, 0.66, 1.0), rim * 0.6);
+    c = mix(c, vec3(0.30, 0.55, 1.0), rim * 0.45);
     float a = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, d);
     col = vec4(c * a, a);
   }
   float h = (d - 1.0) / 0.11;
   if (h > -0.1 && h < 1.0) {
-    float g = pow(1.0 - clamp(h, 0.0, 1.0), 2.4) * 0.6;
+    float g = pow(1.0 - clamp(h, 0.0, 1.0), 2.6) * 0.42;
     col.rgb += vec3(0.25, 0.55, 1.0) * g * (1.0 - col.a);
     col.a += g * (1.0 - col.a);
   }
@@ -46,6 +44,44 @@ const UNIFORMS = `
   uniform sampler2D uTex;
   const float PI = 3.141592653589793;
 `;
+
+// Company dots: one point sprite per company, projected on the GPU with the same
+// orthographic rotation as d3 (see the comment in pointVertex). Each dot is a single solid
+// colour with a soft halo of the same colour; dots on the far side are dropped.
+const POINT_VERT = `
+attribute vec2 aLL; attribute float aSize; attribute float aWorld; attribute vec3 aColor; attribute float aVis;
+uniform vec2 uCenter; uniform float uR; uniform vec2 uRot; uniform vec2 uRes; uniform float uScale; uniform float uMaxSize;
+varying vec3 vColor; varying float vAlpha;
+void main() {
+  // d3 rotation [l, p, 0]: lambda += l, then tilt by p. Screen x = y', screen y = z', depth = x'.
+  float lam = aLL.x + uRot.x, phi = aLL.y;
+  float cp = cos(uRot.y), sp = sin(uRot.y);
+  float x = cos(phi) * cos(lam), y = cos(phi) * sin(lam), z = sin(phi);
+  float D = x * cp - z * sp;
+  if (aVis < 0.5 || D < 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vAlpha = 0.0; vColor = aColor; return; }
+  vec2 p = uCenter + uR * vec2(y, z * cp + x * sp);
+  gl_Position = vec4(p / uRes * 2.0 - 1.0, 0.0, 1.0);
+  // Radius: true size on the Earth (aWorld, radians * uR), but at least aSize CSS px.
+  // Bubbles too big for a point sprite are drawn by the 2D canvas instead.
+  float rd = max(aSize * uScale, aWorld * uR);
+  if (rd * 3.2 > uMaxSize) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vAlpha = 0.0; vColor = aColor; return; }
+  gl_PointSize = rd * 3.2;
+  vColor = aColor;
+  vAlpha = smoothstep(0.0, 0.1, D);
+}`;
+const POINT_FRAG = `
+precision mediump float;
+varying vec3 vColor; varying float vAlpha;
+void main() {
+  vec2 q = gl_PointCoord * 2.0 - 1.0;
+  float d = length(q);
+  if (d > 1.0) discard;
+  // Solid core (radius 0.62 of the sprite) with a soft glow of the same colour.
+  float core = 1.0 - smoothstep(0.56, 0.64, d);
+  float halo = (1.0 - d) * (1.0 - d) * 0.32;
+  float a = max(core, halo) * vAlpha;
+  gl_FragColor = vec4(vColor * a, a);
+}`;
 
 // WebGL2: explicit gradients avoid a seam where the texture wraps at 180°.
 const FRAG2 = `#version 300 es
@@ -75,7 +111,7 @@ export function createEarthRenderer(canvas, textureUrl, onReady) {
   let gl = canvas.getContext('webgl2', opts);
   const v2 = !!gl;
   if (!gl) gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
-  const noop = { ok: false, resize() {}, draw() {} };
+  const noop = { ok: false, points: false, resize() {}, draw() {}, setPoints() {}, setVisible() {} };
   if (!gl) return noop;
 
   function compile(type, src) {
@@ -94,7 +130,6 @@ export function createEarthRenderer(canvas, textureUrl, onReady) {
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); return noop; }
   gl.useProgram(prog);
-
   const buf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -105,6 +140,33 @@ export function createEarthRenderer(canvas, textureUrl, onReady) {
   for (const n of ['uCenter', 'uR', 'uRot', 'uDim', 'uHasTex', 'uTex']) U[n] = gl.getUniformLocation(prog, n);
   gl.uniform1i(U.uTex, 0);
   gl.uniform1f(U.uHasTex, 0);
+
+  // Point program (GLSL ES 1.00 works in both WebGL1 and WebGL2).
+  const pvs = compile(gl.VERTEX_SHADER, POINT_VERT);
+  const pfs = compile(gl.FRAGMENT_SHADER, POINT_FRAG);
+  let pprog = null;
+  const PU = {}, PA = {};
+  if (pvs && pfs) {
+    pprog = gl.createProgram();
+    gl.attachShader(pprog, pvs);
+    gl.attachShader(pprog, pfs);
+    gl.linkProgram(pprog);
+    if (!gl.getProgramParameter(pprog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(pprog)); pprog = null; }
+  }
+  if (pprog) {
+    for (const n of ['uCenter', 'uR', 'uRot', 'uRes', 'uScale', 'uMaxSize']) PU[n] = gl.getUniformLocation(pprog, n);
+    for (const n of ['aLL', 'aSize', 'aWorld', 'aColor', 'aVis']) PA[n] = gl.getAttribLocation(pprog, n);
+  }
+  const pointRange = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);
+  const maxPoint = pointRange ? pointRange[1] : 64;
+  const pbuf = { ll: gl.createBuffer(), size: gl.createBuffer(), world: gl.createBuffer(), color: gl.createBuffer(), vis: gl.createBuffer() };
+  let pointCount = 0;
+  const attrib = (loc, buffer, n, type = gl.FLOAT, normalized = false) => {
+    if (loc < 0) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, n, type, normalized, 0, 0);
+  };
 
   const tex = gl.createTexture();
   let hasTex = false;
@@ -148,18 +210,60 @@ export function createEarthRenderer(canvas, textureUrl, onReady) {
       canvas.height = Math.round(h * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
-    draw(cx, cy, R, rot, k) {
+    get points() { return !!pprog; },
+    // ll: [lonRad, latRad]*n; size: minimum radius (CSS px); world: true radius (radians); color: rgb*n.
+    setPoints(ll, size, world, color) {
+      if (!pprog) return;
+      pointCount = size.length;
+      gl.bindBuffer(gl.ARRAY_BUFFER, pbuf.ll); gl.bufferData(gl.ARRAY_BUFFER, ll, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pbuf.size); gl.bufferData(gl.ARRAY_BUFFER, size, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pbuf.world); gl.bufferData(gl.ARRAY_BUFFER, world, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pbuf.color); gl.bufferData(gl.ARRAY_BUFFER, color, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, pbuf.vis); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pointCount).fill(1), gl.DYNAMIC_DRAW);
+    },
+    // vis: Float32Array of 0/1, same order as setPoints.
+    setVisible(vis) {
+      if (!pprog) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, pbuf.vis);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, vis);
+    },
+    // scale: multiplier for the minimum radii. Returns the radius (CSS px) from which bubbles are
+    // left to the caller to draw, because they are too big for a point sprite.
+    draw(cx, cy, R, rot, k, scale = 1) {
+      const spriteMax = Math.min(maxPoint, 480);
+      gl.useProgram(prog);
+      for (const loc of Object.values(PA)) if (loc >= 0) gl.disableVertexAttribArray(loc);
+      attrib(loc, buf, 2);
+      gl.disable(gl.BLEND);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(U.uCenter, cx * DPR, (H - cy) * DPR);
       gl.uniform1f(U.uR, R * DPR);
       gl.uniform2f(U.uRot, (rot[0] * Math.PI) / 180, (rot[1] * Math.PI) / 180);
-      // Dim the photo a little as you zoom in so dots and borders stay readable.
-      gl.uniform1f(U.uDim, 0.95 - 0.3 * Math.min(1, Math.max(0, (k - 3) / 15)));
+      // A dark Earth, like night from space, so the coloured dots glow (darker still when zoomed in).
+      gl.uniform1f(U.uDim, 0.52 - 0.14 * Math.min(1, Math.max(0, (k - 3) / 15)));
       gl.uniform1f(U.uHasTex, hasTex ? 1 : 0);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!pprog || !pointCount) return Infinity;
+      gl.useProgram(pprog);
+      gl.disableVertexAttribArray(loc);
+      attrib(PA.aLL, pbuf.ll, 2);
+      attrib(PA.aSize, pbuf.size, 1);
+      attrib(PA.aWorld, pbuf.world, 1);
+      attrib(PA.aColor, pbuf.color, 3, gl.UNSIGNED_BYTE, true);
+      attrib(PA.aVis, pbuf.vis, 1);
+      gl.uniform2f(PU.uCenter, cx * DPR, (H - cy) * DPR);
+      gl.uniform1f(PU.uR, R * DPR);
+      gl.uniform2f(PU.uRot, (rot[0] * Math.PI) / 180, (rot[1] * Math.PI) / 180);
+      gl.uniform2f(PU.uRes, canvas.width, canvas.height);
+      gl.uniform1f(PU.uScale, scale * DPR);
+      gl.uniform1f(PU.uMaxSize, spriteMax);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArrays(gl.POINTS, 0, pointCount);
+      return spriteMax / 3.2 / DPR;
     }
   };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); api.ok = false; });
