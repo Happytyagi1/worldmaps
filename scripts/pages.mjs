@@ -50,18 +50,25 @@ export const PAGES = [
     key: 'movies', out: 'movies.html', navName: 'Movies', kind: 'src/kinds/movies.js', doc: 'src/kinds/movies.doc.txt',
     data: 'data/movies.json', listKey: 'movies', makeData: 'node scripts/process-movies.mjs',
     fields: ['id', 'name', 'sector', 'genres', 'status', 'date', 'country', 'countries', 'city', 'lat', 'lon',
-      'directors', 'minutes', 'value', 'valueKind', 'boxOfficeYear', 'budget', 'wikipedia', 'wiki'],
+      'directors', 'minutes', 'value', 'valueKind', 'boxOfficeYear', 'budget', 'wikipedia', 'wiki',
+      'filmed', 'fLat', 'fLon', 'setIn', 'sLat', 'sLon'],
     // lat/lon too: every film from one country shares its film centre.
-    dictFields: ['sector', 'status', 'country', 'countries', 'city', 'valueKind', 'lat', 'lon'],
+    // Filming places and settings repeat too (New York City, London, …).
+    dictFields: ['sector', 'status', 'country', 'countries', 'city', 'valueKind', 'lat', 'lon', 'filmed', 'fLat', 'fLon', 'setIn', 'sLat', 'sLon'],
     validate: (items) => validateItems(items, GENRES, (c, at, errors) => {
       if (!['released', 'upcoming'].includes(c.status)) errors.push(`${at}: bad status`);
       if (!(c.value > 0)) errors.push(`${at}: missing size value`);
       if (!['box-office', 'budget', 'est-coverage'].includes(c.valueKind)) errors.push(`${at}: bad valueKind`);
+      for (const [names, la, lo] of [['filmed', 'fLat', 'fLon'], ['setIn', 'sLat', 'sLon']]) {
+        if (c[la] == null && c[lo] == null) { if (c[names] != null) errors.push(`${at}: ${names} without a point`); continue; }
+        if (!(Math.abs(c[la]) <= 90 && Math.abs(c[lo]) <= 180)) errors.push(`${at}: bad ${la}/${lo}`);
+        if (typeof c[names] !== 'string' || !c[names]) errors.push(`${at}: point without ${names}`);
+      }
     }),
     text: {
       TITLE: 'World Movies Map', H1: 'The Movies map',
-      DESCRIPTION: 'Thousands of films, released and upcoming, on a 3D globe by country of origin, coloured by genre and sized by box office.',
-      STAGE_LABEL: 'Globe of films by country of origin.', OVERLAY_LABEL: 'Films by country of origin on a globe',
+      DESCRIPTION: 'Thousands of films, released and upcoming, on a 3D globe where their story is set or where they were filmed, coloured by genre and sized by box office.',
+      STAGE_LABEL: 'Globe of films by where they are set or filmed.', OVERLAY_LABEL: 'Films by where they are set or filmed on a globe',
       SEARCH_PLACEHOLDER: 'Movie title', SEARCH_LABEL: 'Find a movie by title',
       TYPES_LABEL: 'Genre', SPONSOR_LABEL: 'Movie of the day',
       CREDITS: 'Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth · Box office in US$, many estimated'

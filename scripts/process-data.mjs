@@ -23,6 +23,8 @@ const NOT_COMPANY = /\b(universit|college|school|academy|hospital|clinic|club|as
 function isCompany(it) {
   const labels = (it.types || []).map((t) => typeLabels[t] || '').filter(Boolean);
   if (labels.some((l) => BUSINESS.test(l))) return true;
+  // Without an industry, only items whose type says business (company, bank, manufacturer…).
+  if (!it.industries?.length) return false;
   if (labels.some((l) => NOT_COMPANY.test(l))) return false;
   return true;
 }

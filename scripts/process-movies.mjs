@@ -1,5 +1,6 @@
 // data/movies-raw.json → data/movies.json (see scripts/fetch-movies.mjs).
-// Each film is placed at the film centre of its country of origin; for co-productions, the one
+// Each film is placed where its story is set, else where it was filmed (movie-places.mjs), else at
+// the film centre of its country of origin; for co-productions, the one
 // with the largest film industry in this data (most films), coloured by its main genre and sized by box office. Without a box
 // office: by budget for upcoming films, else by an ESTIMATE from how widely it is covered on
 // Wikipedia (the median box office of films with as many language editions); marked as estimates.
@@ -58,6 +59,15 @@ const tidyGenre = (l) => l.replace(/\s+film$/i, '').replace(/\s+movie$/i, '').re
 const filmsIn = {};
 for (const f of raw.films) for (const c of f.countries) filmsIn[c.id] = (filmsIn[c.id] || 0) + 1;
 
+// Filming location / story setting (scripts/movie-places.mjs): the best-known of a film's places
+// (most Wikipedia language editions) is where its bubble goes; the card lists up to three.
+const r3 = (x) => Math.round(x * 1000) / 1000;
+function places(list) {
+  const ps = (list || []).filter((p) => notQid(p.name)).sort((a, b) => b.sitelinks - a.sitelinks || a.name.localeCompare(b.name));
+  if (!ps.length) return [null, null, null];
+  return [[...new Set(ps.map((p) => p.name))].slice(0, 3).join(', '), r3(ps[0].lat), r3(ps[0].lon)];
+}
+
 const out = [];
 let dropped = { name: 0, place: 0 };
 for (const f of raw.films) {
@@ -72,6 +82,8 @@ for (const f of raw.films) {
   const genres = [...new Set(f.genres.map((g) => g.label).filter(notQid).map(tidyGenre))];
   const box = status === 'released' ? maxUsd(f.boxOffice, 1e3, 3.2e9) : null;
   const budget = bestUsd(f.budget, 1e4, 6e8);
+  const [filmed, fLat, fLon] = places(f.places?.filming);
+  const [setIn, sLat, sLon] = places(f.places?.setting);
   out.push({
     id: f.id,
     name: f.name,
@@ -93,7 +105,8 @@ for (const f of raw.films) {
     budget: budget?.usd ?? null,
     budgetYear: budget?.year ?? null,
     wikipedia: f.sitelinks,
-    wiki: f.enwiki && f.enwiki.startsWith('https://en.wikipedia.org/wiki/') ? f.enwiki.slice(30) : null
+    wiki: f.enwiki && f.enwiki.startsWith('https://en.wikipedia.org/wiki/') ? f.enwiki.slice(30) : null,
+    filmed, fLat, fLon, setIn, sLat, sLon
   });
 }
 
@@ -122,4 +135,4 @@ for (const m of out) {
 out.sort((a, b) => b.value - a.value);
 writeFileSync(path.join(root, 'data/movies.json'), JSON.stringify({ generated: today, source: 'Wikidata (CC0)', movies: out }, null, 0));
 const by = (k) => Object.entries(out.reduce((o, m) => ((o[m[k]] = (o[m[k]] || 0) + 1), o), {})).sort((a, b) => b[1] - a[1]);
-console.log(JSON.stringify({ movies: out.length, dropped, sizes: counts, upcoming: out.filter((m) => m.status === 'upcoming').length, genres: by('sector'), topCountries: by('country').slice(0, 12), top: out.slice(0, 8).map((m) => `${m.name} ${Math.round(m.value / 1e6)}M`) }, null, 1));
+console.log(JSON.stringify({ movies: out.length, dropped, filmingLocation: out.filter((m) => m.filmed).length, storySetting: out.filter((m) => m.setIn).length, sizes: counts, upcoming: out.filter((m) => m.status === 'upcoming').length, genres: by('sector'), topCountries: by('country').slice(0, 12), top: out.slice(0, 8).map((m) => `${m.name} ${Math.round(m.value / 1e6)}M`) }, null, 1));

@@ -8,6 +8,10 @@
        date            first release date (YYYY-MM-DD; YYYY-01-01 may mean only the year is known)
        country, city, lat, lon   main country of origin (for co-productions the one with
                        the most films here) and its film centre (or capital)
+       setIn, sLat, sLon     where the story is set (up to 3 places; the bubble goes to the
+                       first, the best-known), from Wikidata narrative location (P840)
+       filmed, fLat, fLon    filming locations (P915), same form. The bubble goes to the
+                       setting, else the filming location, else the film centre.
        value           bubble size in US$: box office, else budget (upcoming), else an estimate
        valueKind       box-office | budget | est-coverage (estimate from Wikipedia coverage)
        budget          US$; the box office is "value" when valueKind is box-office (boxOfficeYear its year) at approximate 2024 exchange rates, or null

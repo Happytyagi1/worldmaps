@@ -1,0 +1,65 @@
+name: Daily data update
+# Every day: download new and changed companies, films and net worths from Wikidata, rebuild the
+# three pages, run every test, and commit the result only if all of it passes.
+# Run it by hand from the Actions tab: "Daily data update" → "Run workflow".
+on:
+  schedule:
+    - cron: '17 4 * * *' # 04:17 UTC daily
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # The raw downloads are not in git; keeping them between runs makes the movie download
+      # incremental (only new and recent films), so a run takes minutes, not an hour.
+      - name: Restore previous downloads
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/wikidata-raw.json
+            data/finance-raw.json
+            data/movies-raw.json
+            data/people-raw.json
+            .cache
+          key: wikidata-raw-${{ github.run_id }}
+          restore-keys: wikidata-raw-
+      - name: Download, process and build
+        run: npm run update
+      - name: Save downloads for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/wikidata-raw.json
+            data/finance-raw.json
+            data/movies-raw.json
+            data/people-raw.json
+            .cache
+          key: wikidata-raw-${{ github.run_id }}
+      - run: npm run validate
+      - name: Browser tests
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          npm run test:e2e
+          npm run test:maps
+      - name: Commit the update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/companies.json data/movies.json data/people.json index.html movies.html people.html
+          if git diff --cached --quiet; then echo "No changes today"; exit 0; fi
+          git commit -m "Daily data update $(date -u +%F)"
+          git push

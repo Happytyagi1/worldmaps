@@ -79,7 +79,7 @@ async function find(page, q) {
 }
 const overlaps = (page) => app(page, () => {
   const D = Math.PI / 180;
-  const cs = window.__companiesMap.companies.map((c) => {
+  const cs = window.__companiesMap.companies.filter((c) => c.placed).map((c) => {
     const la = c.dlat * D, lo = c.dlon * D;
     return { c, v: [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)], r: c.wr * D };
   }).sort((a, b) => a.v[0] - b.v[0]);
@@ -202,6 +202,33 @@ async function linksSafe(page, file) {
   await test('movies: Find "Titanic" opens its card with box office', async () => {
     const text = await find(page, 'Titanic');
     assert(/Titanic/.test(text) && /Box office≈ US\$/.test(text) && /United States/.test(text), text.slice(0, 300));
+  });
+  await test('movies: placed where the story is set, else where filmed, else the country (spread out)', async () => {
+    const set = d.rows.filter((m) => m.sLat != null).length, filmed = d.rows.filter((m) => m.sLat == null && m.fLat != null).length;
+    assert(set >= 1000 && filmed >= 500, `${set} with a setting, ${filmed} with only a filming location`);
+    const r = await app(page, () => {
+      const cs = window.__companiesMap.companies, D = 1; // degrees
+      const off = (c, la, lo) => Math.hypot(c.dlat - la, (c.dlon - lo) * Math.cos(la * Math.PI / 180));
+      const bad = cs.filter((c) => {
+        const p = c.sLat != null ? [c.sLat, c.sLon] : c.fLat != null ? [c.fLat, c.fLon] : [c.lat, c.lon];
+        return off(c, p[0], p[1]) > 3 * D;
+      }).map((c) => c.name);
+      const cells = new Set(cs.map((c) => `${Math.round(c.dlat)},${Math.round(c.dlon)}`)).size;
+      const m = window.__companiesMap;
+      m.selectCompany(cs.find((c) => c.setIn));
+      const a = document.querySelector('#card-body').textContent;
+      m.selectCompany(cs.find((c) => !c.setIn && c.filmed));
+      const b = document.querySelector('#card-body').textContent;
+      m.selectCompany(cs.find((c) => !c.setIn && !c.filmed));
+      const far = cs.map((c) => { const p = c.sLat != null ? [c.sLat, c.sLon] : c.fLat != null ? [c.fLat, c.fLon] : [c.lat, c.lon]; return off(c, p[0], p[1]); });
+      return { bad: bad.slice(0, 5), nBad: bad.length, max: Math.max(...far), cells, a, b, c: document.querySelector('#card-body').textContent };
+    });
+    // Big clusters (Los Angeles, New York) push their outer films a few degrees away; never far.
+    assert(r.nBad < d.rows.length * 0.03 && r.max < 8, `${r.nBad} films over 3° from their place (max ${r.max.toFixed(1)}°): ${r.bad.join(', ')}`);
+    assert(r.cells > 500, `films on only ${r.cells} 1° cells`);
+    assert(/Story set in/.test(r.a) && /where the story is set/.test(r.a), r.a.slice(0, 400));
+    assert(/Filmed in/.test(r.b) && /where it was filmed/.test(r.b), r.b.slice(0, 400));
+    assert(/film centre of/.test(r.c) && /not known/.test(r.c), r.c.slice(0, 400));
   });
   await linksSafe(page, file);
   await test('movies: an estimated size says "estimate"; an upcoming film says when', async () => {

@@ -1,12 +1,13 @@
 // Downloads films from Wikidata (CC0) into data/movies-raw.json.
 // Usage: node scripts/fetch-movies.mjs   (then node scripts/process-movies.mjs)
 // Selection: films (P31 = film, animated film, anime film, animated feature film or silent film; not TV
-// films or shorts) with a country of origin and 12+ Wikipedia language editions,
+// films or shorts) with a country of origin and 8+ Wikipedia language editions,
 // plus every film with a release date in the future (upcoming), however few articles it has.
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { sparql, sleep, qid, fillNames } from './wd.mjs';
+import { fetchPlaces } from './movie-places.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // --names: only fill in missing names in the existing raw file (no full download).
@@ -18,7 +19,7 @@ if (process.argv.includes('--names')) {
   process.exit(0);
 }
 const today = new Date().toISOString().slice(0, 10);
-const MIN_SITELINKS = 12;
+const MIN_SITELINKS = 8;
 const TYPES = 'VALUES ?type { wd:Q11424 wd:Q202866 wd:Q20650540 wd:Q29168811 wd:Q226730 }';
 const ANIMATED = new Set(['Q202866', 'Q20650540', 'Q29168811']);
 
@@ -30,7 +31,7 @@ if (existsSync(cache)) {
   console.log(`  (using cached list: ${ids.length})`);
 } else {
   const set = new Set(), animated = new Set();
-  const ranges = [[MIN_SITELINKS, 16], [16, 22], [22, 32], [32, 50], [50, 1000]];
+  const ranges = [[MIN_SITELINKS, 10], [10, 12], [12, 16], [16, 22], [22, 32], [32, 50], [50, 1000]];
   for (const [lo, hi] of ranges) {
     const rows = await sparql(`SELECT DISTINCT ?f ?type WHERE { ${TYPES} ?f wdt:P31 ?type ; wikibase:sitelinks ?s . FILTER(?s >= ${lo} && ?s < ${hi}) ?f wdt:P495 [] }`);
     rows.forEach((b) => { set.add(qid(b.f.value)); if (ANIMATED.has(qid(b.type.value))) animated.add(qid(b.f.value)); });
@@ -49,6 +50,13 @@ if (existsSync(cache)) {
 // data/movies-raw.json are kept (delete it for a full refresh), so a rerun only fetches new ones.
 const rawFile = path.join(root, 'data/movies-raw.json');
 const films = existsSync(rawFile) ? Object.fromEntries(JSON.parse(readFileSync(rawFile, 'utf8')).films.filter((f) => ids.includes(f.id)).map((f) => [f.id, f])) : {};
+// Films released in the last year, or still to come, are fetched again each run: their box
+// office, release date and places are still changing.
+const yearAgo = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+for (const f of Object.values(films)) {
+  const first = (f.dates || []).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort()[0];
+  if (!first || first >= yearAgo) delete films[f.id];
+}
 const animatedIds = new Set(JSON.parse(readFileSync(cache, 'utf8')).animated || []);
 for (const f of Object.values(films)) f.animated = animatedIds.has(f.id);
 const todo = ids.filter((id) => !films[id]);
@@ -98,6 +106,7 @@ for (let i = 0; i < todo.length; i += BATCH) {
   await sleep(600);
 }
 
+await fetchPlaces(Object.values(films)); // filming locations and story settings, for films without them
 console.log(`\n  filled ${await fillNames(Object.values(films))} names from language-neutral labels`);
 // Where each country's films are placed: its main film city if listed here, else its capital.
 console.log('\nCountry locations…');

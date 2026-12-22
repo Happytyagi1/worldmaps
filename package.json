@@ -8,6 +8,8 @@
     "finance": "node scripts/fetch-finance.mjs",
     "process": "node scripts/process-data.mjs",
     "fetch:movies": "node scripts/fetch-movies.mjs",
+    "fetch:movie-places": "node scripts/movie-places.mjs",
+    "update": "node scripts/update.mjs",
     "process:movies": "node scripts/process-movies.mjs",
     "fetch:people": "node scripts/fetch-people.mjs",
     "process:people": "node scripts/process-people.mjs",

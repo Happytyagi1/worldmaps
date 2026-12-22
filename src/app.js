@@ -159,21 +159,26 @@ companies.forEach((c) => { const v = KIND.size.basis(c); c.wr = KIND.size.wr(v);
 // 2. Each packed group, taken as its enclosing circle, is placed at its true location if that is
 //    free, otherwise at the nearest free spot (searching outwards in rings). Larger groups first.
 // Collisions are tested on the sphere (unit vectors, angles in radians) with a 3D grid.
-{
+// at(c) gives the point to place c at ({lat, lon}), or null: then c is not shown in this layout.
+// Returns the positions as [dlat, dlon, …] in companies order (NaN where not placed).
+function layOut(at) {
   const byPoint = new Map();
   for (const c of companies) {
-    const key = `${c.lat.toFixed(3)},${c.lon.toFixed(3)}`;
-    if (!byPoint.has(key)) byPoint.set(key, []);
-    byPoint.get(key).push(c);
+    const p = at(c);
+    if (!p) continue;
+    const key = `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`;
+    if (!byPoint.has(key)) byPoint.set(key, { p, list: [] });
+    byPoint.get(key).list.push(c);
   }
+  const pos = new Float64Array(companies.length * 2).fill(NaN);
   const groups = [];
-  for (const g of byPoint.values()) {
+  for (const { p, list: g } of byPoint.values()) {
     const circles = g.map((c) => ({ c, r: c.wr + GAP / 2 }))
       .sort((x, y) => y.r - x.r || y.c.importance - x.c.importance);
     packSiblings(circles);
     const enc = packEnclose(circles);
     circles.forEach((o) => { o.x -= enc.x; o.y -= enc.y; });
-    groups.push({ lat: g[0].lat, lon: g[0].lon, r: enc.r * DEG, circles });
+    groups.push({ lat: p.lat, lon: p.lon, r: enc.r * DEG, circles });
   }
   groups.sort((a, b) => b.r - a.r);
   const vec = (lat, lon) => {
@@ -221,10 +226,16 @@ companies.forEach((c) => { const v = KIND.size.basis(c); c.wr = KIND.size.wr(v);
     cellsAround(v, g.r, (key) => { if (!grid.has(key)) grid.set(key, []); grid.get(key).push(placedGroup); });
     const k = Math.max(0.15, Math.cos(lat * DEG));
     for (const o of g.circles) {
-      o.c.dlat = Math.max(-89.9, Math.min(89.9, lat + o.y));
-      o.c.dlon = lon + o.x / k;
+      pos[o.c.idx * 2] = Math.max(-89.9, Math.min(89.9, lat + o.y));
+      pos[o.c.idx * 2 + 1] = lon + o.x / k;
     }
   }
+  return pos;
+}
+// KIND.at (optional): where to place an item, if not at its own lat/lon (e.g. a film's setting).
+{
+  const pos = layOut((c) => KIND.at?.(c) || c);
+  for (const c of companies) { c.dlat = pos[c.idx * 2]; c.dlon = pos[c.idx * 2 + 1]; }
 }
 // Draw order: big bubbles first, so smaller ones on top stay visible and clickable.
 const drawOrder = companies.slice().sort((a, b) => b.wr - a.wr || a.importance - b.importance);

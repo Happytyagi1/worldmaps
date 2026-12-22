@@ -1,4 +1,4 @@
-// The movies map: films by country of origin, coloured by genre, sized by box office.
+// The movies map: films where their story is set (else filmed, else their country of origin), coloured by genre, sized by box office.
 export const SECTORS = [
   { key: 'action', name: 'Action and adventure', short: 'Action & adventure', color: '#f97316' },
   { key: 'comedy', name: 'Comedy', short: 'Comedy', color: '#facc15' },
@@ -28,6 +28,9 @@ export default {
   sponsorTag: '★ Movie of the day · Sponsored',
   vacant: 'This spot is available: feature your movie',
   SECTORS,
+  // Where the bubble goes: where the story is set, else where it was filmed (real places with
+  // coordinates from Wikidata, not whole countries), else the film centre of its country of origin.
+  at: (c) => (c.sLat != null ? { lat: c.sLat, lon: c.sLon } : c.fLat != null ? { lat: c.fLat, lon: c.fLon } : null),
   status: { label: 'Release', options: [{ key: 'released', name: 'Released' }, { key: 'upcoming', name: 'Upcoming' }] },
   // Wikipedia links are stored as article names (see scripts/pages.mjs) and checked to stay https.
   // The bigger the box office, the bigger the bubble: area grows with box office^0.7, so the
@@ -57,6 +60,8 @@ export default {
     if (c.status === 'upcoming') row('Release', c.date ? `Upcoming: ${longDate(c.date)}` : 'Upcoming (date not announced)');
     else row('Released', c.date ? longDate(c.date) : 'Unknown');
     row('Country of origin', c.countries || c.country);
+    if (c.filmed) row('Filmed in', c.filmed);
+    if (c.setIn) row('Story set in', c.setIn);
     if (c.directors) row('Directed by', c.directors);
     if (c.minutes) row('Running time', `${c.minutes} minutes`);
     row('Box office', c.boxOffice > 0 ? `≈ ${money(c.boxOffice)}${c.boxOfficeYear ? ` (${c.boxOfficeYear})` : ''}` : c.status === 'upcoming' ? 'Not released yet' : 'Unknown');
@@ -68,6 +73,10 @@ export default {
     } else if (c.valueKind === 'budget') row('Size', 'from its budget (not released yet)');
     h.done();
     if (c.url) h.siteLink(c.url, 'Wikipedia ↗');
-    h.note(`Placed in ${c.city}, the film centre of ${c.country}${c.countries && c.countries.includes(',') ? ' (the largest film industry among its countries of origin)' : ''}; films from one country are packed side by side. Amounts in US$ at approximate 2024 exchange rates; estimates are not reported figures. `);
+    const first = (list) => list.split(', ')[0];
+    const where = c.setIn ? `Placed at ${first(c.setIn)}, where the story is set${c.setIn.includes(',') ? ' (the best-known of its settings)' : ''}.`
+      : c.filmed ? `Placed at ${first(c.filmed)}, where it was filmed${c.filmed.includes(',') ? ' (the best-known of its filming locations)' : ''}; where the story is set is not known.`
+      : `Placed in ${c.city}, the film centre of ${c.country}${c.countries && c.countries.includes(',') ? ' (the largest film industry among its countries of origin)' : ''}: where it is set or filmed is not known.`;
+    h.note(`${where} Bubbles that share a place are packed side by side. Amounts in US$ at approximate 2024 exchange rates; estimates are not reported figures. `);
   }
 };

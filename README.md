@@ -5,7 +5,7 @@ Three interactive 3D Earth maps built from the same code, in the style of intern
 | Page | What is on it | Bubble size |
 | --- | --- | --- |
 | [`index.html`](index.html) | 11,000+ companies at their headquarters, coloured by industry | Market value, else net worth, else an estimate |
-| [`movies.html`](movies.html) | 20,000+ films, released and upcoming, by country of origin, coloured by genre | Box office, else budget (upcoming), else an estimate |
+| [`movies.html`](movies.html) | 20,000+ films, released and upcoming, placed where the story is set or where they were filmed, coloured by genre | Box office, else budget (upcoming), else an estimate |
 | [`people.html`](people.html) | 1,100+ living people with a reported net worth of US$10 million or more, coloured by source of wealth | Reported net worth (never estimated) |
 
 **Open any of the pages in a modern browser.** Each is one self-contained file: no server, no internet connection and no external requests.
@@ -25,7 +25,7 @@ It's designed after [internet-map.net](https://internet-map.net/), but on a 3D E
 
 ## Movies map
 
-- **Where a film is:** at the film centre of its country of origin (Los Angeles for the United States, Mumbai for India, Paris for France, Tokyo for Japan, …; other countries use their capital). For co-productions, the country with the largest film industry in the data. All films from one country are packed side by side, so the United States is one big cluster.
+- **Where a film is:** where its story is set (Wikidata "narrative location", such as New York City or Paris; fictional places have no coordinates and are skipped), else where it was filmed (filming location), else at the film centre of its country of origin (Los Angeles for the United States, Mumbai for India, Paris for France, Tokyo for Japan, …; other countries use their capital). For co-productions, the country with the largest film industry in the data. Only real places with coordinates count, never a whole country. If a film has several, the best-known (most Wikipedia editions) is used; the card lists up to three. Films that share a place are packed side by side.
 - **Released / Upcoming:** two buttons above the genre list. Upcoming films have a release date after the data was downloaded.
 - **Genre:** each film's main genre, worked out from its Wikidata genres (rules in `scripts/process-movies.mjs`). Films recorded as animated or anime films are always "Animation & family".
 - **Size:** box office (US$, approximate 2024 exchange rates). Without one, an upcoming film uses its budget; otherwise the size is an **estimate**: the median box office of films covered by about as many Wikipedia languages. The card says "Size (estimate)" for those.
@@ -83,6 +83,7 @@ npm run fetch     # Wikidata → data/wikidata-raw.json (takes several minutes; 
 npm run finance   # Wikidata market value, equity, revenue → data/finance-raw.json (committed)
 npm run process   # → data/companies.json (filters, maps types, merges the hand-checked list)
 npm run fetch:movies && npm run process:movies   # → data/movies.json (about 25 minutes the first time; reruns fetch only new films)
+npm run fetch:movie-places && npm run process:movies   # refresh where films are set and filmed (about 10 minutes)
 npm run fetch:people && npm run process:people   # → data/people.json (a few minutes)
 npm run build     # → index.html
 npm run texture   # only to regenerate assets/earth.webp (needs .cache/bluemarble.jpg; see the script)

@@ -1,7 +1,7 @@
 // Downloads companies from Wikidata (CC0) into data/wikidata-raw.json.
 // Usage: node scripts/fetch-wikidata.mjs
-// Selection: items with an employee count, an industry and a headquarters location with
-// coordinates, plus well-known companies (25+ Wikipedia articles) without an employee count.
+// Selection: items with an employee count and a headquarters location with coordinates (with or
+// without an industry), plus well-known companies (15+ Wikipedia articles) without an employee count.
 // Dissolved organisations are excluded.
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -55,13 +55,20 @@ const listQueries = [
      ?item wdt:P452 [] ; wdt:P159 ?hq .
      ?hq wdt:P625 ?coord .
    }`),
-  // Optional: very well-known companies that have no employee count.
+  // Items with an employee count but no industry (kept later only if their type is a business).
+  ...ranges.map(([lo, hi]) => `SELECT ?item ?hq ?coord WHERE {
+     ?item wdt:P1128 ?e . FILTER(?e >= ${lo} && ?e < ${hi})
+     ?item wdt:P159 ?hq . ?hq wdt:P625 ?coord .
+     FILTER NOT EXISTS { ?item wdt:P452 [] }
+   }`),
+  // Well-known companies (15+ Wikipedia language editions) that have no employee count.
   `SELECT ?item ?hq ?coord WHERE {
-     ?item wdt:P452 [] ; wikibase:sitelinks ?s . FILTER(?s >= 40)
+     ?item wdt:P452 [] ; wikibase:sitelinks ?s . FILTER(?s >= 15)
      ?item wdt:P159 ?hq . ?hq wdt:P625 ?coord .
    }`
 ];
-// The candidate list is cached in .cache/ so an interrupted run can resume quickly.
+// The candidate list is cached in .cache/ so an interrupted run can resume quickly
+// (the daily update deletes it, to find new companies).
 const listCache = path.join(root, '.cache', 'wikidata-list.json');
 const items = new Map(existsSync(listCache) ? JSON.parse(readFileSync(listCache, 'utf8')).map((x) => [x.id, x]) : []);
 if (items.size) console.log('  (using cached list from .cache/wikidata-list.json)');
