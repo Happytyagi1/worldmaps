@@ -1,6 +1,6 @@
-// The home page (index.html): the maps' layout, with a preview globe per map. Tabs pick the map,
-// its types link straight into that map (#type=…), and the search box finds a map, a type, or
-// opens a map searching for a name (#q=…). Built by scripts/build.mjs.
+// The home page (index.html): a card per map, a search box that finds a map or a type (and opens
+// that map showing only it, #type=…) or opens a map searching for a name (#q=…), the sponsor of the
+// day and the coffee link. Built by scripts/build.mjs.
 import { todaysSponsor, renderSponsor, renderSupport } from './sponsor-spot.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -10,33 +10,16 @@ const SPONSORS = readJson('sponsors');
 const fmt = new Intl.NumberFormat('en-US');
 const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-// Each map's address, as the page links to it (file name on disk, short address on the site).
-const tabs = [...document.querySelectorAll('.maps [role=tab]')];
-const hrefOf = new Map(tabs.map((t) => [t.dataset.map, document.querySelector(`#panel-${t.dataset.map} .open`).getAttribute('href')]));
+// Each map's address, as its card links to it (file name on disk, short address on the site).
+const hrefOf = new Map([...document.querySelectorAll('a.map[data-map]')].map((a) => [a.dataset.map, a.getAttribute('href')]));
 const go = (key, hash) => { location.href = hrefOf.get(key) + (hash ? `#${hash}` : ''); };
-
-/* Tabs: which map's globe and types are shown ------------------------- */
-function pick(key, focus) {
-  for (const t of tabs) {
-    const on = t.dataset.map === key;
-    t.setAttribute('aria-selected', String(on));
-    t.tabIndex = on ? 0 : -1;
-    if (on && focus) t.focus();
-    $(`#panel-${t.dataset.map}`).hidden = !on;
-    $(`.globe[data-map="${t.dataset.map}"]`).classList.toggle('on', on);
-  }
-}
-tabs.forEach((t, i) => {
-  t.addEventListener('click', () => pick(t.dataset.map));
-  t.addEventListener('keydown', (ev) => {
-    const d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
-    if (d) { ev.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length].dataset.map, true); }
-  });
-});
-pick(tabs[0]?.dataset.map);
 
 /* Search: maps and types first, then "find <name> in <map>" ------------ */
 const input = $('#search');
+// Narrow phones: a shorter hint, so it is not cut off.
+const fitHint = () => { input.placeholder = innerWidth < 420 ? 'Maps, types or names' : 'Search a map, a type or a name'; };
+fitHint();
+addEventListener('resize', fitHint);
 const list = $('#search-results');
 let hits = [];
 let active = -1;
@@ -92,9 +75,8 @@ input.addEventListener('keydown', (ev) => {
 $('#search-form').addEventListener('submit', (ev) => {
   ev.preventDefault();
   runSearch();
-  // Enter: the highlighted row; otherwise a map or type that matches, else search the shown map.
-  const shown = tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.dataset.map;
-  const h = hits[active] || hits.find((x) => !x.find) || hits.find((x) => x.find && x.run && x.label.endsWith(MAPS.find((m) => m.key === shown)?.name));
+  // Enter: the highlighted row; otherwise the first map or type that matches, else the first map's name search.
+  const h = hits[active] || hits[0];
   h?.run();
 });
 

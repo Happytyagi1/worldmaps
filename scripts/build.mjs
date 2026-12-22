@@ -145,11 +145,12 @@ for (const page of PAGES) {
   writeFileSync(path.join(root, page.out), html);
   console.log(`Built ${page.out}: ${kb(html)} (data ${kb(dataJson)}, app ${kb(app)}) · ${items.length} ${page.navName.toLowerCase()}, ${new Set(items.map((c) => c.country)).size} countries`);
 }
-// 6. Home page: the maps' layout with a preview globe per map (its biggest bubbles), tabs for the
-// maps, each map's types as links into it, a search box, and the sponsor of the day.
+// 6. Home page: a directory of the maps, a card each with a small preview globe of its biggest
+// bubbles; a search box (maps, types, or a name in a map), the sponsor of the day and the coffee link.
+const homeCss = (await esbuild.transform(read('src/home.css'), { loader: 'css', minify: true })).code.trim();
 const landShape = feature(t110, t110.objects.land);
 function previewGlobe(page, items) {
-  const size = 600, r = size / 2 - 3;
+  const size = 240, r = size / 2 - 2;
   const [lon, lat] = page.homeCenter;
   const proj = geoOrthographic().rotate([-lon, -lat]).translate([size / 2, size / 2]).scale(r).clipAngle(90).precision(0.5);
   const land = geoPath(proj).digits(1)(landShape);
@@ -165,49 +166,43 @@ function previewGlobe(page, items) {
     if (!cell) cells.set(key, { top: c, sum: c.value });
     else { cell.sum += c.value; if (c.value > cell.top.value) cell.top = c; }
   }
-  const top = [...cells.values()].sort((x, y) => y.sum - x.sum).slice(0, 400);
+  const top = [...cells.values()].sort((x, y) => y.sum - x.sum).slice(0, 240);
   const max = Math.sqrt(top[0]?.sum || 1);
   const dots = top.reverse().map(({ top: c, sum }) => {
     const [x, y] = proj([c.lon, c.lat]);
-    const rad = Math.max(2.2, 24 * Math.sqrt(sum) / max);
+    const rad = Math.max(1.4, 11 * Math.sqrt(sum) / max);
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${colour.get(c.sector) || '#94a3b8'}"/>`;
   }).join('');
-  return `<svg class="globe" data-map="${page.key}" viewBox="0 0 ${size} ${size}" focusable="false"><circle class="sea" cx="${size / 2}" cy="${size / 2}" r="${r}"/><path class="land" d="${land}"/>${dots}</svg>`;
+  return `<svg class="globe" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false"><circle class="sea" cx="${size / 2}" cy="${size / 2}" r="${r}"/><path class="land" d="${land}"/>${dots}</svg>`;
 }
 const homeMaps = built.map(({ page, items }) => {
   const n = new Map();
   for (const c of items) n.set(c.sector, (n.get(c.sector) || 0) + 1);
   return {
-    key: page.key, name: page.navName, noun: page.noun, count: items.length, typesLabel: page.text.TYPES_LABEL, href: page.out,
+    key: page.key, name: page.navName, noun: page.noun, count: items.length,
     types: page.types.filter((t) => n.get(t.key)).map((t) => ({ key: t.key, short: t.short, name: t.name, color: t.color, n: n.get(t.key) }))
   };
 });
-// Type dots get their colour from a class (.d-22d3ee), so the CSP needs no inline styles.
-const dotClass = (c) => `d-${c.replace(/[^0-9a-f]/gi, '').toLowerCase()}`;
-const dotCss = [...new Set(homeMaps.flatMap((m) => m.types.map((t) => t.color)))].map((c) => `.${dotClass(c)}{background:${c};color:${c}}`).join('');
-const homeCss = (await esbuild.transform(read('src/styles.css') + '\n' + read('src/home.css') + '\n' + dotCss, { loader: 'css', minify: true })).code.trim();
-const fmtN = (v) => v.toLocaleString('en-US');
-const tabs = homeMaps.map((m, i) => `      <button type="button" role="tab" id="tab-${m.key}" data-map="${m.key}" aria-controls="panel-${m.key}" aria-selected="${i === 0}">${esc(m.name)}</button>`).join('\n');
-const panels = homeMaps.map((m, i) => [
-  `      <div id="panel-${m.key}" role="tabpanel" aria-labelledby="tab-${m.key}"${i ? ' hidden' : ''}>`,
-  `        <div class="filters-head"><span>${esc(m.typesLabel)}</span><span>${fmtN(m.count)} ${esc(m.noun)}</span></div>`,
-  '        <div class="types">',
-  `          <a class="chip all" href="${m.href}"><span class="lab">All types</span><span class="n">${fmtN(m.count)}</span></a>`,
-  ...m.types.map((t) => `          <a class="chip" href="${m.href}#type=${t.key}" title="${esc(t.name)}: ${fmtN(t.n)} ${esc(m.noun)}"><span class="dot ${dotClass(t.color)}"></span><span class="lab">${esc(t.short)}</span><span class="n">${fmtN(t.n)}</span></a>`),
-  '        </div>',
-  `        <a class="open" href="${m.href}">Open the ${esc(m.name)} map</a>`,
-  '      </div>'
+const cards = built.map(({ page, items }) => [
+  `    <a class="map" href="${page.out}" data-map="${page.key}">`,
+  `      ${previewGlobe(page, items)}`,
+  '      <div class="text">',
+  `        <h2>${esc(page.navName)}</h2>`,
+  `        <p class="count">${items.length.toLocaleString('en-US')} ${esc(page.noun)}</p>`,
+  `        <p class="desc">${esc(page.text.HOME)}</p>`,
+  '        <span class="open">Open the map</span>',
+  '      </div>',
+  '    </a>'
 ].join('\n')).join('\n');
 const homeJs = (await esbuild.build({
   entryPoints: [path.join(root, 'src/home.js')], bundle: true, minify: true, format: 'iife', target: ['es2020'], write: false, legalComments: 'none'
 })).outputFiles[0].text.replace(/<\/script/gi, '<\\/script').trim();
-const homeData = safeJson(JSON.stringify({ maps: homeMaps.map(({ key, name, noun, count, types }) => ({ key, name, noun, count, types })) }));
+const homeData = safeJson(JSON.stringify({ maps: homeMaps }));
 const homeFill = {
   CSP: ["default-src 'none'", `script-src ${sha(homeJs)}`, `style-src ${sha(homeCss)}`, "img-src 'none'", "connect-src 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'"].join('; '),
   STYLE: homeCss,
   DESCRIPTION: esc('Three interactive 3D globes built from Wikidata: where companies have their headquarters, where films are set, and where the world’s billionaires live.'),
-  GLOBES: built.map(({ page, items }) => `    ${previewGlobe(page, items)}`).join('\n'),
-  TABS: tabs, PANELS: panels,
+  CARDS: cards,
   CREDITS: esc('Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth'),
   SPONSORS: sponsorsJson, HOME_DATA: homeData, APP: homeJs
 };

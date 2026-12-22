@@ -14,7 +14,7 @@
 | **Movies** · [`movies.html`](movies.html) | 37,000+ films, released and upcoming, where the story is set or where they were filmed, coloured by genre | Box office, else budget (upcoming), else a labelled estimate |
 | **Billionaires** · [`people.html`](people.html) | 770+ living billionaires (reported net worth of US$1 billion or more), coloured by source of wealth | Reported net worth (never estimated) |
 
-The home page ([`index.html`](index.html)) has the maps' layout: a preview globe per map, tabs for the maps, each map's types (a type opens that map showing only it), and a search box that finds a map or a type, or opens a map searching for a name. Links into a map: `companies.html#type=tech` (or `tech,finance`) and `people.html#q=Elon%20Musk`. Each page is **one self-contained HTML file**: it opens from disk in any modern browser, with no server, no internet connection and no external requests.
+The home page ([`index.html`](index.html)) is a directory: a card per map with a preview globe and its count, a search box that finds a map or a type (opening that map showing only that type) or opens a map searching for a name, the sponsor of the day at the top right and "Buy me a coffee" at the bottom left. Links into a map: `companies.html#type=tech` (or `tech,finance`) and `people.html#q=Elon%20Musk`.
 
 ---
 
@@ -174,7 +174,7 @@ src/
   app.js, earth-gl.js        shared map code and the WebGL renderer (Earth + bubbles)
   kinds/                     what differs per map: types, colours, bubble size, card, wording
   index.template.html        map page template        styles.css   map styles
-  home.template.html         home page                home.css     home styles (on top of styles.css)
+  home.template.html         home page                home.css     home styles
   home.js                    home page script         sponsor-spot.js  sponsor spot + coffee link (all pages)
   companies.src.js           hand-checked companies   sponsors.json  sponsor schedule
 scripts/

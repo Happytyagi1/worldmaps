@@ -39,6 +39,8 @@ const SCREENS = [
 // Controls that must be on screen and never overlap each other (#filters is the type list's
 // panel, which scrolls when the list is longer than the screen).
 const PARTS = ['.maps', 'h1', '#search-form', '#filters', '#sponsor', '#zoombar', '.support', '.credits', '.hint'];
+// The home page scrolls under its floating coffee button, so only its top controls are checked.
+const HOME_PARTS = ['h1', '#search-form', '#sponsor', '.support'];
 
 let passed = 0;
 const failures = [];
@@ -79,18 +81,18 @@ for (const file of files) {
           if (a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1) hit.push(`${a.sel} × ${b.sel}`);
         }
         // Touch targets (on touch screens): type chips, Find, zoom buttons.
-        const small = [...document.querySelectorAll('#chips .chip, #filters a.chip, #find, #zoombar button, .maps a, .maps [role=tab], #status .seg')]
+        const small = [...document.querySelectorAll('#chips .chip, #filters a.chip, #find, #zoombar button, .maps a, #status .seg')]
           .map((n) => [n, n.getBoundingClientRect()]).filter(([, b]) => b.width && (b.height < 24 || b.width < 24)).map(([n, b]) => `${n.textContent.trim().slice(0, 12)} ${Math.round(b.width)}×${Math.round(b.height)}`);
         // The map links stay on one line (wider fonts must not wrap them onto a second).
-        const links = [...document.querySelectorAll('.maps a, .maps [role=tab]')].map((a) => a.getBoundingClientRect().top);
+        const links = [...document.querySelectorAll('#topbar .maps a')].map((a) => a.getBoundingClientRect().top);
         const wrapped = links.length > 1 && Math.max(...links) - Math.min(...links) > 2;
         return { overflow: document.documentElement.scrollWidth > vw + 1, off, hit, small, wrapped, seen: boxes.map((b) => b.sel) };
-      }, PARTS);
+      }, file === 'index.html' ? HOME_PARTS : PARTS);
       assert(!r.overflow, 'page scrolls sideways');
       assert(!r.wrapped, 'map links wrap onto two lines');
       assert(!r.off.length, `off screen: ${r.off.join('; ')}`);
       assert(!r.hit.length, `overlapping: ${r.hit.join('; ')}`);
-      assert(r.seen.includes('#search-form') && r.seen.includes('#filters') && r.seen.includes('#sponsor'), `missing controls: only ${r.seen.join(' ')}`);
+      assert(r.seen.includes('#search-form') && (file === 'index.html' || r.seen.includes('#filters')) && r.seen.includes('#sponsor'), `missing controls: only ${r.seen.join(' ')}`);
       if (viewport.hasTouch) assert(!r.small.length, `touch targets too small: ${r.small.join('; ')}`);
       await page.screenshot({ path: path.join(shots, `${file.replace('.html', '')}-${name.replace(/ /g, '-')}.png`) });
       // An open card fits on screen, with its close button reachable (the maps; the home page has no card).

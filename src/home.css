@@ -1,54 +1,144 @@
-/* The home page (index.html): the maps' own layout and styles (src/styles.css, loaded first),
-   with a preview globe per map in place of the live one. Left: title, search, the map tabs and
-   the shown map's types (each opens that map showing only that type). Right: sponsor of the day. */
-
-/* Preview globes, centred like the live globe; only the chosen map's is shown. */
-.globes { position: absolute; inset: 0; display: grid; place-items: center; padding-left: 300px; }
-.globe {
-  grid-area: 1 / 1; display: block; width: min(82vh, calc(100vw - 760px)); min-width: 320px; height: auto; aspect-ratio: 1;
-  opacity: 0; transition: opacity .35s; filter: drop-shadow(0 0 34px rgba(56, 132, 255, .35));
+/* The home page (index.html): a directory of the maps, a card each with a small preview globe
+   drawn from the map's own data (scripts/build.mjs). A search box under the title, the sponsor of
+   the day on the right, "Buy me a coffee" at the bottom left. Same black space and type as the maps. */
+:root {
+  --ink: #e5e7eb;
+  --muted: #94a3b8;
+  --line: rgba(255, 255, 255, .12);
+  --accent: #38bdf8;
+  --gold: #fbbf24;
+  color-scheme: dark;
 }
-.globe.on { opacity: 1; }
-.globe .sea { fill: #050b16; stroke: rgba(96, 165, 250, .55); stroke-width: 1.2; }
-.globe .land { fill: #142033; stroke: #24344d; stroke-width: .6; }
-.globe circle:not(.sea) { opacity: .88; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: #000; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(ellipse 80% 50% at 50% 0, rgba(56, 189, 248, .10), transparent 70%), #000;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+main { max-width: 1120px; margin: 0 auto; padding: 72px 28px 90px; }
 
-/* Search: the "find this name in a map" rows. */
+/* Title, lead and search on the left; the sponsor of the day on the right. */
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-bottom: 44px; }
+header { flex: 1; max-width: 640px; min-width: 0; }
+h1 { margin: 0 0 12px; font-weight: 300; font-size: 56px; line-height: 1.05; letter-spacing: .01em; color: #fff; }
+.lead { margin: 0 0 22px; font-size: 18px; color: var(--muted); text-wrap: pretty; }
+
+/* Search (the maps' Find box) */
+.search { position: relative; display: flex; max-width: 520px; }
+#search {
+  flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 0; border-radius: 4px 0 0 4px;
+  background: #fff; color: #0f172a; font-size: 15px;
+}
+#search::placeholder { color: #6b7280; }
+#find {
+  width: 90px; height: 44px; border: 0; border-radius: 0 4px 4px 0; font-weight: 600; font-size: 15.5px;
+  color: #0b2236; background: linear-gradient(#5fd0fb, #1f9fdc);
+}
+#find:hover { background: linear-gradient(#80dcfc, #2cabe6); }
+#search-results {
+  position: absolute; left: 0; right: 0; top: 48px; margin: 0; padding: 4px; list-style: none; z-index: 30;
+  background: #0a0d14; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 12px 40px rgba(0, 0, 0, .8);
+}
+#search-results li { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+#search-results li[aria-selected=true], #search-results li:hover { background: rgba(56, 189, 248, .14); }
 #search-results li.find .r-name { color: #bae6fd; }
+.r-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r-meta { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 7px currentColor; }
 
-/* Map tabs (the maps' link row, as tabs here) */
-.home .maps { margin: 22px 0 0; }
-.maps [role=tab] {
-  flex: none; font: 600 13px system-ui, sans-serif; letter-spacing: .02em; color: rgba(203, 213, 225, .75);
-  padding: 5px 12px; border-radius: 999px; border: 1px solid transparent; background: none;
+/* Sponsor of the day (as on the maps) */
+.sponsor { flex: none; width: 300px; margin-top: 8px; text-align: right; }
+.sp-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+.sp-label em { font-style: normal; letter-spacing: 0; text-transform: none; font-weight: 400; margin-left: 6px; padding: 1px 7px; border: 1px solid rgba(148, 163, 184, .28); border-radius: 999px; color: rgba(203, 213, 225, .62); font-size: 10.5px; }
+.sp-body { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-top: 6px; }
+.sp-name { font-size: 30px; line-height: 1.05; font-weight: 800; color: #fb923c; letter-spacing: -.01em; overflow-wrap: anywhere; text-shadow: 0 0 24px rgba(251, 146, 60, .35); }
+.sp-tag { color: #e2e8f0; font-size: 14px; }
+.sponsor.vacant .sp-tag { color: #cbd5e1; font-size: 15px; font-weight: 600; }
+.sp-btns { display: flex; gap: 6px; }
+.sp-btn { white-space: nowrap; border: 1px solid rgba(251, 191, 36, .55); background: rgba(251, 191, 36, .1); color: #fde68a; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; text-decoration: none; }
+.sp-btn:hover:not(:disabled) { background: rgba(251, 191, 36, .22); }
+.sp-btn:disabled { opacity: .55; cursor: not-allowed; }
+button.sp-btn { font: inherit; font-size: 12.5px; }
+
+/* The maps, one card each */
+.maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.map {
+  display: flex; flex-direction: column; color: inherit; text-decoration: none;
+  border: 1px solid var(--line); border-radius: 14px; background: rgba(15, 18, 28, .72);
+  overflow: hidden; transition: border-color .15s, transform .15s, background .15s;
 }
-.maps [role=tab]:hover { color: #fff; border-color: rgba(255, 255, 255, .2); }
-.maps [role=tab][aria-selected=true] { color: #0b1220; background: #e2e8f0; }
-
-/* Types: links into the map. */
-.home #filters { margin-top: 16px; }
-a.chip { text-decoration: none; }
-.open { display: inline-block; margin: 12px 8px 0; color: #fff; font-weight: 600; font-size: 13.5px; text-decoration: none; }
+.map:hover { border-color: rgba(255, 255, 255, .28); background: rgba(22, 26, 40, .85); transform: translateY(-2px); }
+.globe { display: block; width: 100%; height: auto; aspect-ratio: 1; padding: 22px 22px 6px; }
+.globe .sea { fill: #050b16; stroke: rgba(148, 163, 184, .22); stroke-width: 1; }
+.globe .land { fill: #142033; stroke: #24344d; stroke-width: .6; }
+.globe circle:not(.sea) { opacity: .85; }
+.text { padding: 10px 22px 22px; }
+.map h2 { margin: 0; font-size: 22px; font-weight: 600; color: #fff; }
+.count { margin: 2px 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--accent); }
+.desc { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+.open { font-size: 14px; font-weight: 600; color: #fff; }
 .open::after { content: "→"; display: inline-block; margin-left: 6px; transition: transform .15s; }
-.open:hover::after { transform: translateX(3px); }
+.map:hover .open::after { transform: translateX(3px); }
 
-@media (max-width: 1100px) {
-  .globes { padding-left: 260px; }
-  .globe { width: min(78vh, calc(100vw - 560px)); }
+footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+footer p { margin: 0; }
+
+/* Buy me a coffee (bottom left, as on the maps) */
+.support {
+  position: fixed; left: 12px; bottom: 14px; z-index: 12; display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 15px; border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none;
+  color: #1c1203; background: #fcd34d; box-shadow: 0 2px 14px rgba(252, 211, 77, .25); transition: transform .15s, background .15s;
 }
-/* Phones: title, search and tabs on top, the sponsor bar under them, the globe in the middle
-   and the types in a sideways row at the bottom (as on the maps). */
-@media (max-width: 640px) {
-  .globes { padding: 150px 0 70px; }
-  .globe { width: min(92vw, calc(100vh - 240px)); min-width: 0; }
-  .home .maps { margin-top: 8px; }
-  .maps [role=tab] { font-size: 12px; padding: 4px 11px; }
-  .home .sponsor { top: 136px; }
-  .open { display: none; }
+.support:hover { background: #fde68a; transform: translateY(-1px); }
+.support:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.support.off { opacity: .5; cursor: not-allowed; }
+
+@media (max-width: 1000px) {
+  .sponsor { width: 240px; }
+  .sp-name { font-size: 24px; }
 }
-@media (pointer: coarse) { .maps [role=tab] { padding: 7px 12px; } }
-@media (max-height: 560px) and (min-width: 641px) {
-  .home .maps { margin-top: 8px; }
-  .home #filters { margin-top: 8px; }
-  .globe { width: min(86vh, calc(100vw - 640px)); }
+/* Tablets and phones: the sponsor becomes a bar under the search; the cards stack. */
+@media (max-width: 860px) {
+  main { padding: 44px 18px 80px; }
+  .top { flex-direction: column; gap: 18px; margin-bottom: 28px; }
+  header { max-width: none; width: 100%; }
+  h1 { font-size: 40px; }
+  .lead { font-size: 16px; margin-bottom: 18px; }
+  .search { max-width: none; }
+  .sponsor {
+    width: 100%; margin: 0; text-align: left; display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px 6px 12px; border-radius: 999px; background: rgba(20, 16, 4, .8); border: 1px solid rgba(251, 191, 36, .4);
+  }
+  .sp-label { white-space: nowrap; font-size: 10px; }
+  .sp-body { flex-direction: row; align-items: center; justify-content: flex-end; flex: 1; min-width: 0; margin: 0; }
+  .sp-btns { flex: none; }
+  .sp-name { font-size: 14px; text-shadow: none; white-space: nowrap; }
+  .sp-tag, .sponsor.vacant .sp-tag { font-size: 12px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sponsor.active .sp-tag { display: none; } /* the "Sponsored" label always stays visible */
+  .maps { grid-template-columns: 1fr; gap: 14px; }
+  .map { flex-direction: row; align-items: center; }
+  .globe { width: 128px; flex: none; padding: 14px 0 14px 14px; }
+  .text { padding: 14px 18px; }
+  .desc { margin-bottom: 8px; }
 }
+@media (max-width: 480px) {
+  h1 { font-size: 34px; }
+  #search, #find { height: 42px; }
+  .globe { width: 104px; padding: 12px 0 12px 12px; }
+  .map h2 { font-size: 19px; }
+  .desc { font-size: 13px; }
+}
+@media (max-width: 380px) {
+  .sponsor { gap: 6px; padding-left: 8px; padding-right: 6px; }
+  .sp-label { letter-spacing: .04em; }
+  .sp-label em { margin-left: 4px; padding: 1px 5px; }
+  .sp-btn { padding: 3px 9px; }
+  .sponsor.vacant .sp-tag { display: none; }
+  .desc { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .map, .open::after, .support { transition: none; } .map:hover, .support:hover { transform: none; } }
