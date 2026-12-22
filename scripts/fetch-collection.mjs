@@ -110,7 +110,8 @@ function factBranch(f) {
   return `{ ?item wdt:${f.prop} ?v . FILTER(isLiteral(?v)) ${bind} }`;
 }
 
-const PK_ORDER = ['own', 'venue', 'hq', 'capital', 'host', 'setting', 'origin', 'birth', 'location', 'range', 'founded', 'origin-country'];
+const PROFANE = /\b(fuck|shit|cunt|motherfuck|pedo)/i;
+const PK_ORDER = ['own', 'venue', 'hq', 'capital', 'host', 'setting', 'origin', 'birth', 'designer', 'location', 'range', 'founded', 'origin-country'];
 
 async function fetchCollection(def, CONT) {
   const t0 = Date.now();
@@ -201,6 +202,8 @@ async function fetchCollection(def, CONT) {
   for (const x of items) {
     const name = notQid(x.name) ? x.name : notQid(x.mul) ? x.mul : null;
     if (!name) { dropped.name++; continue; }
+    // The site carries ads: entries whose very name is profane are left out.
+    if (PROFANE.test(name)) continue;
     const f = {};
     for (const [k, list] of Object.entries(x.facts)) {
       const fd = factDef.get(k);

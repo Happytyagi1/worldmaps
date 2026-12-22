@@ -564,6 +564,16 @@ export const EXTERNAL = [
     script: 'scripts/fetch-bigmac.mjs', credit: 'Prices from The Economist’s Big Mac index (CC BY 4.0). Placed at each country’s capital.'
   },
   {
+    key: 'gdp-per-person', name: 'GDP per person', category: 'Money and things', noun: ['country', 'countries'], typesLabel: 'GDP per person',
+    home: 'How much each country produces per person a year, in US dollars: the World Bank’s latest figures.',
+    script: 'scripts/fetch-worldbank.mjs', credit: 'GDP per person in current US dollars from the World Bank (CC BY 4.0). Placed at each country’s capital.'
+  },
+  {
+    key: 'school-age', name: 'School starting age', category: 'Odd and amazing', noun: ['country', 'countries'], typesLabel: 'Starting age',
+    home: 'The age at which children start primary school in each country, from the World Bank.',
+    script: 'scripts/fetch-worldbank.mjs', credit: 'Official primary school starting ages from the World Bank (CC BY 4.0). Placed at each country’s capital.'
+  },
+  {
     key: 'radio', name: 'Radio stations', category: 'Entertainment', noun: ['station', 'stations'], typesLabel: 'Genre',
     home: 'Radio stations around the world, coloured by genre and sized by listens in the last 24 hours.',
     script: 'scripts/fetch-radio.mjs', credit: 'Stations from Radio Browser (radio-browser.info, public domain), at the location its community recorded.'

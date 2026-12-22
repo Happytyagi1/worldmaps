@@ -1,0 +1,7168 @@
+{
+ "generated": "2026-12-22",
+ "source": "World Bank Open Data, SE.PRM.AGES (CC BY 4.0)",
+ "sizeMode": "coverage",
+ "sizeLabel": null,
+ "types": [
+  {
+   "key": "age5",
+   "name": "Age 5 or younger",
+   "short": "5 or younger",
+   "color": "#22d3ee"
+  },
+  {
+   "key": "age6",
+   "name": "Age 6",
+   "short": "6",
+   "color": "#facc15"
+  },
+  {
+   "key": "age7",
+   "name": "Age 7 or older",
+   "short": "7 or older",
+   "color": "#f43f5e"
+  }
+ ],
+ "items": [
+  {
+   "id": "schoolage-AFG",
+   "name": "Afghanistan",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Afghanistan start primary school at age 7 (2025)",
+   "country": "Afghanistan",
+   "place": "Kabul",
+   "placeKind": "capital",
+   "lat": 34.5328,
+   "lon": 69.1658,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=AF",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ALB",
+   "name": "Albania",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Albania start primary school at age 6 (2025)",
+   "country": "Albania",
+   "place": "Tirana",
+   "placeKind": "capital",
+   "lat": 41.3283,
+   "lon": 19.8181,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=AL",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-DZA",
+   "name": "Algeria",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Algeria start primary school at age 6 (2025)",
+   "country": "Algeria",
+   "place": "Algiers",
+   "placeKind": "capital",
+   "lat": 36.7764,
+   "lon": 3.0586,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=DZ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ASM",
+   "name": "American Samoa",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in American Samoa start primary school at age 6 (2025)",
+   "country": "American Samoa",
+   "place": "Pago Pago",
+   "placeKind": "capital",
+   "lat": -14.2794,
+   "lon": -170.7006,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=AS",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-AND",
+   "name": "Andorra",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Andorra start primary school at age 6 (2025)",
+   "country": "Andorra",
+   "place": "Andorra la Vella",
+   "placeKind": "capital",
+   "lat": 42.5072,
+   "lon": 1.5222,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=AD",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-AGO",
+   "name": "Angola",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Angola start primary school at age 6 (2025)",
+   "country": "Angola",
+   "place": "Luanda",
+   "placeKind": "capital",
+   "lat": -8.815,
+   "lon": 13.23,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=AO",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ATG",
+   "name": "Antigua and Barbuda",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Antigua and Barbuda start primary school at age 5 (2025)",
+   "country": "Antigua and Barbuda",
+   "place": "St. John's",
+   "placeKind": "capital",
+   "lat": 17.1211,
+   "lon": -61.8447,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=AG",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ARG",
+   "name": "Argentina",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Argentina start primary school at age 6 (2025)",
+   "country": "Argentina",
+   "place": "Buenos Aires",
+   "placeKind": "capital",
+   "lat": -34.5997,
+   "lon": -58.3819,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=AR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ARM",
+   "name": "Armenia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Armenia start primary school at age 6 (2025)",
+   "country": "Armenia",
+   "place": "Yerevan",
+   "placeKind": "capital",
+   "lat": 40.1814,
+   "lon": 44.5144,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=AM",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ABW",
+   "name": "Aruba",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Aruba start primary school at age 6 (2025)",
+   "country": "Aruba",
+   "place": "Oranjestad",
+   "placeKind": "capital",
+   "lat": 12.5186,
+   "lon": -70.0358,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=AW",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-AUS",
+   "name": "Australia",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Australia start primary school at age 5 (2025)",
+   "country": "Australia",
+   "place": "Canberra",
+   "placeKind": "capital",
+   "lat": -35.2931,
+   "lon": 149.1269,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=AU",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-AUT",
+   "name": "Austria",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Austria start primary school at age 6 (2025)",
+   "country": "Austria",
+   "place": "Vienna",
+   "placeKind": "capital",
+   "lat": 48.2083,
+   "lon": 16.3725,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=AT",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-AZE",
+   "name": "Azerbaijan",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Azerbaijan start primary school at age 6 (2025)",
+   "country": "Azerbaijan",
+   "place": "Baku",
+   "placeKind": "capital",
+   "lat": 40.3667,
+   "lon": 49.8352,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=AZ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BHR",
+   "name": "Bahrain",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Bahrain start primary school at age 6 (2025)",
+   "country": "Bahrain",
+   "place": "Manama",
+   "placeKind": "capital",
+   "lat": 26.2167,
+   "lon": 50.5833,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BH",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BGD",
+   "name": "Bangladesh",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Bangladesh start primary school at age 6 (2025)",
+   "country": "Bangladesh",
+   "place": "Dhaka",
+   "placeKind": "capital",
+   "lat": 23.7289,
+   "lon": 90.3944,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BD",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BRB",
+   "name": "Barbados",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Barbados start primary school at age 5 (2025)",
+   "country": "Barbados",
+   "place": "Bridgetown",
+   "placeKind": "capital",
+   "lat": 13.0975,
+   "lon": -59.6167,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BB",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BLR",
+   "name": "Belarus",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Belarus start primary school at age 6 (2025)",
+   "country": "Belarus",
+   "place": "Minsk",
+   "placeKind": "capital",
+   "lat": 53.9022,
+   "lon": 27.5618,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BY",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BEL",
+   "name": "Belgium",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Belgium start primary school at age 6 (2025)",
+   "country": "Belgium",
+   "place": "Brussels",
+   "placeKind": "capital",
+   "lat": 50.8467,
+   "lon": 4.3517,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BE",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BLZ",
+   "name": "Belize",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Belize start primary school at age 5 (2025)",
+   "country": "Belize",
+   "place": "Belmopan",
+   "placeKind": "capital",
+   "lat": 17.25,
+   "lon": -88.7675,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BZ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BEN",
+   "name": "Benin",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Benin start primary school at age 6 (2025)",
+   "country": "Benin",
+   "place": "Porto-Novo",
+   "placeKind": "capital",
+   "lat": 6.4833,
+   "lon": 2.6167,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BJ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BMU",
+   "name": "Bermuda",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Bermuda start primary school at age 5 (2025)",
+   "country": "Bermuda",
+   "place": "Hamilton",
+   "placeKind": "capital",
+   "lat": 32.295,
+   "lon": -64.7831,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BM",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BTN",
+   "name": "Bhutan",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Bhutan start primary school at age 5 (2025)",
+   "country": "Bhutan",
+   "place": "Thimphu",
+   "placeKind": "capital",
+   "lat": 27.4714,
+   "lon": 89.6337,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BT",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BOL",
+   "name": "Bolivia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Bolivia start primary school at age 6 (2025)",
+   "country": "Bolivia",
+   "place": "Sucre",
+   "placeKind": "capital",
+   "lat": -19.0475,
+   "lon": -65.26,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BO",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BIH",
+   "name": "Bosnia and Herzegovina",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Bosnia and Herzegovina start primary school at age 6 (2025)",
+   "country": "Bosnia and Herzegovina",
+   "place": "Sarajevo",
+   "placeKind": "capital",
+   "lat": 43.8564,
+   "lon": 18.4131,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BA",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BWA",
+   "name": "Botswana",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Botswana start primary school at age 6 (2025)",
+   "country": "Botswana",
+   "place": "Gaborone",
+   "placeKind": "capital",
+   "lat": -24.6569,
+   "lon": 25.9086,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BW",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BRA",
+   "name": "Brazil",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Brazil start primary school at age 6 (2025)",
+   "country": "Brazil",
+   "place": "Brasília",
+   "placeKind": "capital",
+   "lat": -15.7939,
+   "lon": -47.8828,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-VGB",
+   "name": "British Virgin Islands",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in the British Virgin Islands start primary school at age 5 (2025)",
+   "country": "British Virgin Islands",
+   "place": "Road Town",
+   "placeKind": "capital",
+   "lat": 18.4333,
+   "lon": -64.6167,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=VG",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BRN",
+   "name": "Brunei",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Brunei start primary school at age 6 (2025)",
+   "country": "Brunei",
+   "place": "Bandar Seri Begawan",
+   "placeKind": "capital",
+   "lat": 4.9167,
+   "lon": 114.9167,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BN",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BGR",
+   "name": "Bulgaria",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Bulgaria start primary school at age 7 (2025)",
+   "country": "Bulgaria",
+   "place": "Sofia",
+   "placeKind": "capital",
+   "lat": 42.6979,
+   "lon": 23.3217,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BG",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BFA",
+   "name": "Burkina Faso",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Burkina Faso start primary school at age 6 (2025)",
+   "country": "Burkina Faso",
+   "place": "Ouagadougou",
+   "placeKind": "capital",
+   "lat": 12.3686,
+   "lon": -1.5275,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BF",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BDI",
+   "name": "Burundi",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Burundi start primary school at age 6 (2025)",
+   "country": "Burundi",
+   "place": "Gitega",
+   "placeKind": "capital",
+   "lat": -3.4283,
+   "lon": 29.925,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BI",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-KHM",
+   "name": "Cambodia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Cambodia start primary school at age 6 (2025)",
+   "country": "Cambodia",
+   "place": "Phnom Penh",
+   "placeKind": "capital",
+   "lat": 11.5696,
+   "lon": 104.921,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=KH",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CMR",
+   "name": "Cameroon",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Cameroon start primary school at age 6 (2025)",
+   "country": "Cameroon",
+   "place": "Yaoundé",
+   "placeKind": "capital",
+   "lat": 3.8578,
+   "lon": 11.5181,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CM",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CAN",
+   "name": "Canada",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Canada start primary school at age 6 (2025)",
+   "country": "Canada",
+   "place": "Ottawa",
+   "placeKind": "capital",
+   "lat": 45.4247,
+   "lon": -75.695,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CA",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CPV",
+   "name": "Cape Verde",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Cape Verde start primary school at age 6 (2025)",
+   "country": "Cape Verde",
+   "place": "Praia",
+   "placeKind": "capital",
+   "lat": 14.9177,
+   "lon": -23.5092,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CV",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CYM",
+   "name": "Cayman Islands",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in the Cayman Islands start primary school at age 5 (2025)",
+   "country": "Cayman Islands",
+   "place": "George Town",
+   "placeKind": "capital",
+   "lat": 19.2964,
+   "lon": -81.3817,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=KY",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CAF",
+   "name": "Central African Republic",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the Central African Republic start primary school at age 6 (2025)",
+   "country": "Central African Republic",
+   "place": "Bangui",
+   "placeKind": "capital",
+   "lat": 4.3733,
+   "lon": 18.5628,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CF",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-TCD",
+   "name": "Chad",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Chad start primary school at age 6 (2025)",
+   "country": "Chad",
+   "place": "N'Djamena",
+   "placeKind": "capital",
+   "lat": 12.11,
+   "lon": 15.05,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=TD",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CHL",
+   "name": "Chile",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Chile start primary school at age 6 (2025)",
+   "country": "Chile",
+   "place": "Santiago",
+   "placeKind": "capital",
+   "lat": -33.4375,
+   "lon": -70.65,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CL",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CHN",
+   "name": "China",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in China start primary school at age 6 (2025)",
+   "country": "China",
+   "place": "Beijing",
+   "placeKind": "capital",
+   "lat": 39.904,
+   "lon": 116.4075,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CN",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-COL",
+   "name": "Colombia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Colombia start primary school at age 6 (2025)",
+   "country": "Colombia",
+   "place": "Bogotá",
+   "placeKind": "capital",
+   "lat": 4.6097,
+   "lon": -74.0817,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CO",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-COM",
+   "name": "Comoros",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the Comoros start primary school at age 6 (2025)",
+   "country": "Comoros",
+   "place": "Moroni",
+   "placeKind": "capital",
+   "lat": -11.7036,
+   "lon": 43.2536,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=KM",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CRI",
+   "name": "Costa Rica",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Costa Rica start primary school at age 6 (2025)",
+   "country": "Costa Rica",
+   "place": "San José",
+   "placeKind": "capital",
+   "lat": 9.9327,
+   "lon": -84.0796,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-HRV",
+   "name": "Croatia",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Croatia start primary school at age 7 (2025)",
+   "country": "Croatia",
+   "place": "Zagreb",
+   "placeKind": "capital",
+   "lat": 45.8131,
+   "lon": 15.9772,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=HR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CUB",
+   "name": "Cuba",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Cuba start primary school at age 6 (2025)",
+   "country": "Cuba",
+   "place": "Havana",
+   "placeKind": "capital",
+   "lat": 23.1367,
+   "lon": -82.3589,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CU",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CUW",
+   "name": "Curaçao",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Curaçao start primary school at age 6 (2025)",
+   "country": "Curaçao",
+   "place": "Willemstad",
+   "placeKind": "capital",
+   "lat": 12.108,
+   "lon": -68.935,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CW",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CYP",
+   "name": "Cyprus",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Cyprus start primary school at age 6 (2025)",
+   "country": "Cyprus",
+   "place": "Nicosia",
+   "placeKind": "capital",
+   "lat": 35.1725,
+   "lon": 33.365,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CY",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CZE",
+   "name": "Czech Republic",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the Czech Republic start primary school at age 6 (2025)",
+   "country": "Czech Republic",
+   "place": "Prague",
+   "placeKind": "capital",
+   "lat": 50.0875,
+   "lon": 14.4214,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CZ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-COD",
+   "name": "Democratic Republic of the Congo",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the Democratic Republic of the Congo start primary school at age 6 (2025)",
+   "country": "Democratic Republic of the Congo",
+   "place": "Kinshasa",
+   "placeKind": "capital",
+   "lat": -4.3219,
+   "lon": 15.3119,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CD",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-DNK",
+   "name": "Denmark",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Denmark start primary school at age 6 (2025)",
+   "country": "Denmark",
+   "place": "Copenhagen",
+   "placeKind": "capital",
+   "lat": 55.6761,
+   "lon": 12.5689,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=DK",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-DJI",
+   "name": "Djibouti",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Djibouti start primary school at age 6 (2025)",
+   "country": "Djibouti",
+   "place": "Djibouti",
+   "placeKind": "capital",
+   "lat": 11.595,
+   "lon": 43.1481,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=DJ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-DMA",
+   "name": "Dominica",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Dominica start primary school at age 5 (2025)",
+   "country": "Dominica",
+   "place": "Roseau",
+   "placeKind": "capital",
+   "lat": 15.3,
+   "lon": -61.3833,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=DM",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-DOM",
+   "name": "Dominican Republic",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the Dominican Republic start primary school at age 6 (2025)",
+   "country": "Dominican Republic",
+   "place": "Santo Domingo",
+   "placeKind": "capital",
+   "lat": 18.4625,
+   "lon": -69.9361,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=DO",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ECU",
+   "name": "Ecuador",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Ecuador start primary school at age 6 (2025)",
+   "country": "Ecuador",
+   "place": "Quito",
+   "placeKind": "capital",
+   "lat": -0.22,
+   "lon": -78.5125,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=EC",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-EGY",
+   "name": "Egypt",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Egypt start primary school at age 6 (2025)",
+   "country": "Egypt",
+   "place": "Cairo",
+   "placeKind": "capital",
+   "lat": 30.0444,
+   "lon": 31.2358,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=EG",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SLV",
+   "name": "El Salvador",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in El Salvador start primary school at age 7 (2025)",
+   "country": "El Salvador",
+   "place": "San Salvador",
+   "placeKind": "capital",
+   "lat": 13.6976,
+   "lon": -89.1912,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SV",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GNQ",
+   "name": "Equatorial Guinea",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Equatorial Guinea start primary school at age 7 (2025)",
+   "country": "Equatorial Guinea",
+   "place": "Ciudad de la Paz",
+   "placeKind": "capital",
+   "lat": 1.5917,
+   "lon": 10.8222,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GQ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ERI",
+   "name": "Eritrea",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Eritrea start primary school at age 6 (2025)",
+   "country": "Eritrea",
+   "place": "Asmara",
+   "placeKind": "capital",
+   "lat": 15.3333,
+   "lon": 38.9167,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=ER",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-EST",
+   "name": "Estonia",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Estonia start primary school at age 7 (2025)",
+   "country": "Estonia",
+   "place": "Tallinn",
+   "placeKind": "capital",
+   "lat": 59.4372,
+   "lon": 24.745,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=EE",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SWZ",
+   "name": "Eswatini",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Eswatini start primary school at age 6 (2025)",
+   "country": "Eswatini",
+   "place": "Mbabane",
+   "placeKind": "capital",
+   "lat": -26.3167,
+   "lon": 31.1333,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SZ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ETH",
+   "name": "Ethiopia",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Ethiopia start primary school at age 7 (2025)",
+   "country": "Ethiopia",
+   "place": "Addis Ababa",
+   "placeKind": "capital",
+   "lat": 9.0358,
+   "lon": 38.7525,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=ET",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-FSM",
+   "name": "Federated States of Micronesia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Federated States of Micronesia start primary school at age 6 (2025)",
+   "country": "Federated States of Micronesia",
+   "place": "Palikir",
+   "placeKind": "capital",
+   "lat": 6.9178,
+   "lon": 158.185,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=FM",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-FJI",
+   "name": "Fiji",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Fiji start primary school at age 6 (2025)",
+   "country": "Fiji",
+   "place": "Suva",
+   "placeKind": "capital",
+   "lat": -18.1267,
+   "lon": 178.44,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=FJ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-FIN",
+   "name": "Finland",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Finland start primary school at age 7 (2025)",
+   "country": "Finland",
+   "place": "Helsinki",
+   "placeKind": "capital",
+   "lat": 60.1708,
+   "lon": 24.9375,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=FI",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-FRA",
+   "name": "France",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in France start primary school at age 6 (2025)",
+   "country": "France",
+   "place": "Paris",
+   "placeKind": "capital",
+   "lat": 48.8567,
+   "lon": 2.3522,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=FR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-PYF",
+   "name": "French Polynesia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in French Polynesia start primary school at age 6 (2025)",
+   "country": "French Polynesia",
+   "place": "Papeete",
+   "placeKind": "capital",
+   "lat": -17.5397,
+   "lon": -149.5689,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=PF",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GAB",
+   "name": "Gabon",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Gabon start primary school at age 6 (2025)",
+   "country": "Gabon",
+   "place": "Libreville",
+   "placeKind": "capital",
+   "lat": 0.4078,
+   "lon": 9.4403,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GA",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GEO",
+   "name": "Georgia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Georgia start primary school at age 6 (2025)",
+   "country": "Georgia",
+   "place": "Tbilisi",
+   "placeKind": "capital",
+   "lat": 41.7225,
+   "lon": 44.7925,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GE",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-DEU",
+   "name": "Germany",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Germany start primary school at age 6 (2025)",
+   "country": "Germany",
+   "place": "Berlin",
+   "placeKind": "capital",
+   "lat": 52.5167,
+   "lon": 13.3833,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=DE",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GHA",
+   "name": "Ghana",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Ghana start primary school at age 6 (2025)",
+   "country": "Ghana",
+   "place": "Accra",
+   "placeKind": "capital",
+   "lat": 5.556,
+   "lon": -0.1969,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GH",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GIB",
+   "name": "Gibraltar",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Gibraltar start primary school at age 5 (2025)",
+   "country": "Gibraltar",
+   "place": "Gibraltar",
+   "placeKind": "capital",
+   "lat": 36.14,
+   "lon": -5.35,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GI",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GRC",
+   "name": "Greece",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Greece start primary school at age 6 (2025)",
+   "country": "Greece",
+   "place": "Athens",
+   "placeKind": "capital",
+   "lat": 37.9842,
+   "lon": 23.7281,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GRD",
+   "name": "Grenada",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Grenada start primary school at age 5 (2025)",
+   "country": "Grenada",
+   "place": "St. George's",
+   "placeKind": "capital",
+   "lat": 12.0525,
+   "lon": -61.7531,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GD",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GUM",
+   "name": "Guam",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Guam start primary school at age 6 (2025)",
+   "country": "Guam",
+   "place": "Hagåtña",
+   "placeKind": "capital",
+   "lat": 13.4833,
+   "lon": 144.75,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GU",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GTM",
+   "name": "Guatemala",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Guatemala start primary school at age 7 (2025)",
+   "country": "Guatemala",
+   "place": "Guatemala City",
+   "placeKind": "capital",
+   "lat": 14.6417,
+   "lon": -90.5133,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GT",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GIN",
+   "name": "Guinea",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Guinea start primary school at age 7 (2025)",
+   "country": "Guinea",
+   "place": "Conakry",
+   "placeKind": "capital",
+   "lat": 9.5092,
+   "lon": -13.7122,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GN",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GNB",
+   "name": "Guinea-Bissau",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Guinea-Bissau start primary school at age 6 (2025)",
+   "country": "Guinea-Bissau",
+   "place": "Bissau",
+   "placeKind": "capital",
+   "lat": 11.86,
+   "lon": -15.5833,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GW",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GUY",
+   "name": "Guyana",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Guyana start primary school at age 6 (2025)",
+   "country": "Guyana",
+   "place": "Georgetown",
+   "placeKind": "capital",
+   "lat": 6.8058,
+   "lon": -58.1508,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GY",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-HTI",
+   "name": "Haiti",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Haiti start primary school at age 6 (2025)",
+   "country": "Haiti",
+   "place": "Port-au-Prince",
+   "placeKind": "capital",
+   "lat": 18.5469,
+   "lon": -72.3403,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=HT",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-HND",
+   "name": "Honduras",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Honduras start primary school at age 6 (2025)",
+   "country": "Honduras",
+   "place": "Tegucigalpa",
+   "placeKind": "capital",
+   "lat": 14.1058,
+   "lon": -87.2047,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=HN",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-HKG",
+   "name": "Hong Kong",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Hong Kong start primary school at age 6 (2025)",
+   "country": "Hong Kong",
+   "place": "Hong Kong",
+   "placeKind": "capital",
+   "lat": 22.2783,
+   "lon": 114.1586,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=HK",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-HUN",
+   "name": "Hungary",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Hungary start primary school at age 6 (2025)",
+   "country": "Hungary",
+   "place": "Budapest",
+   "placeKind": "capital",
+   "lat": 47.4983,
+   "lon": 19.0408,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=HU",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ISL",
+   "name": "Iceland",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Iceland start primary school at age 6 (2025)",
+   "country": "Iceland",
+   "place": "Reykjavík",
+   "placeKind": "capital",
+   "lat": 64.1475,
+   "lon": -21.935,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=IS",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-IND",
+   "name": "India",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in India start primary school at age 6 (2025)",
+   "country": "India",
+   "place": "New Delhi",
+   "placeKind": "capital",
+   "lat": 28.6139,
+   "lon": 77.2089,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=IN",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-IDN",
+   "name": "Indonesia",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Indonesia start primary school at age 7 (2025)",
+   "country": "Indonesia",
+   "place": "Jakarta",
+   "placeKind": "capital",
+   "lat": -6.1753,
+   "lon": 106.8269,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=ID",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-IRN",
+   "name": "Iran",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Iran start primary school at age 6 (2025)",
+   "country": "Iran",
+   "place": "Tehran",
+   "placeKind": "capital",
+   "lat": 35.6889,
+   "lon": 51.3897,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=IR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-IRQ",
+   "name": "Iraq",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Iraq start primary school at age 6 (2025)",
+   "country": "Iraq",
+   "place": "Baghdad",
+   "placeKind": "capital",
+   "lat": 33.3153,
+   "lon": 44.3661,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=IQ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-IRL",
+   "name": "Ireland",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Ireland start primary school at age 5 (2025)",
+   "country": "Ireland",
+   "place": "Dublin",
+   "placeKind": "capital",
+   "lat": 53.3497,
+   "lon": -6.2603,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=IE",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ISR",
+   "name": "Israel",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Israel start primary school at age 6 (2025)",
+   "country": "Israel",
+   "place": "Jerusalem",
+   "placeKind": "capital",
+   "lat": 31.7767,
+   "lon": 35.2342,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=IL",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ITA",
+   "name": "Italy",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Italy start primary school at age 6 (2025)",
+   "country": "Italy",
+   "place": "Rome",
+   "placeKind": "capital",
+   "lat": 41.8931,
+   "lon": 12.4828,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=IT",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CIV",
+   "name": "Ivory Coast",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Ivory Coast start primary school at age 6 (2025)",
+   "country": "Ivory Coast",
+   "place": "Yamoussoukro",
+   "placeKind": "capital",
+   "lat": 6.8161,
+   "lon": -5.2742,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CI",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-JAM",
+   "name": "Jamaica",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Jamaica start primary school at age 6 (2025)",
+   "country": "Jamaica",
+   "place": "Kingston",
+   "placeKind": "capital",
+   "lat": 17.9714,
+   "lon": -76.7931,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=JM",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-JPN",
+   "name": "Japan",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Japan start primary school at age 6 (2025)",
+   "country": "Japan",
+   "place": "Tokyo",
+   "placeKind": "capital",
+   "lat": 35.6894,
+   "lon": 139.6917,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=JP",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-JOR",
+   "name": "Jordan",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Jordan start primary school at age 6 (2025)",
+   "country": "Jordan",
+   "place": "Amman",
+   "placeKind": "capital",
+   "lat": 31.931,
+   "lon": 35.9261,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=JO",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-KAZ",
+   "name": "Kazakhstan",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Kazakhstan start primary school at age 6 (2025)",
+   "country": "Kazakhstan",
+   "place": "Astana",
+   "placeKind": "capital",
+   "lat": 51.1333,
+   "lon": 71.4333,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=KZ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-KEN",
+   "name": "Kenya",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Kenya start primary school at age 6 (2025)",
+   "country": "Kenya",
+   "place": "Nairobi",
+   "placeKind": "capital",
+   "lat": -1.2864,
+   "lon": 36.8172,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=KE",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-KIR",
+   "name": "Kiribati",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Kiribati start primary school at age 6 (2025)",
+   "country": "Kiribati",
+   "place": "South Tarawa",
+   "placeKind": "capital",
+   "lat": 1.3333,
+   "lon": 172.9667,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=KI",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-KWT",
+   "name": "Kuwait",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Kuwait start primary school at age 6 (2025)",
+   "country": "Kuwait",
+   "place": "Kuwait City",
+   "placeKind": "capital",
+   "lat": 29.375,
+   "lon": 47.98,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=KW",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-KGZ",
+   "name": "Kyrgyzstan",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Kyrgyzstan start primary school at age 7 (2025)",
+   "country": "Kyrgyzstan",
+   "place": "Bishkek",
+   "placeKind": "capital",
+   "lat": 42.8667,
+   "lon": 74.5667,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=KG",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-LAO",
+   "name": "Laos",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Laos start primary school at age 6 (2025)",
+   "country": "Laos",
+   "place": "Vientiane",
+   "placeKind": "capital",
+   "lat": 17.98,
+   "lon": 102.63,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=LA",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-LVA",
+   "name": "Latvia",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Latvia start primary school at age 7 (2025)",
+   "country": "Latvia",
+   "place": "Riga",
+   "placeKind": "capital",
+   "lat": 56.9475,
+   "lon": 24.1069,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=LV",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-LBN",
+   "name": "Lebanon",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Lebanon start primary school at age 6 (2025)",
+   "country": "Lebanon",
+   "place": "Beirut",
+   "placeKind": "capital",
+   "lat": 33.8869,
+   "lon": 35.5131,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=LB",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-LSO",
+   "name": "Lesotho",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Lesotho start primary school at age 6 (2025)",
+   "country": "Lesotho",
+   "place": "Maseru",
+   "placeKind": "capital",
+   "lat": -29.31,
+   "lon": 27.48,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=LS",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-LBR",
+   "name": "Liberia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Liberia start primary school at age 6 (2025)",
+   "country": "Liberia",
+   "place": "Monrovia",
+   "placeKind": "capital",
+   "lat": 6.3106,
+   "lon": -10.8047,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=LR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-LBY",
+   "name": "Libya",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Libya start primary school at age 6 (2025)",
+   "country": "Libya",
+   "place": "Tripoli",
+   "placeKind": "capital",
+   "lat": 32.8875,
+   "lon": 13.1875,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=LY",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-LIE",
+   "name": "Liechtenstein",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Liechtenstein start primary school at age 7 (2025)",
+   "country": "Liechtenstein",
+   "place": "Vaduz",
+   "placeKind": "capital",
+   "lat": 47.1406,
+   "lon": 9.5222,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=LI",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-LTU",
+   "name": "Lithuania",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Lithuania start primary school at age 7 (2025)",
+   "country": "Lithuania",
+   "place": "Vilnius",
+   "placeKind": "capital",
+   "lat": 54.6872,
+   "lon": 25.28,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=LT",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-LUX",
+   "name": "Luxembourg",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Luxembourg start primary school at age 6 (2025)",
+   "country": "Luxembourg",
+   "place": "Luxembourg",
+   "placeKind": "capital",
+   "lat": 49.6114,
+   "lon": 6.13,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=LU",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MAC",
+   "name": "Macau",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Macau start primary school at age 6 (2025)",
+   "country": "Macau",
+   "place": "Macau",
+   "placeKind": "capital",
+   "lat": 22.19,
+   "lon": 113.5381,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MO",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MDG",
+   "name": "Madagascar",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Madagascar start primary school at age 6 (2025)",
+   "country": "Madagascar",
+   "place": "Antananarivo",
+   "placeKind": "capital",
+   "lat": -18.91,
+   "lon": 47.525,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MG",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MWI",
+   "name": "Malawi",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Malawi start primary school at age 6 (2025)",
+   "country": "Malawi",
+   "place": "Lilongwe",
+   "placeKind": "capital",
+   "lat": -13.9864,
+   "lon": 33.7681,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MW",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MYS",
+   "name": "Malaysia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Malaysia start primary school at age 6 (2025)",
+   "country": "Malaysia",
+   "place": "Kuala Lumpur",
+   "placeKind": "capital",
+   "lat": 3.1478,
+   "lon": 101.6953,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MY",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MDV",
+   "name": "Maldives",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the Maldives start primary school at age 6 (2025)",
+   "country": "Maldives",
+   "place": "Malé",
+   "placeKind": "capital",
+   "lat": 4.175,
+   "lon": 73.5083,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MV",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MLI",
+   "name": "Mali",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Mali start primary school at age 7 (2025)",
+   "country": "Mali",
+   "place": "Bamako",
+   "placeKind": "capital",
+   "lat": 12.6458,
+   "lon": -7.9922,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=ML",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MLT",
+   "name": "Malta",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Malta start primary school at age 5 (2025)",
+   "country": "Malta",
+   "place": "Valletta",
+   "placeKind": "capital",
+   "lat": 35.8978,
+   "lon": 14.5125,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MT",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MHL",
+   "name": "Marshall Islands",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the Marshall Islands start primary school at age 6 (2025)",
+   "country": "Marshall Islands",
+   "place": "Majuro",
+   "placeKind": "capital",
+   "lat": 7.0918,
+   "lon": 171.3802,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MH",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MRT",
+   "name": "Mauritania",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Mauritania start primary school at age 6 (2025)",
+   "country": "Mauritania",
+   "place": "Nouakchott",
+   "placeKind": "capital",
+   "lat": 18.0858,
+   "lon": -15.9785,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MUS",
+   "name": "Mauritius",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Mauritius start primary school at age 5 (2025)",
+   "country": "Mauritius",
+   "place": "Port Louis",
+   "placeKind": "capital",
+   "lat": -20.1619,
+   "lon": 57.4989,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MU",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MEX",
+   "name": "Mexico",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Mexico start primary school at age 6 (2025)",
+   "country": "Mexico",
+   "place": "Mexico City",
+   "placeKind": "capital",
+   "lat": 19.3538,
+   "lon": -99.1359,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MX",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MDA",
+   "name": "Moldova",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Moldova start primary school at age 7 (2025)",
+   "country": "Moldova",
+   "place": "Chișinău",
+   "placeKind": "capital",
+   "lat": 47.0228,
+   "lon": 28.8353,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MD",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MCO",
+   "name": "Monaco",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Monaco start primary school at age 6 (2025)",
+   "country": "Monaco",
+   "place": "Monaco",
+   "placeKind": "capital",
+   "lat": 43.7311,
+   "lon": 7.42,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MC",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MNG",
+   "name": "Mongolia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Mongolia start primary school at age 6 (2025)",
+   "country": "Mongolia",
+   "place": "Ulaanbaatar",
+   "placeKind": "capital",
+   "lat": 47.9214,
+   "lon": 106.9055,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MN",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MNE",
+   "name": "Montenegro",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Montenegro start primary school at age 6 (2025)",
+   "country": "Montenegro",
+   "place": "Podgorica",
+   "placeKind": "capital",
+   "lat": 42.4414,
+   "lon": 19.2628,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=ME",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MAR",
+   "name": "Morocco",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Morocco start primary school at age 6 (2025)",
+   "country": "Morocco",
+   "place": "Rabat",
+   "placeKind": "capital",
+   "lat": 34.0211,
+   "lon": -6.8414,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MA",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MOZ",
+   "name": "Mozambique",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Mozambique start primary school at age 6 (2025)",
+   "country": "Mozambique",
+   "place": "Maputo",
+   "placeKind": "capital",
+   "lat": -25.9689,
+   "lon": 32.5733,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MZ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MMR",
+   "name": "Myanmar",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Myanmar start primary school at age 5 (2025)",
+   "country": "Myanmar",
+   "place": "Naypyidaw",
+   "placeKind": "capital",
+   "lat": 19.7475,
+   "lon": 96.115,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MM",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-NAM",
+   "name": "Namibia",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Namibia start primary school at age 7 (2025)",
+   "country": "Namibia",
+   "place": "Windhoek",
+   "placeKind": "capital",
+   "lat": -22.57,
+   "lon": 17.0836,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=NA",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-NRU",
+   "name": "Nauru",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Nauru start primary school at age 6 (2025)",
+   "country": "Nauru",
+   "place": "Yaren District",
+   "placeKind": "capital",
+   "lat": -0.5477,
+   "lon": 166.9209,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=NR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-NPL",
+   "name": "Nepal",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Nepal start primary school at age 5 (2025)",
+   "country": "Nepal",
+   "place": "Kathmandu",
+   "placeKind": "capital",
+   "lat": 27.71,
+   "lon": 85.32,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=NP",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-NLD",
+   "name": "Netherlands",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the Netherlands start primary school at age 6 (2025)",
+   "country": "Netherlands",
+   "place": "Amsterdam",
+   "placeKind": "capital",
+   "lat": 52.3667,
+   "lon": 4.8833,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=NL",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-NCL",
+   "name": "New Caledonia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in New Caledonia start primary school at age 6 (2025)",
+   "country": "New Caledonia",
+   "place": "Nouméa",
+   "placeKind": "capital",
+   "lat": -22.2667,
+   "lon": 166.45,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=NC",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-NZL",
+   "name": "New Zealand",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in New Zealand start primary school at age 5 (2025)",
+   "country": "New Zealand",
+   "place": "Wellington",
+   "placeKind": "capital",
+   "lat": -41.2889,
+   "lon": 174.7772,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=NZ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-NIC",
+   "name": "Nicaragua",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Nicaragua start primary school at age 6 (2025)",
+   "country": "Nicaragua",
+   "place": "Managua",
+   "placeKind": "capital",
+   "lat": 12.1547,
+   "lon": -86.2737,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=NI",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-NER",
+   "name": "Niger",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Niger start primary school at age 7 (2025)",
+   "country": "Niger",
+   "place": "Niamey",
+   "placeKind": "capital",
+   "lat": 13.515,
+   "lon": 2.1175,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=NE",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-NGA",
+   "name": "Nigeria",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Nigeria start primary school at age 6 (2025)",
+   "country": "Nigeria",
+   "place": "Abuja",
+   "placeKind": "capital",
+   "lat": 9.0556,
+   "lon": 7.4914,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=NG",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-PRK",
+   "name": "North Korea",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in North Korea start primary school at age 7 (2025)",
+   "country": "North Korea",
+   "place": "Pyongyang",
+   "placeKind": "capital",
+   "lat": 39.0167,
+   "lon": 125.7475,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=KP",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-MKD",
+   "name": "North Macedonia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in North Macedonia start primary school at age 6 (2025)",
+   "country": "North Macedonia",
+   "place": "Skopje",
+   "placeKind": "capital",
+   "lat": 41.9961,
+   "lon": 21.4317,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=MK",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-NOR",
+   "name": "Norway",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Norway start primary school at age 6 (2025)",
+   "country": "Norway",
+   "place": "Oslo",
+   "placeKind": "capital",
+   "lat": 59.9133,
+   "lon": 10.7389,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=NO",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-OMN",
+   "name": "Oman",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Oman start primary school at age 6 (2025)",
+   "country": "Oman",
+   "place": "Muscat",
+   "placeKind": "capital",
+   "lat": 23.6139,
+   "lon": 58.5922,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=OM",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-PAK",
+   "name": "Pakistan",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Pakistan start primary school at age 5 (2025)",
+   "country": "Pakistan",
+   "place": "Islamabad",
+   "placeKind": "capital",
+   "lat": 33.6989,
+   "lon": 73.0369,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=PK",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-PLW",
+   "name": "Palau",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Palau start primary school at age 6 (2025)",
+   "country": "Palau",
+   "place": "Ngerulmud",
+   "placeKind": "capital",
+   "lat": 7.5006,
+   "lon": 134.6242,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=PW",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-PSE",
+   "name": "Palestine",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Palestine start primary school at age 6 (2025)",
+   "country": "Palestine",
+   "place": "Ramallah",
+   "placeKind": "capital",
+   "lat": 31.8969,
+   "lon": 35.2017,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=PS",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-PAN",
+   "name": "Panama",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Panama start primary school at age 6 (2025)",
+   "country": "Panama",
+   "place": "Panama City",
+   "placeKind": "capital",
+   "lat": 8.9711,
+   "lon": -79.5347,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=PA",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-PNG",
+   "name": "Papua New Guinea",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Papua New Guinea start primary school at age 7 (2025)",
+   "country": "Papua New Guinea",
+   "place": "Port Moresby",
+   "placeKind": "capital",
+   "lat": -9.4789,
+   "lon": 147.1494,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=PG",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-PRY",
+   "name": "Paraguay",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Paraguay start primary school at age 6 (2025)",
+   "country": "Paraguay",
+   "place": "Asunción",
+   "placeKind": "capital",
+   "lat": -25.28,
+   "lon": -57.6344,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=PY",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-PER",
+   "name": "Peru",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Peru start primary school at age 6 (2025)",
+   "country": "Peru",
+   "place": "Lima",
+   "placeKind": "capital",
+   "lat": -12.06,
+   "lon": -77.0375,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=PE",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-PHL",
+   "name": "Philippines",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the Philippines start primary school at age 6 (2025)",
+   "country": "Philippines",
+   "place": "Manila",
+   "placeKind": "capital",
+   "lat": 14.5958,
+   "lon": 120.9772,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=PH",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-POL",
+   "name": "Poland",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Poland start primary school at age 7 (2025)",
+   "country": "Poland",
+   "place": "Warsaw",
+   "placeKind": "capital",
+   "lat": 52.23,
+   "lon": 21.0111,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=PL",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-PRT",
+   "name": "Portugal",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Portugal start primary school at age 6 (2025)",
+   "country": "Portugal",
+   "place": "Lisbon",
+   "placeKind": "capital",
+   "lat": 38.708,
+   "lon": -9.139,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=PT",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-PRI",
+   "name": "Puerto Rico",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Puerto Rico start primary school at age 6 (2025)",
+   "country": "Puerto Rico",
+   "place": "San Juan",
+   "placeKind": "capital",
+   "lat": 18.4653,
+   "lon": -66.1167,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=PR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-QAT",
+   "name": "Qatar",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Qatar start primary school at age 6 (2025)",
+   "country": "Qatar",
+   "place": "Doha",
+   "placeKind": "capital",
+   "lat": 25.2861,
+   "lon": 51.5294,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=QA",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-COG",
+   "name": "Republic of the Congo",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the Republic of the Congo start primary school at age 6 (2025)",
+   "country": "Republic of the Congo",
+   "place": "Brazzaville",
+   "placeKind": "capital",
+   "lat": -4.2694,
+   "lon": 15.2711,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CG",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ROU",
+   "name": "Romania",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Romania start primary school at age 6 (2025)",
+   "country": "Romania",
+   "place": "Bucharest",
+   "placeKind": "capital",
+   "lat": 44.4134,
+   "lon": 26.0978,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=RO",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-RUS",
+   "name": "Russia",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Russia start primary school at age 7 (2025)",
+   "country": "Russia",
+   "place": "Moscow",
+   "placeKind": "capital",
+   "lat": 55.7506,
+   "lon": 37.6175,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=RU",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-RWA",
+   "name": "Rwanda",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Rwanda start primary school at age 6 (2025)",
+   "country": "Rwanda",
+   "place": "Kigali",
+   "placeKind": "capital",
+   "lat": -1.9525,
+   "lon": 30.115,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=RW",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-KNA",
+   "name": "Saint Kitts and Nevis",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Saint Kitts and Nevis start primary school at age 5 (2025)",
+   "country": "Saint Kitts and Nevis",
+   "place": "Basseterre",
+   "placeKind": "capital",
+   "lat": 17.2983,
+   "lon": -62.7342,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=KN",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-LCA",
+   "name": "Saint Lucia",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Saint Lucia start primary school at age 5 (2025)",
+   "country": "Saint Lucia",
+   "place": "Castries",
+   "placeKind": "capital",
+   "lat": 14.0108,
+   "lon": -60.9894,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=LC",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-VCT",
+   "name": "Saint Vincent and the Grenadines",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Saint Vincent and the Grenadines start primary school at age 5 (2025)",
+   "country": "Saint Vincent and the Grenadines",
+   "place": "Kingstown",
+   "placeKind": "capital",
+   "lat": 13.1553,
+   "lon": -61.2274,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=VC",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-WSM",
+   "name": "Samoa",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Samoa start primary school at age 5 (2025)",
+   "country": "Samoa",
+   "place": "Apia",
+   "placeKind": "capital",
+   "lat": -13.8333,
+   "lon": -171.8333,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=WS",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SMR",
+   "name": "San Marino",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in San Marino start primary school at age 6 (2025)",
+   "country": "San Marino",
+   "place": "San Marino",
+   "placeKind": "capital",
+   "lat": 43.932,
+   "lon": 12.4485,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SM",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-STP",
+   "name": "São Tomé and Príncipe",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in São Tomé and Príncipe start primary school at age 6 (2025)",
+   "country": "São Tomé and Príncipe",
+   "place": "São Tomé",
+   "placeKind": "capital",
+   "lat": 0.3375,
+   "lon": 6.7283,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=ST",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SAU",
+   "name": "Saudi Arabia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Saudi Arabia start primary school at age 6 (2025)",
+   "country": "Saudi Arabia",
+   "place": "Riyadh",
+   "placeKind": "capital",
+   "lat": 24.6383,
+   "lon": 46.715,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SA",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SEN",
+   "name": "Senegal",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Senegal start primary school at age 6 (2025)",
+   "country": "Senegal",
+   "place": "Dakar",
+   "placeKind": "capital",
+   "lat": 14.6726,
+   "lon": -17.432,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SN",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SRB",
+   "name": "Serbia",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Serbia start primary school at age 7 (2025)",
+   "country": "Serbia",
+   "place": "Belgrade",
+   "placeKind": "capital",
+   "lat": 44.8178,
+   "lon": 20.4569,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=RS",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SYC",
+   "name": "Seychelles",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the Seychelles start primary school at age 6 (2025)",
+   "country": "Seychelles",
+   "place": "Victoria",
+   "placeKind": "capital",
+   "lat": -4.6236,
+   "lon": 55.4544,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SC",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SLE",
+   "name": "Sierra Leone",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Sierra Leone start primary school at age 6 (2025)",
+   "country": "Sierra Leone",
+   "place": "Freetown",
+   "placeKind": "capital",
+   "lat": 8.4872,
+   "lon": -13.2356,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SL",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SGP",
+   "name": "Singapore",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Singapore start primary school at age 6 (2025)",
+   "country": "Singapore",
+   "place": "Singapore",
+   "placeKind": "capital",
+   "lat": 1.3,
+   "lon": 103.8,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SG",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SXM",
+   "name": "Sint Maarten",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Sint Maarten start primary school at age 6 (2025)",
+   "country": "Sint Maarten",
+   "place": "Philipsburg",
+   "placeKind": "capital",
+   "lat": 18.0242,
+   "lon": -63.0433,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SX",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SVK",
+   "name": "Slovakia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Slovakia start primary school at age 6 (2025)",
+   "country": "Slovakia",
+   "place": "Bratislava",
+   "placeKind": "capital",
+   "lat": 48.1517,
+   "lon": 17.1093,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SK",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SVN",
+   "name": "Slovenia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Slovenia start primary school at age 6 (2025)",
+   "country": "Slovenia",
+   "place": "Ljubljana",
+   "placeKind": "capital",
+   "lat": 46.0514,
+   "lon": 14.5061,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SI",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SLB",
+   "name": "Solomon Islands",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the Solomon Islands start primary school at age 6 (2025)",
+   "country": "Solomon Islands",
+   "place": "Honiara",
+   "placeKind": "capital",
+   "lat": -9.4333,
+   "lon": 159.95,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SB",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SOM",
+   "name": "Somalia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Somalia start primary school at age 6 (2025)",
+   "country": "Somalia",
+   "place": "Mogadishu",
+   "placeKind": "capital",
+   "lat": 2.0392,
+   "lon": 45.3419,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SO",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ZAF",
+   "name": "South Africa",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in South Africa start primary school at age 7 (2025)",
+   "country": "South Africa",
+   "place": "Pretoria",
+   "placeKind": "capital",
+   "lat": -25.7464,
+   "lon": 28.1881,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=ZA",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-KOR",
+   "name": "South Korea",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in South Korea start primary school at age 6 (2025)",
+   "country": "South Korea",
+   "place": "Seoul",
+   "placeKind": "capital",
+   "lat": 37.56,
+   "lon": 126.99,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=KR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SSD",
+   "name": "South Sudan",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in South Sudan start primary school at age 6 (2025)",
+   "country": "South Sudan",
+   "place": "Juba",
+   "placeKind": "capital",
+   "lat": 4.8539,
+   "lon": 31.5825,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SS",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ESP",
+   "name": "Spain",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Spain start primary school at age 6 (2025)",
+   "country": "Spain",
+   "place": "Madrid",
+   "placeKind": "capital",
+   "lat": 40.4169,
+   "lon": -3.7033,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=ES",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-LKA",
+   "name": "Sri Lanka",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Sri Lanka start primary school at age 5 (2025)",
+   "country": "Sri Lanka",
+   "place": "Sri Jayawardenepura Kotte",
+   "placeKind": "capital",
+   "lat": 6.9,
+   "lon": 79.9164,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=LK",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SDN",
+   "name": "Sudan",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Sudan start primary school at age 6 (2025)",
+   "country": "Sudan",
+   "place": "Khartoum",
+   "placeKind": "capital",
+   "lat": 15.6031,
+   "lon": 32.5265,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SD",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SUR",
+   "name": "Suriname",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Suriname start primary school at age 6 (2025)",
+   "country": "Suriname",
+   "place": "Paramaribo",
+   "placeKind": "capital",
+   "lat": 5.8667,
+   "lon": -55.1667,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SWE",
+   "name": "Sweden",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Sweden start primary school at age 7 (2025)",
+   "country": "Sweden",
+   "place": "Stockholm",
+   "placeKind": "capital",
+   "lat": 59.3294,
+   "lon": 18.0686,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SE",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-CHE",
+   "name": "Switzerland",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Switzerland start primary school at age 6 (2025)",
+   "country": "Switzerland",
+   "place": "Bern",
+   "placeKind": "capital",
+   "lat": 46.948,
+   "lon": 7.4474,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=CH",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-SYR",
+   "name": "Syria",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Syria start primary school at age 6 (2025)",
+   "country": "Syria",
+   "place": "Damascus",
+   "placeKind": "capital",
+   "lat": 33.513,
+   "lon": 36.292,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=SY",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-TJK",
+   "name": "Tajikistan",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Tajikistan start primary school at age 7 (2025)",
+   "country": "Tajikistan",
+   "place": "Dushanbe",
+   "placeKind": "capital",
+   "lat": 38.5731,
+   "lon": 68.7864,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=TJ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-TZA",
+   "name": "Tanzania",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Tanzania start primary school at age 7 (2025)",
+   "country": "Tanzania",
+   "place": "Dodoma",
+   "placeKind": "capital",
+   "lat": -6.1835,
+   "lon": 35.746,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=TZ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-THA",
+   "name": "Thailand",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Thailand start primary school at age 6 (2025)",
+   "country": "Thailand",
+   "place": "Bangkok",
+   "placeKind": "capital",
+   "lat": 13.75,
+   "lon": 100.5167,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=TH",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-BHS",
+   "name": "The Bahamas",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in The Bahamas start primary school at age 5 (2025)",
+   "country": "The Bahamas",
+   "place": "Nassau",
+   "placeKind": "capital",
+   "lat": 25.0781,
+   "lon": -77.3386,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=BS",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GMB",
+   "name": "The Gambia",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in The Gambia start primary school at age 7 (2025)",
+   "country": "The Gambia",
+   "place": "Banjul",
+   "placeKind": "capital",
+   "lat": 13.4531,
+   "lon": -16.5775,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GM",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-TLS",
+   "name": "Timor-Leste",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Timor-Leste start primary school at age 6 (2025)",
+   "country": "Timor-Leste",
+   "place": "Dili",
+   "placeKind": "capital",
+   "lat": -8.5536,
+   "lon": 125.5783,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=TL",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-TGO",
+   "name": "Togo",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Togo start primary school at age 6 (2025)",
+   "country": "Togo",
+   "place": "Lomé",
+   "placeKind": "capital",
+   "lat": 6.13,
+   "lon": 1.2158,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=TG",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-TON",
+   "name": "Tonga",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Tonga start primary school at age 6 (2025)",
+   "country": "Tonga",
+   "place": "Nukuʻalofa",
+   "placeKind": "capital",
+   "lat": -21.1343,
+   "lon": -175.2018,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=TO",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-TTO",
+   "name": "Trinidad and Tobago",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in Trinidad and Tobago start primary school at age 5 (2025)",
+   "country": "Trinidad and Tobago",
+   "place": "Port of Spain",
+   "placeKind": "capital",
+   "lat": 10.6667,
+   "lon": -61.5167,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=TT",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-TUN",
+   "name": "Tunisia",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Tunisia start primary school at age 6 (2025)",
+   "country": "Tunisia",
+   "place": "Tunis",
+   "placeKind": "capital",
+   "lat": 36.8008,
+   "lon": 10.18,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=TN",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-TUR",
+   "name": "Turkey",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Turkey start primary school at age 6 (2025)",
+   "country": "Turkey",
+   "place": "Ankara",
+   "placeKind": "capital",
+   "lat": 39.9358,
+   "lon": 32.8387,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=TR",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-TKM",
+   "name": "Turkmenistan",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Turkmenistan start primary school at age 6 (2025)",
+   "country": "Turkmenistan",
+   "place": "Ashgabat",
+   "placeKind": "capital",
+   "lat": 37.95,
+   "lon": 58.3833,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=TM",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-TCA",
+   "name": "Turks and Caicos Islands",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the Turks and Caicos Islands start primary school at age 6 (2025)",
+   "country": "Turks and Caicos Islands",
+   "place": "Cockburn Town",
+   "placeKind": "capital",
+   "lat": 21.4603,
+   "lon": -71.1414,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=TC",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-TUV",
+   "name": "Tuvalu",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Tuvalu start primary school at age 6 (2025)",
+   "country": "Tuvalu",
+   "place": "Funafuti",
+   "placeKind": "capital",
+   "lat": -8.5048,
+   "lon": 179.1174,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=TV",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-UGA",
+   "name": "Uganda",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Uganda start primary school at age 6 (2025)",
+   "country": "Uganda",
+   "place": "Kampala",
+   "placeKind": "capital",
+   "lat": 0.3136,
+   "lon": 32.5811,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=UG",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-UKR",
+   "name": "Ukraine",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Ukraine start primary school at age 6 (2025)",
+   "country": "Ukraine",
+   "place": "Kyiv",
+   "placeKind": "capital",
+   "lat": 50.45,
+   "lon": 30.5236,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=UA",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ARE",
+   "name": "United Arab Emirates",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the United Arab Emirates start primary school at age 6 (2025)",
+   "country": "United Arab Emirates",
+   "place": "Abu Dhabi",
+   "placeKind": "capital",
+   "lat": 24.4511,
+   "lon": 54.3969,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=AE",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-GBR",
+   "name": "United Kingdom",
+   "sector": "age5",
+   "status": null,
+   "description": "Children in the United Kingdom start primary school at age 5 (2025)",
+   "country": "United Kingdom",
+   "place": "London",
+   "placeKind": "capital",
+   "lat": 51.5072,
+   "lon": -0.1275,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "5 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=GB",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-USA",
+   "name": "United States",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the United States start primary school at age 6 (2025)",
+   "country": "United States",
+   "place": "Washington, D.C.",
+   "placeKind": "capital",
+   "lat": 38.895,
+   "lon": -77.0367,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=US",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-VIR",
+   "name": "United States Virgin Islands",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in the United States Virgin Islands start primary school at age 6 (2025)",
+   "country": "United States Virgin Islands",
+   "place": "Charlotte Amalie",
+   "placeKind": "capital",
+   "lat": 18.35,
+   "lon": -64.95,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=VI",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-URY",
+   "name": "Uruguay",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Uruguay start primary school at age 6 (2025)",
+   "country": "Uruguay",
+   "place": "Montevideo",
+   "placeKind": "capital",
+   "lat": -34.9059,
+   "lon": -56.1913,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=UY",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-UZB",
+   "name": "Uzbekistan",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Uzbekistan start primary school at age 7 (2025)",
+   "country": "Uzbekistan",
+   "place": "Tashkent",
+   "placeKind": "capital",
+   "lat": 41.3111,
+   "lon": 69.2797,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=UZ",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-VUT",
+   "name": "Vanuatu",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Vanuatu start primary school at age 6 (2025)",
+   "country": "Vanuatu",
+   "place": "Port Vila",
+   "placeKind": "capital",
+   "lat": -17.7333,
+   "lon": 168.3167,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=VU",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-VEN",
+   "name": "Venezuela",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Venezuela start primary school at age 6 (2025)",
+   "country": "Venezuela",
+   "place": "Caracas",
+   "placeKind": "capital",
+   "lat": 10.5061,
+   "lon": -66.9144,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=VE",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-VNM",
+   "name": "Vietnam",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Vietnam start primary school at age 6 (2025)",
+   "country": "Vietnam",
+   "place": "Hanoi",
+   "placeKind": "capital",
+   "lat": 21.0245,
+   "lon": 105.8412,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=VN",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-YEM",
+   "name": "Yemen",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Yemen start primary school at age 6 (2025)",
+   "country": "Yemen",
+   "place": "Sanaa",
+   "placeKind": "capital",
+   "lat": 15.35,
+   "lon": 44.2,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=YE",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ZMB",
+   "name": "Zambia",
+   "sector": "age7",
+   "status": null,
+   "description": "Children in Zambia start primary school at age 7 (2025)",
+   "country": "Zambia",
+   "place": "Lusaka",
+   "placeKind": "capital",
+   "lat": -15.4167,
+   "lon": 28.2833,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "7 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=ZM",
+    "text": "World Bank ↗"
+   }
+  },
+  {
+   "id": "schoolage-ZWE",
+   "name": "Zimbabwe",
+   "sector": "age6",
+   "status": null,
+   "description": "Children in Zimbabwe start primary school at age 6 (2025)",
+   "country": "Zimbabwe",
+   "place": "Harare",
+   "placeKind": "capital",
+   "lat": -17.8292,
+   "lon": 31.0522,
+   "value": 1,
+   "valueKind": "coverage",
+   "facts": [
+    [
+     "Starting age",
+     "6 years old"
+    ],
+    [
+     "Stage",
+     "Primary school (official entrance age)"
+    ],
+    [
+     "Year",
+     "2025"
+    ]
+   ],
+   "wikipedia": 1,
+   "wiki": null,
+   "link": {
+    "url": "https://data.worldbank.org/indicator/SE.PRM.AGES?locations=ZW",
+    "text": "World Bank ↗"
+   }
+  }
+ ]
+}
