@@ -332,12 +332,12 @@ await test('zoom bar: + and − zoom, dragging the track sets the zoom, the hand
   assert(!bar.hidden && bar.x > 1000 && bar.y > 400, `zoom bar at ${JSON.stringify(bar)}`);
   const k0 = await k(), y0 = await thumbY();
   await page.click('#zoom-in');
-  await sleep(500);
+  await waitStill(page);
   const k1 = await k(), y1 = await thumbY();
   assert(Math.abs(k1 / k0 - 2) < 0.05, `+ went from ${k0} to ${k1}`);
   assert(y1 < y0 - 3, `handle did not move up (${y0} → ${y1})`);
   await page.click('#zoom-out');
-  await sleep(500);
+  await waitStill(page);
   assert(Math.abs((await k()) - k0) < 0.05, 'zoom out did not return');
   const t = await page.$eval('#zoom-track', (n) => { const b = n.getBoundingClientRect(); return { x: b.left + b.width / 2, top: b.top, h: b.height }; });
   await page.mouse.click(t.x, t.top + 2);
@@ -350,7 +350,7 @@ await test('zoom bar: + and − zoom, dragging the track sets the zoom, the hand
   assert(await page.$eval('#zoom-out', (n) => n.disabled), 'zoom out should be disabled at the farthest zoom');
   await page.focus('#zoom-track');
   await page.keyboard.press('ArrowUp');
-  await sleep(350);
+  await waitStill(page);
   assert((await k()) > 1, 'arrow key did not zoom');
   await app(page, () => window.__companiesMap.globe.zoomTo(1, 1));
   await waitStill(page);
