@@ -10,8 +10,9 @@ substitutions:
 
 options:
   logging: CLOUD_LOGGING_ONLY
-# 14 maps of browser tests take about 30 minutes on the default machine.
-timeout: 3600s
+# The browser tests of every map take over an hour on the default machine (2,500 free build
+# minutes a month, then about US$0.003 a minute).
+timeout: 7200s
 
 steps:
   # 1. Data checks, a rebuild that must match the committed pages, and the browser tests.
