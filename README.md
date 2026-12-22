@@ -137,8 +137,8 @@ The preview rebuilds on every change to `src/`, `assets/`, `data/*.json` or the 
 npm test               # everything below, after validate and build
 npm run test:e2e       # companies map: globe, overlaps, sizes, names, filters, search, sponsor, frame times
 npm run test:maps      # movies, net worth and home page: the same checks plus their own data rules
-npm run test:screens   # 12 screen sizes × 3 maps: no sideways scroll, nothing off screen or overlapping,
-                       # cards fit, touch targets at least 24 px
+npm run test:screens   # 12 screen sizes × 3 maps (WIDE_FONT=1: with a wide font): no sideways scroll,
+                       # nothing off screen or overlapping, cards fit, touch targets at least 24 px
 npm run test:dev       # a running dev server serves the right pages
 ```
 

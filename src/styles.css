@@ -121,7 +121,7 @@ button.sp-btn { font: inherit; font-size: 12.5px; cursor: pointer; }
 
 /* Small print, tooltip, errors ---------------------------------------- */
 .credits { position: absolute; left: 12px; bottom: 6px; margin: 0; z-index: 9; font-size: 10.5px; color: rgba(148, 163, 184, .55); pointer-events: none; }
-.hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 14px; margin: 0; z-index: 9; font-size: 12px; color: rgba(148, 163, 184, .75); pointer-events: none; transition: opacity .6s; }
+.hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 28px; /* above the credits line */ margin: 0; z-index: 9; font-size: 12px; color: rgba(148, 163, 184, .75); pointer-events: none; transition: opacity .6s; }
 body.touched .hint { opacity: 0; }
 /* Support link (bottom left, above the credits) */
 .support {
@@ -149,7 +149,9 @@ body.touched .hint { opacity: 0; }
 
 /* Phones: title + search on top, sponsor as one line, types scroll sideways at the bottom. */
 /* Links between the three maps (above the title) */
-.maps { display: flex; gap: 4px; margin: 0 0 6px; }
+.maps { display: flex; flex: none; flex-wrap: nowrap; gap: 4px; margin: 0 0 6px; overflow-x: auto; scrollbar-width: none; }
+.maps::-webkit-scrollbar { display: none; }
+.maps a { flex: none; }
 .maps a {
   font-size: 12px; font-weight: 600; letter-spacing: .02em; color: rgba(203, 213, 225, .75); text-decoration: none;
   padding: 4px 10px; border-radius: 999px; border: 1px solid transparent;
@@ -234,8 +236,6 @@ body.touched .hint { opacity: 0; }
   .maps a { padding: 7px 12px; }
   .hint { display: none; }
 }
-/* Where the credits line would reach the centred hint, the hint sits above it. */
-@media (max-width: 1400px) { .hint { bottom: 28px; } }
 /* Short screens wider than a phone (phones held sideways): a compact header, so more of the
    type list fits; the list scrolls. */
 @media (max-height: 560px) and (min-width: 641px) {
@@ -247,5 +247,10 @@ body.touched .hint { opacity: 0; }
   #search, #find { height: 36px; }
   #filters { margin-top: 10px; }
   .chip { padding-top: 4px; padding-bottom: 4px; }
+}
+/* Very narrow phones: the map links stay on one line (the sponsor bar sits right under the search). */
+@media (max-width: 380px) {
+  .maps { gap: 2px; }
+  .maps a, .maps a[aria-current="page"] { padding-left: 8px; padding-right: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

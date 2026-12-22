@@ -2,7 +2,7 @@
 // laptops and big monitors. For each map page and size it checks that nothing scrolls sideways,
 // the controls are on screen and do not cover each other, an open card fits, and touch targets
 // are big enough on touch screens. Screenshots go to tests/screenshots/screens/.
-// Usage: node tests/e2e-screens.mjs
+// Usage: node tests/e2e-screens.mjs   (WIDE_FONT=1 to check with a wide font, as on some phones)
 import { existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -54,9 +54,12 @@ for (const file of files) {
     const problems = [];
     page.on('pageerror', (e) => problems.push(e.message));
     try {
+      if (process.env.WIDE_FONT) await page.setBypassCSP(true);
       await page.setViewport(viewport);
       await page.goto(pathToFileURL(path.join(root, file)).href);
       await page.waitForFunction(() => document.body.classList.contains('ready'), { timeout: 30000 });
+      // WIDE_FONT=1: a wide font everywhere, like some phones and Linux; layouts must still fit.
+      if (process.env.WIDE_FONT) await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
       await sleep(300);
       const r = await page.evaluate((parts) => {
         const vw = innerWidth, vh = innerHeight;
@@ -78,9 +81,13 @@ for (const file of files) {
         // Touch targets (on touch screens): type chips, Find, zoom buttons.
         const small = [...document.querySelectorAll('#chips .chip, #find, #zoombar button, .maps a, #status .seg')]
           .map((n) => [n, n.getBoundingClientRect()]).filter(([, b]) => b.width && (b.height < 24 || b.width < 24)).map(([n, b]) => `${n.textContent.trim().slice(0, 12)} ${Math.round(b.width)}×${Math.round(b.height)}`);
-        return { overflow: document.documentElement.scrollWidth > vw + 1, off, hit, small, seen: boxes.map((b) => b.sel) };
+        // The map links stay on one line (wider fonts must not wrap them onto a second).
+        const links = [...document.querySelectorAll('.maps a')].map((a) => a.getBoundingClientRect().top);
+        const wrapped = links.length > 1 && Math.max(...links) - Math.min(...links) > 2;
+        return { overflow: document.documentElement.scrollWidth > vw + 1, off, hit, small, wrapped, seen: boxes.map((b) => b.sel) };
       }, PARTS);
       assert(!r.overflow, 'page scrolls sideways');
+      assert(!r.wrapped, 'map links wrap onto two lines');
       assert(!r.off.length, `off screen: ${r.off.join('; ')}`);
       assert(!r.hit.length, `overlapping: ${r.hit.join('; ')}`);
       assert(r.seen.includes('#search-form') && r.seen.includes('#filters') && r.seen.includes('#sponsor'), `missing controls: only ${r.seen.join(' ')}`);
