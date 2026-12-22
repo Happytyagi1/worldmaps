@@ -1,4 +1,5 @@
-// The pages that scripts/build.mjs makes: one globe map each, sharing src/app.js.
+// The pages that scripts/build.mjs makes: one globe map each, sharing src/app.js, plus the home
+// page (index.html) that links to them. homeCenter: [lon, lat] the home page's preview globe faces.
 import { validateDataset } from './data-lib.mjs';
 import { SECTORS as COMPANY_TYPES } from '../src/kinds/companies.js';
 import { SECTORS as GENRES } from '../src/kinds/movies.js';
@@ -30,7 +31,7 @@ function validateItems(items, types, extra) {
 
 export const PAGES = [
   {
-    key: 'companies', out: 'index.html', navName: 'Companies', kind: 'src/kinds/companies.js', doc: 'src/kinds/companies.doc.txt',
+    key: 'companies', out: 'companies.html', navName: 'Companies', types: COMPANY_TYPES, homeCenter: [-15, 35], kind: 'src/kinds/companies.js', doc: 'src/kinds/companies.doc.txt',
     data: 'data/companies.json', listKey: 'companies', makeData: 'node scripts/process-data.mjs',
     fields: ['id', 'name', 'sector', 'industry', 'employees', 'employeesYear', 'size', 'city', 'country', 'lat', 'lon',
       'founded', 'ownership', 'website', 'parent', 'description', 'wikipedia', 'checked',
@@ -38,6 +39,7 @@ export const PAGES = [
     dictFields: ['sector', 'industry', 'size', 'city', 'country', 'ownership', 'valueKind'],
     validate: (items) => validateDataset(items),
     text: {
+      HOME: 'Companies at their headquarters, coloured by industry and sized by market value.',
       TITLE: 'World Companies Map', H1: 'The Companies map',
       DESCRIPTION: 'Thousands of companies on a 3D globe: one glowing bubble per company, coloured by type and sized by value.',
       STAGE_LABEL: 'Globe of companies.', OVERLAY_LABEL: 'Company headquarters on a globe',
@@ -47,7 +49,7 @@ export const PAGES = [
     }
   },
   {
-    key: 'movies', out: 'movies.html', navName: 'Movies', kind: 'src/kinds/movies.js', doc: 'src/kinds/movies.doc.txt',
+    key: 'movies', out: 'movies.html', navName: 'Movies', types: GENRES, homeCenter: [-85, 28], kind: 'src/kinds/movies.js', doc: 'src/kinds/movies.doc.txt',
     data: 'data/movies.json', listKey: 'movies', makeData: 'node scripts/process-movies.mjs',
     fields: ['id', 'name', 'sector', 'genres', 'status', 'date', 'country', 'countries', 'city', 'lat', 'lon',
       'directors', 'minutes', 'value', 'valueKind', 'boxOfficeYear', 'budget', 'wikipedia', 'wiki',
@@ -66,6 +68,7 @@ export const PAGES = [
       }
     }),
     text: {
+      HOME: 'Films where their story is set or where they were filmed, coloured by genre and sized by box office.',
       TITLE: 'World Movies Map', H1: 'The Movies map',
       DESCRIPTION: 'Thousands of films, released and upcoming, on a 3D globe where their story is set or where they were filmed, coloured by genre and sized by box office.',
       STAGE_LABEL: 'Globe of films by where they are set or filmed.', OVERLAY_LABEL: 'Films by where they are set or filmed on a globe',
@@ -75,7 +78,7 @@ export const PAGES = [
     }
   },
   {
-    key: 'people', out: 'people.html', navName: 'Net worth', kind: 'src/kinds/people.js', doc: 'src/kinds/people.doc.txt',
+    key: 'people', out: 'people.html', navName: 'Net worth', types: WEALTH, homeCenter: [95, 25], kind: 'src/kinds/people.js', doc: 'src/kinds/people.doc.txt',
     data: 'data/people.json', listKey: 'people', makeData: 'node scripts/process-people.mjs',
     fields: ['id', 'name', 'sector', 'description', 'born', 'city', 'country', 'placeKind', 'lat', 'lon',
       'value', 'valueYear', 'occupations', 'sources', 'wikipedia', 'wiki'],
@@ -85,6 +88,7 @@ export const PAGES = [
       if (!['residence', 'birthplace', 'citizenship'].includes(c.placeKind)) errors.push(`${at}: bad placeKind`);
     }),
     text: {
+      HOME: 'The world’s wealthiest people, coloured by source of wealth and sized by reported net worth.',
       TITLE: 'World Net Worth Map', H1: 'The Net Worth map',
       DESCRIPTION: 'The world’s wealthiest people on a 3D globe: one bubble per person, sized by reported net worth.',
       STAGE_LABEL: 'Globe of people by reported net worth.', OVERLAY_LABEL: 'People by net worth on a globe',

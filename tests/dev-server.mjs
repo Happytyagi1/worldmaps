@@ -15,7 +15,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await page.evaluateOnNewDocument(() => document.addEventListener('securitypolicyviolation', (e) => console.error(`CSP ${e.violatedDirective}`)));
-await page.goto(`${base}/`);
+await page.goto(`${base}/companies`);
 await page.waitForFunction(() => document.body.classList.contains('ready'));
 await page.evaluate(() => { window.__beforeEdit = true; });
 
@@ -32,7 +32,7 @@ try {
 await new Promise((r) => setTimeout(r, 1500));
 const status = async (p) => (await fetch(base + p)).status;
 const blocked = [await status('/package.json'), await status('/src/app.js'), await status('/%2e%2e/package.json')];
-const pages = [await status('/movies.html'), await status('/people.html')];
+const pages = [await status('/'), await status('/movies.html'), await status('/people'), await status('/companies.html')];
 await browser.close();
 
 const ok = reloaded && errors.length === 0 && blocked.every((s) => s === 404) && pages.every((s) => s === 200);

@@ -18,7 +18,8 @@
     "validate": "node scripts/validate.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test:maps": "node tests/e2e-maps.mjs",
-    "test": "npm run validate && npm run build && npm run test:e2e && npm run test:maps",
+    "test:screens": "node tests/e2e-screens.mjs",
+    "test": "npm run validate && npm run build && npm run test:e2e && npm run test:maps && npm run test:screens",
     "test:dev": "node tests/dev-server.mjs"
   },
   "type": "module",

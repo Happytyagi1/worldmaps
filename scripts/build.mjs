@@ -1,4 +1,5 @@
-// Builds the single self-contained index.html from src/, data/ and assets/.
+// Builds the self-contained pages from src/, data/ and assets/: one map per entry in scripts/pages.mjs,
+// and the home page (index.html) that links to them.
 // Usage: node scripts/build.mjs
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -7,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { feature, merge, mesh } from 'topojson-client';
-import { geoArea, geoCentroid } from 'd3-geo';
+import { geoArea, geoCentroid, geoDistance, geoOrthographic, geoPath } from 'd3-geo';
 import { PAGES } from './pages.mjs';
 import { prettyCountry } from './sectors.mjs';
 
@@ -106,8 +107,11 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const kb = (s) => `${(Buffer.byteLength(s) / 1024).toFixed(0)} KB`;
 const worldJson = safeJson(JSON.stringify(world));
 const sponsorsJson = safeJson(JSON.stringify(sponsors, null, 2));
+const HOME = { out: 'index.html', navName: 'Home' };
+const built = [];
 for (const page of PAGES) {
   const { items, json: dataJson } = packData(page);
+  built.push({ page, items });
   const js = await esbuild.build({
     entryPoints: [path.join(root, 'src/app.js')],
     alias: { 'map-kind': path.join(root, page.kind) },
@@ -125,7 +129,7 @@ for (const page of PAGES) {
     "form-action 'none'",
     "object-src 'none'"
   ].join('; ');
-  const nav = PAGES.map((p) => `<a href="${p.out}"${p === page ? ' aria-current="page"' : ''}>${esc(p.navName)}</a>`).join('');
+  const nav = [HOME, ...PAGES].map((p) => `<a href="${p.out}"${p === page ? ' aria-current="page"' : ''}>${esc(p.navName)}</a>`).join('');
   const text = Object.fromEntries(Object.entries(page.text).map(([key, v]) => [key, esc(v)]));
   const fill = {
     ...text, TYPES_LABEL_LC: esc(page.text.TYPES_LABEL.toLowerCase()), NAV: nav,
@@ -140,4 +144,58 @@ for (const page of PAGES) {
   writeFileSync(path.join(root, page.out), html);
   console.log(`Built ${page.out}: ${kb(html)} (data ${kb(dataJson)}, app ${kb(app)}) · ${items.length} ${page.navName.toLowerCase()}, ${new Set(items.map((c) => c.country)).size} countries`);
 }
+// 6. Home page: a card per map with a small preview globe of its biggest bubbles. No script at all.
+const homeCss = (await esbuild.transform(read('src/home.css'), { loader: 'css', minify: true })).code.trim();
+const landShape = feature(t110, t110.objects.land);
+function previewGlobe(page, items) {
+  const size = 240, r = size / 2 - 2;
+  const [lon, lat] = page.homeCenter;
+  const proj = geoOrthographic().rotate([-lon, -lat]).translate([size / 2, size / 2]).scale(r).clipAngle(90).precision(0.5);
+  const land = geoPath(proj).digits(1)(landShape);
+  const colour = new Map(page.types.map((t) => [t.key, t.color]));
+  const facing = (c) => geoDistance([c.lon, c.lat], [lon, lat]) < Math.PI / 2 - 0.05;
+  // One dot per 2° cell, sized by the cell's total and coloured by its biggest item, so a city
+  // full of entries (Los Angeles for films) is one big dot, not hundreds drawn on top of each other.
+  const cells = new Map();
+  for (const c of items) {
+    if (!(c.value > 0) || !facing(c)) continue;
+    const key = `${Math.round(c.lat / 2)},${Math.round(c.lon / 2)}`;
+    const cell = cells.get(key);
+    if (!cell) cells.set(key, { top: c, sum: c.value });
+    else { cell.sum += c.value; if (c.value > cell.top.value) cell.top = c; }
+  }
+  const top = [...cells.values()].sort((x, y) => y.sum - x.sum).slice(0, 240);
+  const max = Math.sqrt(top[0]?.sum || 1);
+  const dots = top.reverse().map(({ top: c, sum }) => {
+    const [x, y] = proj([c.lon, c.lat]);
+    const rad = Math.max(1.4, 11 * Math.sqrt(sum) / max);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${colour.get(c.sector) || '#94a3b8'}"/>`;
+  }).join('');
+  return `<svg class="globe" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false"><circle class="sea" cx="${size / 2}" cy="${size / 2}" r="${r}"/><path class="land" d="${land}"/>${dots}</svg>`;
+}
+const plural = { Companies: 'companies', Movies: 'films', 'Net worth': 'people' };
+const cards = built.map(({ page, items }) => [
+  `    <a class="map" href="${page.out}">`,
+  `      ${previewGlobe(page, items)}`,
+  '      <div class="text">',
+  `        <h2>${esc(page.navName)}</h2>`,
+  `        <p class="count">${items.length.toLocaleString('en-US')} ${plural[page.navName] || 'places'}</p>`,
+  `        <p class="desc">${esc(page.text.HOME)}</p>`,
+  '        <span class="open">Open the map</span>',
+  '      </div>',
+  '    </a>'
+].join('\n')).join('\n');
+const homeFill = {
+  CSP: ["default-src 'none'", "script-src 'none'", `style-src ${sha(homeCss)}`, "img-src 'none'", "connect-src 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'"].join('; '),
+  STYLE: homeCss,
+  DESCRIPTION: esc('Three interactive 3D globes built from Wikidata: where companies have their headquarters, where films are set, and where the world’s wealthiest people live.'),
+  CARDS: cards,
+  CREDITS: esc('Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth')
+};
+const homeHtml = read('src/home.template.html').replace(/\{\{(\w+)\}\}/g, (m, key) => {
+  if (!(key in homeFill)) throw new Error(`Unknown placeholder ${m}`);
+  return homeFill[key];
+});
+writeFileSync(path.join(root, HOME.out), homeHtml);
+console.log(`Built ${HOME.out}: ${kb(homeHtml)} (home page)`);
 console.log(`Shared: texture ${kb(texture)}, world ${kb(JSON.stringify(world))}, css ${kb(css)}`);

@@ -136,7 +136,9 @@ const curated = loadCompanies();
 const curatedIds = new Map();
 let matched = 0;
 curated.forEach((c, i) => {
-  const hit = byHost.get(host(c.website)) || byNorm.get(norm(c.name));
+  // The better-known of the website match and the name match: a website can be shared by a
+  // small branch (Apple Czech: apple.com/cz) while the main item lists a regional site.
+  const hit = [byHost.get(host(c.website)), byNorm.get(norm(c.name))].filter(Boolean).sort((a, b) => b.wikipedia - a.wikipedia)[0];
   const country = countryAt(c.lon, c.lat) || c.country;
   const rec = {
     id: hit ? hit.id : `C${i + 1}`,

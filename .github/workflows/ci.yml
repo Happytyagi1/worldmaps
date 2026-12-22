@@ -19,11 +19,12 @@ jobs:
       - name: Build and check the pages are up to date
         run: |
           npm run build
-          git diff --exit-code index.html movies.html people.html
+          git diff --exit-code index.html companies.html movies.html people.html
       - name: Browser tests
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: |
           npm run test:e2e
           npm run test:maps
+          npm run test:screens
       - run: npm audit --audit-level=high

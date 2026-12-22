@@ -1,5 +1,5 @@
 // Local development server: http://localhost:5173
-// - serves the built pages (index.html, movies.html, people.html; nothing else on disk is reachable)
+// - serves the built pages (index.html home page, companies.html, movies.html, people.html; nothing else on disk is reachable)
 // - watches src/, the processed data in data/, assets/ and the build scripts, rebuilds on every change
 // - reloads open browser tabs after a successful build; build errors are shown in the terminal
 //   and in the page
@@ -24,12 +24,18 @@ const RELOAD_JS = `(()=>{const es=new EventSource('/__events');es.addEventListen
   `document.body.append(b)}b.textContent='Build failed (page not updated):\\n'+JSON.parse(e.data)});})();`;
 const RELOAD_HASH = `'sha256-${createHash('sha256').update(RELOAD_JS).digest('base64')}'`;
 
-const PAGES = { '/': 'index.html', '/index.html': 'index.html', '/movies.html': 'movies.html', '/people.html': 'people.html' };
+// The same addresses as the live site (deploy/nginx.conf), and the file names.
+const PAGES = {
+  '/': 'index.html', '/index.html': 'index.html',
+  '/companies': 'companies.html', '/companies.html': 'companies.html',
+  '/movies': 'movies.html', '/movies.html': 'movies.html',
+  '/people': 'people.html', '/people.html': 'people.html'
+};
 function devPage(file) {
   let html = readFileSync(path.join(root, file), 'utf8');
   // Allow the reload script and its connection back to this server; the rest of the policy is unchanged.
   html = html.replace(/(<meta http-equiv="Content-Security-Policy" content=")([^"]*)"/, (m, a, csp) =>
-    `${a}${csp.replace(/script-src ([^;]*)/, `script-src $1 ${RELOAD_HASH}`).replace(/connect-src [^;]*/, "connect-src 'self'")}"`);
+    `${a}${csp.replace(/script-src ([^;]*)/, (m, v) => `script-src ${v.replace("'none'", '').trim()} ${RELOAD_HASH}`.replace('  ', ' ')).replace(/connect-src [^;]*/, "connect-src 'self'")}"`);
   return html.replace('</body>', `<script>${RELOAD_JS}</script>\n</body>`);
 }
 
@@ -117,7 +123,7 @@ server.on('error', (err) => {
   throw err;
 });
 server.on('listening', () => {
-  console.log(`\n  World maps dev server\n  ➜  Companies  http://localhost:${port}\n  ➜  Movies     http://localhost:${port}/movies.html\n  ➜  Net worth  http://localhost:${port}/people.html\n\n  Watching src/, assets/, data/*.json and the build scripts. Ctrl+C to stop.`);
+  console.log(`\n  World maps dev server\n  ➜  Home       http://localhost:${port}\n  ➜  Companies  http://localhost:${port}/companies\n  ➜  Movies     http://localhost:${port}/movies\n  ➜  Net worth  http://localhost:${port}/people\n\n  Watching src/, assets/, data/*.json and the build scripts. Ctrl+C to stop.`);
   build('start');
 });
 server.listen(port, HOST);

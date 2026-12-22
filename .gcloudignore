@@ -1,0 +1,10 @@
+# Files NOT uploaded by `gcloud builds submit` (a trigger on GitHub pushes uses the repo as committed).
+.gcloudignore
+.git/
+.gitignore
+node_modules/
+.cache/
+tests/screenshots/
+data/*-raw.json
+*.log
+.env*

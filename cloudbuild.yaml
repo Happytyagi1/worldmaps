@@ -1,0 +1,71 @@
+# CI/CD on Google Cloud Build: test → build image → push → deploy to Cloud Run.
+# A Cloud Build trigger runs this on every push to main (including the daily data update
+# commits). A failing test stops the build, so the live site keeps the last good version.
+# Run it by hand with: gcloud builds submit --config cloudbuild.yaml
+substitutions:
+  _REGION: us-central1
+  _SERVICE: worldmaps
+  _REPO: worldmaps
+  _RUNTIME_SA: worldmaps-run # has no permissions: the site only serves files
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 1800s
+
+steps:
+  # 1. Data checks, a rebuild that must match the committed pages, and the browser tests
+  - id: tests
+    name: node:22-bookworm
+    entrypoint: bash
+    env: ['CHROME_PATH=/usr/bin/chromium', 'CI=true']
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        apt-get update -qq
+        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends chromium fonts-liberation fonts-noto-cjk >/dev/null
+        npm ci --no-audit --no-fund
+        npm run validate
+        mkdir -p /tmp/committed && cp index.html companies.html movies.html people.html /tmp/committed/
+        npm run build
+        for f in index.html companies.html movies.html people.html; do
+          cmp -s "$$f" "/tmp/committed/$$f" || { echo "$$f is out of date: run npm run build and commit it"; exit 1; }
+        done
+        npm run test:e2e
+        npm run test:maps
+        npm run test:screens
+
+  # 2. Build and push the image (nginx + the home page and the three maps)
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID
+      - .
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: ['push', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID']
+
+  # 3. Deploy. Scales to zero when nobody is visiting, so it costs nothing while idle.
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID
+      - --region=${_REGION}
+      - --service-account=${_RUNTIME_SA}@$PROJECT_ID.iam.gserviceaccount.com
+      - --allow-unauthenticated
+      - --port=8080
+      - --cpu=1
+      - --memory=256Mi
+      - --concurrency=200
+      - --min-instances=0
+      - --max-instances=3
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID

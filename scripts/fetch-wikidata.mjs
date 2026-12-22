@@ -149,7 +149,9 @@ await eachBatch('Details', (v) => `
     if (Number.isFinite(y) && y > 1000 && (!it.founded || y < it.founded)) it.founded = y;
   }
   const w = val(r, 'website');
-  if (w && (!it.website || (w.startsWith('https:') && !it.website.startsWith('https:')))) it.website = w;
+  // Several websites (often regional ones): prefer https, then the shortest (apple.com over apple.com.cn).
+  const better = (a, b) => (a.startsWith('https:') !== b.startsWith('https:') ? a.startsWith('https:') : a.length < b.length);
+  if (w && (!it.website || better(w, it.website))) it.website = w;
   if (r.parent) (it.parents ??= []).push(qid(r.parent.value));
   if (r.exchange) it.listed = true;
   if (r.type) (it.types ??= []).push(qid(r.type.value));

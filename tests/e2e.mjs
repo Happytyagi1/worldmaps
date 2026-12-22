@@ -1,4 +1,4 @@
-// End-to-end tests for index.html in headless Chrome (puppeteer-core).
+// End-to-end tests for companies.html in headless Chrome (puppeteer-core).
 // Usage: node tests/e2e.mjs   (set CHROME_PATH if Chrome/Edge is not in a standard place)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -6,7 +6,7 @@ import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const file = path.join(root, 'index.html');
+const file = path.join(root, 'companies.html');
 const shots = path.join(root, 'tests', 'screenshots');
 mkdirSync(shots, { recursive: true });
 

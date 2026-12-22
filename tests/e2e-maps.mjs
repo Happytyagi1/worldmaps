@@ -1,6 +1,6 @@
-// End-to-end tests for movies.html and people.html in headless Chrome (puppeteer-core).
-// The shared globe, zoom bar, search and sponsor code is tested in depth by tests/e2e.mjs on
-// index.html; this checks what differs on these pages, and that each one works on its own.
+// End-to-end tests for movies.html, people.html and the home page (index.html) in headless Chrome
+// (puppeteer-core). The shared globe, zoom bar, search and sponsor code is tested in depth by
+// tests/e2e.mjs on companies.html; this checks what differs on these pages, and that each one works on its own.
 // Usage: node tests/e2e-maps.mjs
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -109,7 +109,7 @@ async function common(file, { page, problems }, d, expect) {
       n: window.__companiesMap.companies.length, count: document.querySelector('#count').textContent
     }));
     assert(r.h1 === expect.h1 && r.title === expect.title, `${r.h1} / ${r.title}`);
-    assert(JSON.stringify(r.nav.map((x) => x[0])) === JSON.stringify(['index.html', 'movies.html', 'people.html']), JSON.stringify(r.nav));
+    assert(JSON.stringify(r.nav.map((x) => x[0])) === JSON.stringify(['index.html', 'companies.html', 'movies.html', 'people.html']), JSON.stringify(r.nav));
     assert(r.nav.filter((x) => x[2] === 'page').length === 1 && r.nav.find((x) => x[2] === 'page')[0] === file, 'current page not marked');
     assert(r.n === d.rows.length && r.n >= expect.min, `${r.n} items on the globe, ${d.rows.length} in the data`);
     assert(r.count === `${fmt.format(d.rows.length)} shown`, r.count);
@@ -288,6 +288,50 @@ for (const file of ['movies.html', 'people.html']) {
   });
   await test(`${file}: phone, no runtime errors`, async () => assert(!s.problems.length, s.problems.join('; ')));
   await s.page.close();
+}
+
+// Home page: no script, a card for each map with its real count, and the cards open the maps.
+for (const [label, viewport] of [['desktop', { width: 1400, height: 900 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
+  const page = await browser.newPage();
+  await page.setViewport(viewport);
+  const problems = [];
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(`console.${m.type()}: ${m.text()}`); });
+  page.on('request', (r) => { if (!r.url().startsWith('file:')) problems.push(`network request: ${r.url()}`); });
+  await page.evaluateOnNewDocument(() => {
+    window.__csp = [];
+    document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
+  await page.goto(pathToFileURL(path.join(root, 'index.html')).href, { waitUntil: 'load' });
+  await test(`index.html (${label}): loads without errors, CSP violations, scripts or network requests`, async () => {
+    const r = await page.evaluate(() => ({ csp: window.__csp, scripts: document.scripts.length, over: document.documentElement.scrollWidth > innerWidth }));
+    assert(!r.csp.length, `CSP: ${r.csp.join('; ')}`);
+    assert(!problems.length, problems.join('; '));
+    assert(r.scripts === 0, `${r.scripts} scripts on the home page`);
+    assert(!r.over, 'page overflows horizontally');
+    const meta = await page.$eval('meta[http-equiv="Content-Security-Policy"]', (n) => n.content);
+    assert(/default-src 'none'/.test(meta) && /script-src 'none'/.test(meta) && !/unsafe/.test(meta), meta);
+  });
+  await test(`index.html (${label}): a card per map, with its count and a preview globe`, async () => {
+    const cards = await page.evaluate(() => [...document.querySelectorAll('a.map')].map((a) => ({
+      href: a.getAttribute('href'), h2: a.querySelector('h2').textContent, count: a.querySelector('.count').textContent,
+      dots: a.querySelectorAll('svg.globe circle').length, w: a.getBoundingClientRect().width
+    })));
+    assert(JSON.stringify(cards.map((c) => c.href)) === JSON.stringify(['companies.html', 'movies.html', 'people.html']), JSON.stringify(cards));
+    for (const c of cards) {
+      const n = pageData(c.href).rows.length;
+      assert(c.count.startsWith(fmt.format(n) + ' '), `${c.href}: "${c.count}", ${n} in the data`);
+      assert(c.dots > 20, `${c.href}: only ${c.dots} dots on the preview globe`);
+      assert(c.w > 300, `${c.href}: card only ${c.w}px wide`);
+    }
+  });
+  if (label === 'desktop') {
+    await test('index.html: clicking a card opens that map', async () => {
+      await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.click('a.map[href="movies.html"]')]);
+      assert(page.url().endsWith('/movies.html'), page.url());
+    });
+  }
+  await page.close();
 }
 
 await browser.close();
