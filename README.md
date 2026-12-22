@@ -200,7 +200,7 @@ deploy/, Dockerfile, cloudbuild.yaml   Cloud Run hosting
 
 ## Security
 
-- **Strict Content-Security-Policy.** Scripts and styles run only if they match the hash of the built code. Images are limited to the embedded texture, and all network requests are blocked.
+- **Strict Content-Security-Policy.** Scripts and styles run only if they match the hash of the built code. Images are limited to the embedded texture, and all network requests are blocked (unless the AdSense ad is turned on; see below).
 - **Inert data.** Data, sponsors and map shapes are JSON blocks, not script. `<` is escaped, so downloaded text cannot end the block.
 - **Safe text and links.** All text is inserted as text, never as HTML. Links must be https (or a `mailto:` address for "Contact us") and open with `noopener noreferrer`.
 - **Wikipedia links** are stored as article names and rebuilt as `https://en.wikipedia.org/wiki/…`. The build rejects anything else.
@@ -228,6 +228,19 @@ Every page, the home page included, has one general **Sponsor of the day** banne
 - **No sponsor that day.** The banner offers **Contact us** (`contact.url`).
 - **Links.** Only `https` and `mailto:` links are accepted. Sponsor links use `rel="sponsored"`.
 - **`support`** is the small button at the bottom left. It is shown dimmed until its URL is set.
+
+### Google AdSense
+
+On days with no booked sponsor, the spot can show one small Google AdSense ad (about 300×100, 50 px high on phones), labelled **Advertisement**, with **Advertise here** beside it. Set it in `src/sponsors.json`:
+
+```json
+"adsense": { "client": "ca-pub-1234567890123456", "slot": "1234567890" }
+```
+
+- **Both empty:** no ads, and no request ever goes to Google.
+- **`client` only:** the pages carry the `google-adsense-account` tag and the site serves `/ads.txt`, so AdSense can review the site. No ad is shown yet.
+- **`client` and `slot`** (a Display ad unit): the ad shows. Its script loads only after the page has loaded and the globe has drawn. If it is blocked or no ad fills, the spot shows its usual text again. Only then does the CSP allow Google's ad servers (`'strict-dynamic'` from the page's hashed script, ad frames and images over https).
+- Turn on Google's consent message (AdSense → Privacy & messaging) before adding the slot: visitors in the EEA, the UK and Switzerland must be asked first. The privacy page is `/privacy`.
 
 ## Credits
 

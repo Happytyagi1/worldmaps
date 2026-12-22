@@ -20,7 +20,8 @@
     "test:maps": "node tests/e2e-maps.mjs",
     "test:screens": "node tests/e2e-screens.mjs",
     "test:seo": "node tests/seo.mjs",
-    "test": "npm run validate && npm run build && npm run test:e2e && npm run test:maps && npm run test:screens && npm run test:seo",
+    "test:ads": "node tests/ads.mjs",
+    "test": "npm run validate && npm run build && npm run test:e2e && npm run test:maps && npm run test:screens && npm run test:seo && npm run test:ads",
     "test:dev": "node tests/dev-server.mjs"
   },
   "type": "module",

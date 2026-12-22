@@ -50,7 +50,7 @@ await test('every text page: title, description, canonical, one h1, JSON-LD, no 
     }
     if (!html.includes('application/ld+json')) bad.push(`${u}: no JSON-LD`);
     if (/\b(undefined|NaN|null)\b|\[object/.test(text(html))) bad.push(`${u}: "undefined", "NaN" or "null" in the text`);
-    if (!/<tbody>\n<tr>/.test(html)) bad.push(`${u}: empty table`);
+    if (u !== '/privacy' && !/<tbody>\n<tr>/.test(html)) bad.push(`${u}: empty table`);
     titles.set(t[0], [...(titles.get(t[0]) || []), u]);
     descs.set(d[0], [...(descs.get(d[0]) || []), u]);
   }
@@ -64,6 +64,8 @@ await test('every link on the text pages leads to a page that exists', async () 
   for (const f of [...htmlFiles, path.join(site, '404.html')]) {
     for (const href of one(readFileSync(f, 'utf8'), /href="([^"]*)"/g)) {
       if (/^https:\/\/(en\.wikipedia\.org\/wiki\/|www\.wikidata\.org\/wiki\/Q\d+$|worldmaps\.site\/)/.test(href)) continue;
+      // The privacy page links to Google's ad policies and settings, and to the contact address.
+      if (urlOf(f) === '/privacy' && /^(https:\/\/(policies\.google\.com|adssettings\.google\.com|www\.aboutads\.info)\/|mailto:)/.test(href)) continue;
       const p = href.replace(/#.*$/, '');
       if (!href.startsWith('/') || !known.has(p)) bad.push(`${urlOf(f)} → ${href}`);
     }
@@ -147,7 +149,7 @@ const executablePath = [
 if (!executablePath) { console.error('No Chrome/Edge found; set CHROME_PATH.'); process.exit(1); }
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
 const sample = [...new Set([
-  ...built.map((p) => `${pathOf(p)}/list`),
+  ...built.map((p) => `${pathOf(p)}/list`), '/privacy',
   ...['/companies/type/technology', '/companies/country/japan', '/movies/country/india', '/people/country/united-states'].filter((u) => known.has(u))
 ])];
 for (const [label, viewport] of [['desktop', { width: 1400, height: 900 }], ['phone', { width: 360, height: 760, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {

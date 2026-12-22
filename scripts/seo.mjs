@@ -2,11 +2,13 @@
 //   headFor*()  canonical address, social-share tags and JSON-LD for the home page and each map
 //   writeSite() static, text-only pages that crawlers can read (the maps themselves are a canvas):
 //               per map a list page, one page per type and one per country; plus sitemap.xml,
-//               robots.txt, llms.txt and 404.html. Written to site/ (not in git: rebuilt on deploy).
+//               robots.txt, llms.txt, privacy.html, 404.html and (with AdSense set) ads.txt.
+//               Written to site/ (not in git: rebuilt on deploy).
 // Everything comes from the built data, so the same data always gives the same files.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import { adsMeta, adsTxt } from './ads.mjs';
 
 export const SITE = 'https://worldmaps.site';
 export const SITE_NAME = 'World Maps';
@@ -142,7 +144,9 @@ const breadcrumbs = (trail) => ({
 });
 
 // description: the home page's meta description, already HTML-escaped.
-export function headForHome({ built, description: html, root }) {
+// ads: from adsConfig() in scripts/ads.mjs (adds the AdSense site tag once a client is set).
+const withAds = (ads, head) => (ads && adsMeta(ads) ? `${adsMeta(ads)}\n${head}` : head);
+export function headForHome({ built, description: html, root, ads }) {
   const description = html.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   const url = `${SITE}/`;
   const ld = {
@@ -155,10 +159,10 @@ export function headForHome({ built, description: html, root }) {
       }
     ]
   };
-  return `${socialTags({ title: `${SITE_NAME}: interactive 3D globes of the world`, description, url, image: ogImage(root, 'home') })}\n${ldJson(ld)}`;
+  return withAds(ads, `${socialTags({ title: `${SITE_NAME}: interactive 3D globes of the world`, description, url, image: ogImage(root, 'home') })}\n${ldJson(ld)}`);
 }
 
-export function headForMap({ page, items, root }) {
+export function headForMap({ page, items, root, ads }) {
   const url = abs(pathOf(page));
   const countries = new Set(items.map((c) => c.country).filter(Boolean)).size;
   const date = dataDate(page, root);
@@ -177,7 +181,7 @@ export function headForMap({ page, items, root }) {
       breadcrumbs([[SITE_NAME, '/'], [page.navName, pathOf(page)]])
     ]
   };
-  return `${socialTags({ title: page.text.TITLE, description: page.text.DESCRIPTION, url, image: ogImage(root, page.key) || ogImage(root, 'home') })}\n${ldJson(ld)}`;
+  return withAds(ads, `${socialTags({ title: page.text.TITLE, description: page.text.DESCRIPTION, url, image: ogImage(root, page.key) || ogImage(root, 'home') })}\n${ldJson(ld)}`);
 }
 
 // Links from the home page to each map's list page (crawlers follow them; people can browse).
@@ -237,7 +241,7 @@ ${ld ? ldJson(ld) : ''}
 <main>
 ${crumbs ? `<nav class="crumbs" aria-label="Breadcrumb">${crumbs.map(([n, p], i) => (i < crumbs.length - 1 ? `<a href="${p}">${esc(n)}</a>` : `<span aria-current="page">${esc(n)}</span>`)).join(' › ')}</nav>` : ''}
 ${body}
-<footer><p>${esc(CREDITS)}. Free to reuse (CC0). <a href="/">${SITE_NAME}</a></p></footer>
+<footer><p>${esc(CREDITS)}. Free to reuse (CC0). <a href="/">${SITE_NAME}</a> · <a href="/privacy">Privacy</a></p></footer>
 </main>
 </body>
 </html>
@@ -384,9 +388,33 @@ const notFound = (built) => shell({
   body: `<h1>Page not found</h1>\n<p class="lead">There is no page at this address. Try one of the maps:</p>\n${pills(built.map(({ page, items }) => [page.navName, items.length, pathOf(page)]))}\n<p><a class="open" href="/">All maps →</a></p>`
 });
 
-// Writes site/: the text pages, sitemap.xml, robots.txt, llms.txt and 404.html.
+// The privacy page. ads: from adsConfig(); contact: sponsors.json contact.url (mailto: or https://).
+function privacy({ ads, contact, date }) {
+  const p = '/privacy';
+  const mail = typeof contact === 'string' && /^mailto:[^\s@<>"?]+@[^\s@<>"?]+/i.test(contact) ? contact.replace(/^mailto:/i, '').split('?')[0] : null;
+  const adText = ads?.client ? `
+<h2>Ads</h2>
+<p>On days when no sponsor has booked the “Sponsor of the day” spot, it can show one ad from Google AdSense, labelled “Advertisement”. Google and its partners use cookies and similar technology to show ads, including ads based on your visits to this and other websites. Read <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>.</p>
+<p>You can turn off personalised ads in <a href="https://adssettings.google.com/">Google’s Ad Settings</a>, or for many ad companies at <a href="https://www.aboutads.info/choices/">aboutads.info</a>. Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalised ads are shown.</p>` : `
+<h2>Ads</h2>
+<p>The site shows no third-party ads. The “Sponsor of the day” spot shows a sponsor booked directly, labelled “Sponsored”, and sets no cookies.</p>`;
+  const body = `<h1>Privacy</h1>
+<p class="lead">${SITE_NAME} has no accounts, no sign-up and no forms. It does not set cookies of its own and does not track you.</p>
+<h2>What the server keeps</h2>
+<p>Like every website, the server (Google Cloud Run) keeps standard request logs: the address of the page, the time, your IP address and your browser’s name. They are used only to keep the site running and safe, and Google Cloud deletes them after 30 days.</p>
+${adText}
+<h2>Links to other sites</h2>
+<p>Sponsor links, “Buy me a coffee”, Wikipedia and Wikidata are other websites with their own privacy policies.</p>
+<h2>Contact</h2>
+<p>${mail ? `Questions about privacy: <a href="mailto:${esc(mail)}">${esc(mail)}</a>.` : 'Questions about privacy: use the “Contact us” button on any page.'}</p>
+${date ? `<p class="note">Last updated ${date}.</p>` : ''}`;
+  return { p, html: shell({ title: `Privacy | ${SITE_NAME}`, description: `How ${SITE_NAME} handles your data: no accounts, no cookies of its own${ads?.client ? ', and Google AdSense ads in the sponsor spot' : ''}.`, url: abs(p), crumbs: [[SITE_NAME, '/'], ['Privacy', p]], body,
+    ld: { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: 'Privacy', url: abs(p), isPartOf: { '@id': `${SITE}/#site` } }, breadcrumbs([[SITE_NAME, '/'], ['Privacy', p]])] } }) };
+}
+
+// Writes site/: the text pages, sitemap.xml, robots.txt, llms.txt, privacy.html, 404.html and ads.txt.
 // Returns the number of pages written. built: [{ page, items }] as scripts/build.mjs has them.
-export function writeSite({ built, root }) {
+export function writeSite({ built, root, ads, contact }) {
   const dir = path.join(root, OUT_DIR);
   rmSync(dir, { recursive: true, force: true });
   const put = (rel, text) => { const f = path.join(dir, rel); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, text); };
@@ -407,6 +435,11 @@ export function writeSite({ built, root }) {
       urls.push({ p, date });
     }
   }
+  const priv = privacy({ ads, contact, date: dates.at(-1) });
+  put('privacy.html', priv.html);
+  urls.push({ p: priv.p, date: dates.at(-1) });
+  const txt = ads && adsTxt(ads);
+  if (txt) put('ads.txt', txt);
   put('sitemap.xml', sitemap(urls));
   put('robots.txt', robots());
   put('llms.txt', llms(built, perMap));

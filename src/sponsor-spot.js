@@ -90,6 +90,7 @@ export function renderSponsor(box, body, sponsors, pageKey, sponsor, onShow) {
       btns.append(b);
     }
     body.append(btns);
+    showAd(box, body, sponsors?.adsense);
   }
   box.hidden = false;
 }
@@ -111,4 +112,56 @@ export function renderSupport(a, sponsors) {
     a.title = 'No support link set yet';
   }
   a.hidden = false;
+}
+
+// AdSense (sponsors.json "adsense": { client, slot }; see scripts/ads.mjs): on days with no
+// booked sponsor, one small ad unit in the spot, labelled "Advertisement". The ad script loads
+// only after the page has loaded, when the browser is idle, so the globe draws first. If the
+// script fails or no ad fills, the ad is removed and the spot shows its usual text again.
+const AD_SRC = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
+let adScript = null;
+function showAd(box, body, cfg) {
+  const client = typeof cfg?.client === 'string' ? cfg.client.trim() : '';
+  const slot = typeof cfg?.slot === 'string' ? cfg.slot.trim() : '';
+  if (!/^ca-pub-\d{10,20}$/.test(client) || !/^\d{6,20}$/.test(slot)) return;
+  const label = box.querySelector('.sp-label');
+  const before = label ? [...label.childNodes].map((n) => n.cloneNode(true)) : [];
+  const aria = box.getAttribute('aria-label');
+  // The contact button stays, as a quiet "Advertise here".
+  const contact = body.querySelector('.sp-btn');
+  const contactText = contact?.textContent;
+  if (contact) contact.textContent = 'Advertise here';
+  const ins = el('ins', 'adsbygoogle sp-ad');
+  ins.dataset.adClient = client;
+  ins.dataset.adSlot = slot;
+  body.prepend(ins);
+  box.classList.add('with-ad');
+  if (label) label.replaceChildren('Advertisement');
+  box.setAttribute('aria-label', 'Advertisement');
+  let done = false;
+  const undo = () => {
+    if (done) return;
+    done = true;
+    ins.remove();
+    box.classList.remove('with-ad');
+    if (label) label.replaceChildren(...before);
+    if (aria) box.setAttribute('aria-label', aria);
+    if (contact) contact.textContent = contactText;
+  };
+  new MutationObserver(() => { if (ins.dataset.adStatus === 'unfilled') undo(); })
+    .observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+  const start = () => {
+    if (done) return;
+    if (!adScript) {
+      adScript = document.createElement('script');
+      adScript.async = true;
+      adScript.crossOrigin = 'anonymous';
+      adScript.src = `${AD_SRC}?client=${encodeURIComponent(client)}`;
+      document.head.append(adScript);
+    }
+    adScript.addEventListener('error', undo);
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { undo(); }
+  };
+  const idle = () => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 3000 }) : setTimeout(start, 1));
+  if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
 }

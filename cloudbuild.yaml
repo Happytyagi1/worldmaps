@@ -36,6 +36,7 @@ steps:
         npm run test:maps
         npm run test:screens
         npm run test:seo
+        npm run test:ads
 
   # 2. Build and push the image (nginx + the home page, the maps and site/)
   - id: build

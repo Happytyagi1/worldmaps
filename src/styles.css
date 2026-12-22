@@ -92,6 +92,9 @@ button { cursor: pointer; }
 .sp-btn:hover:not(:disabled) { background: rgba(251, 191, 36, .22); }
 .sp-btn:disabled { opacity: .55; cursor: not-allowed; }
 button.sp-btn { font: inherit; font-size: 12.5px; cursor: pointer; }
+/* AdSense in the spot (src/sponsor-spot.js): one small ad, the usual text hidden while it shows. */
+.sp-ad { display: block; width: 100%; max-width: 300px; height: 100px; overflow: hidden; border-radius: 6px; }
+.sponsor.with-ad .sp-tag { display: none; }
 
 /* Company card (right, under the sponsor) ------------------------------ */
 .card {
@@ -225,6 +228,11 @@ body.touched .hint { opacity: 0; }
   .sp-name { font-size: 14px; text-shadow: none; white-space: nowrap; }
   .sp-tag, .sponsor.vacant .sp-tag { font-size: 12px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sponsor.active .sp-tag { display: none; } /* the "Sponsored" label always stays visible */
+  /* With an ad: the label and button on one line, a 50 px banner under them. */
+  .sponsor.with-ad { flex-wrap: wrap; border-radius: 14px; row-gap: 5px; }
+  .sponsor.with-ad .sp-body { display: contents; }
+  .sponsor.with-ad .sp-btns { margin-left: auto; }
+  .sponsor.with-ad .sp-ad { order: 3; flex: 0 0 100%; max-width: none; height: 50px; }
   .card, #sponsor[hidden] ~ .card { left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-height: 58%; border-radius: 14px 14px 0 0; }
   .hint { display: none; }
   .support { left: 12px; bottom: 96px; padding: 7px 13px; font-size: 12.5px; }

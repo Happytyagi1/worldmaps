@@ -12,6 +12,7 @@ import { geoArea, geoCentroid } from 'd3-geo';
 import { PAGES } from './pages.mjs';
 import { prettyCountry } from './sectors.mjs';
 import { headForHome, headForMap, listLinks, writeSite, OUT_DIR } from './seo.mjs';
+import { adsConfig, pageCsp } from './ads.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -98,6 +99,8 @@ for (const s of sponsors.schedule || []) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date || '')) throw new Error(`Sponsor entry needs a YYYY-MM-DD date: ${JSON.stringify(s)}`);
   if (s.website && !/^https:\/\//.test(s.website)) throw new Error(`Sponsor website must use https: ${s.website}`);
 }
+// Google AdSense in the sponsor spot (off until sponsors.json "adsense" is filled in; scripts/ads.mjs).
+const ads = adsConfig(sponsors);
 
 // 5. Each page: app bundle (with its kind module), CSS, data, strict CSP --------------
 const css = (await esbuild.transform(read('src/styles.css'), { loader: 'css', minify: true })).code.trim();
@@ -119,17 +122,7 @@ for (const page of PAGES) {
     bundle: true, minify: true, format: 'iife', target: ['es2020'], write: false, legalComments: 'none'
   });
   const app = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script').trim();
-  const csp = [
-    "default-src 'none'",
-    `script-src ${sha(app)}`,
-    `style-src ${sha(css)}`,
-    'img-src data:',
-    "connect-src 'none'",
-    "font-src 'none'",
-    "base-uri 'none'",
-    "form-action 'none'",
-    "object-src 'none'"
-  ].join('; ');
+  const csp = pageCsp({ script: sha(app), style: sha(css), img: 'data:', ads });
   // The maps link only back home (the home page lists every map and its types).
   const nav = `<a href="${HOME.out}">${esc(HOME.navName)}</a>`;
   const text = Object.fromEntries(Object.entries(page.text).map(([key, v]) => [key, esc(v)]));
@@ -137,7 +130,7 @@ for (const page of PAGES) {
     ...text, TYPES_LABEL_LC: esc(page.text.TYPES_LABEL.toLowerCase()), NAV: nav,
     DATA_DOC: (page.docText ?? read(page.doc)).replace(/--/g, '- -'),
     CSP: csp, STYLE: css, DATA: safeJson(dataJson), WORLD: worldJson,
-    SEO_HEAD: headForMap({ page, items, root }),
+    SEO_HEAD: headForMap({ page, items, root, ads }),
     TEXTURE: JSON.stringify(texture), SPONSORS: sponsorsJson, APP: app
   };
   const html = template.replace(/\{\{(\w+)\}\}/g, (m, key) => {
@@ -173,14 +166,14 @@ const homeJs = (await esbuild.build({
 })).outputFiles[0].text.replace(/<\/script/gi, '<\\/script').trim();
 const homeData = safeJson(JSON.stringify({ maps: homeMaps }));
 const homeFill = {
-  CSP: ["default-src 'none'", `script-src ${sha(homeJs)}`, `style-src ${sha(homeCss)}`, "img-src 'none'", "connect-src 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'"].join('; '),
+  CSP: pageCsp({ script: sha(homeJs), style: sha(homeCss), ads }),
   STYLE: homeCss,
   DESCRIPTION: esc('Three interactive 3D globes built from Wikidata: where companies have their headquarters, where films are set, and where the world’s billionaires live.'),
   CARDS: cards,
   CREDITS: esc('Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth'),
   SPONSORS: sponsorsJson, HOME_DATA: homeData, APP: homeJs
 };
-homeFill.SEO_HEAD = headForHome({ built, root, description: homeFill.DESCRIPTION });
+homeFill.SEO_HEAD = headForHome({ built, root, description: homeFill.DESCRIPTION, ads });
 homeFill.LISTS = listLinks(built);
 const homeHtml = read('src/home.template.html').replace(/\{\{(\w+)\}\}/g, (m, key) => {
   if (!(key in homeFill)) throw new Error(`Unknown placeholder ${m}`);
@@ -190,4 +183,4 @@ writeFileSync(path.join(root, HOME.out), homeHtml);
 console.log(`Built ${HOME.out}: ${kb(homeHtml)} (home page)`);
 console.log(`Shared: texture ${kb(texture)}, world ${kb(JSON.stringify(world))}, css ${kb(css)}`);
 // 7. For search engines and AI assistants: text list pages, sitemap.xml, robots.txt, llms.txt (scripts/seo.mjs).
-console.log(`Built ${OUT_DIR}/: ${writeSite({ built, root })} list pages, sitemap.xml, robots.txt, llms.txt, 404.html`);
+console.log(`Built ${OUT_DIR}/: ${writeSite({ built, root, ads, contact: sponsors.contact?.url })} list pages, sitemap.xml, robots.txt, llms.txt, privacy, 404.html${ads.client ? ', ads.txt' : ''}`);

@@ -63,6 +63,9 @@ h1 { margin: 0 0 24px; font-weight: 300; font-size: 56px; line-height: 1.05; let
 .sp-btn:hover:not(:disabled) { background: rgba(251, 191, 36, .22); }
 .sp-btn:disabled { opacity: .55; cursor: not-allowed; }
 button.sp-btn { font: inherit; font-size: 12.5px; }
+/* AdSense in the spot (src/sponsor-spot.js): one small ad, the usual text hidden while it shows. */
+.sp-ad { display: block; width: 100%; max-width: 300px; height: 100px; overflow: hidden; border-radius: 6px; }
+.sponsor.with-ad .sp-tag { display: none; }
 
 /* The maps, one card each */
 .maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
@@ -117,6 +120,11 @@ footer a:hover { color: #fff; }
   .sp-name { font-size: 14px; text-shadow: none; white-space: nowrap; }
   .sp-tag, .sponsor.vacant .sp-tag { font-size: 12px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sponsor.active .sp-tag { display: none; } /* the "Sponsored" label always stays visible */
+  /* With an ad: the label and button on one line, a 50 px banner under them. */
+  .sponsor.with-ad { flex-wrap: wrap; border-radius: 14px; row-gap: 5px; }
+  .sponsor.with-ad .sp-body { display: contents; }
+  .sponsor.with-ad .sp-btns { margin-left: auto; }
+  .sponsor.with-ad .sp-ad { order: 3; flex: 0 0 100%; max-width: none; height: 50px; }
   .maps { grid-template-columns: 1fr; gap: 14px; }
   .text { padding: 16px 18px; }
   .desc { margin-bottom: 8px; }
