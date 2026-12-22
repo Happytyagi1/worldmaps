@@ -9,7 +9,7 @@ import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { feature, merge, mesh } from 'topojson-client';
 import { geoArea, geoCentroid } from 'd3-geo';
-import { PAGES, DRAFT_PAGES } from './pages.mjs';
+import { PAGES, GROUPS, DRAFT_PAGES } from './pages.mjs';
 import { prettyCountry } from './sectors.mjs';
 import { headForHome, headForMap, listLinks, writeSite, OUT_DIR } from './seo.mjs';
 import { adsConfig, pageCsp } from './ads.mjs';
@@ -136,13 +136,20 @@ for (const page of [...PAGES, ...DRAFT_PAGES]) {
   if (!page.draft) built.push({ page, items });
   const body = BODIES[page.body || 'earth'];
   if (!body) throw new Error(`${page.out}: unknown body "${page.body}"`);
+  // A page with makeKind (the collection maps) gets a kind module made from its settings and data.
+  let kindFile = page.kind && path.join(root, page.kind);
+  if (page.makeKind) {
+    kindFile = path.join(root, '.cache/kinds', `${page.key}.js`);
+    mkdirSync(path.dirname(kindFile), { recursive: true });
+    writeFileSync(kindFile, `import makeKind from '../../src/kinds/collection.js';\nexport default makeKind(${JSON.stringify(page.makeKind(items))});\n`);
+  }
   // The kind module decides on its optional features; the SGP4 code is only bundled where it is used.
-  const kindModule = (await import(pathToFileURL(path.join(root, page.kind)).href)).default;
+  const kindModule = (await import(pathToFileURL(kindFile).href)).default;
   if ((kindModule.body || 'earth') !== (page.body || 'earth')) throw new Error(`${page.out}: page.body and the kind's body differ`);
   const sgp4 = Array.isArray(kindModule.satellites) && kindModule.satellites.length ? 'src/sgp4.js' : 'src/sgp4-off.js';
   const js = await esbuild.build({
     entryPoints: [path.join(root, 'src/app.js')],
-    alias: { 'map-kind': path.join(root, page.kind), 'map-sgp4': path.join(root, sgp4) },
+    alias: { 'map-kind': kindFile, 'map-sgp4': path.join(root, sgp4) },
     bundle: true, minify: true, format: 'iife', target: ['es2020'], write: false, legalComments: 'none'
   });
   const app = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script').trim();
@@ -178,16 +185,25 @@ const homeMaps = built.map(({ page, items }) => {
     types: page.types.filter((t) => n.get(t.key)).map((t) => ({ key: t.key, short: t.short, name: t.name, color: t.color, n: n.get(t.key) }))
   };
 });
-const cards = built.map(({ page, items }) => [
+const card = ({ page, items }) => [
   `    <a class="map" href="${page.out}" data-map="${page.key}">`,
   '      <div class="text">',
-  `        <h2>${esc(page.navName)}</h2>`,
+  `        <h3>${esc(page.navName)}</h3>`,
   `        <p class="count">${items.length.toLocaleString('en-US')} ${esc(page.noun)}</p>`,
   `        <p class="desc">${esc(page.text.HOME)}</p>`,
   '        <span class="open">Open the map</span>',
   '      </div>',
   '    </a>'
-].join('\n')).join('\n');
+].join('\n');
+// Cards in groups (GROUPS order), each a heading and a grid.
+const cards = GROUPS.map((g) => {
+  const inGroup = built.filter((b) => b.page.group === g);
+  if (!inGroup.length) return '';
+  const id = `group-${g.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+  return [`  <section class="group" aria-labelledby="${id}">`, `    <h2 id="${id}">${esc(g)}</h2>`, '    <div class="grid">', ...inGroup.map(card), '    </div>', '  </section>'].join('\n');
+}).filter(Boolean).join('\n');
+const ungrouped = built.filter((b) => !GROUPS.includes(b.page.group));
+if (ungrouped.length) throw new Error(`No home page group for: ${ungrouped.map((b) => b.page.key).join(', ')}`);
 const homeJs = (await esbuild.build({
   entryPoints: [path.join(root, 'src/home.js')], bundle: true, minify: true, format: 'iife', target: ['es2020'], write: false, legalComments: 'none'
 })).outputFiles[0].text.replace(/<\/script/gi, '<\\/script').trim();
@@ -195,7 +211,7 @@ const homeData = safeJson(JSON.stringify({ maps: homeMaps }));
 const homeFill = {
   CSP: pageCsp({ script: sha(homeJs), style: sha(homeCss), ads }),
   STYLE: homeCss,
-  DESCRIPTION: esc('Three interactive 3D globes built from Wikidata: where companies have their headquarters, where films are set, and where the world’s billionaires live.'),
+  DESCRIPTION: esc(`${built.length} interactive 3D globes built from open data: companies, films, billionaires, YouTubers, museums, castles, skyscrapers, mountains, lakes and more.`),
   CARDS: cards,
   CREDITS: esc('Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth'),
   SPONSORS: sponsorsJson, HOME_DATA: homeData, APP: homeJs

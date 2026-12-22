@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-16pGDJatgKtgCiczn9RZi9Zz2+unFDcB78vh5PXjvQU='; style-src 'sha256-xCKENQFy76amdWWrArh0ZnzngpcN6NWAuhoNwigDQcQ='; img-src 'none'; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-16pGDJatgKtgCiczn9RZi9Zz2+unFDcB78vh5PXjvQU='; style-src 'sha256-H5Wq6DypRcd+da+tiQRAgJgmKYd2ogp5cXZd8qXfZTU='; img-src 'none'; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Three interactive 3D globes built from Wikidata: where companies have their headquarters, where films are set, and where the world’s billionaires live.">
+<meta name="description" content="47 interactive 3D globes built from open data: companies, films, billionaires, YouTubers, museums, castles, skyscrapers, mountains, lakes and more.">
 <meta name="google-adsense-account" content="ca-pub-6912640372655289">
 <link rel="canonical" href="https://worldmaps.site/">
 <meta property="og:site_name" content="World Maps">
 <meta property="og:type" content="website">
 <meta property="og:title" content="World Maps: interactive 3D globes of the world">
-<meta property="og:description" content="Three interactive 3D globes built from Wikidata: where companies have their headquarters, where films are set, and where the world’s billionaires live.">
+<meta property="og:description" content="47 interactive 3D globes built from open data: companies, films, billionaires, YouTubers, museums, castles, skyscrapers, mountains, lakes and more.">
 <meta property="og:url" content="https://worldmaps.site/">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://worldmaps.site/#site","name":"World Maps","url":"https://worldmaps.site/","description":"Three interactive 3D globes built from Wikidata: where companies have their headquarters, where films are set, and where the world’s billionaires live.","inLanguage":"en"},{"@type":"ItemList","name":"The maps","numberOfItems":4,"itemListElement":[{"@type":"ListItem","position":1,"name":"World Companies Map","url":"https://worldmaps.site/companies"},{"@type":"ListItem","position":2,"name":"World Movies Map","url":"https://worldmaps.site/movies"},{"@type":"ListItem","position":3,"name":"World Billionaires Map","url":"https://worldmaps.site/people"},{"@type":"ListItem","position":4,"name":"Day and Night Map with the ISS","url":"https://worldmaps.site/live-earth"}]}]}</script>
-<title>World Maps: companies, movies and billionaires on a 3D globe</title>
-<style>:root{--ink: #e5e7eb;--muted: #94a3b8;--line: rgba(255, 255, 255, .12);--accent: #38bdf8;--gold: #fbbf24;color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}html{background:#000}body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse 80% 50% at 50% 0,rgba(56,189,248,.1),transparent 70%),#000}button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}main{max-width:1120px;margin:0 auto;padding:72px 28px 90px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;margin-bottom:44px}header{flex:1;max-width:640px;min-width:0}h1{margin:0 0 24px;font-weight:300;font-size:56px;line-height:1.05;letter-spacing:.01em;color:#fff}.search{position:relative;display:flex;max-width:520px}#search{flex:1;min-width:0;height:44px;padding:0 14px;border:0;border-radius:4px 0 0 4px;background:#fff;color:#0f172a;font-size:15px}#search::placeholder{color:#6b7280}#find{width:90px;height:44px;border:0;border-radius:0 4px 4px 0;font-weight:600;font-size:15.5px;color:#0b2236;background:linear-gradient(#5fd0fb,#1f9fdc)}#find:hover{background:linear-gradient(#80dcfc,#2cabe6)}#search-results{position:absolute;left:0;right:0;top:48px;margin:0;padding:4px;list-style:none;z-index:30;background:#0a0d14;border:1px solid var(--line);border-radius:6px;box-shadow:0 12px 40px #000c}#search-results li{display:flex;align-items:center;gap:8px;padding:8px;border-radius:4px;cursor:pointer;font-size:14px}#search-results li[aria-selected=true],#search-results li:hover{background:#38bdf824}#search-results li.none{cursor:default;color:var(--muted);background:none}.r-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r-meta{color:var(--muted);font-size:12px;white-space:nowrap}.dot{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;box-shadow:0 0 7px currentColor}.sponsor{flex:none;width:300px;margin-top:8px;text-align:right}.sp-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:600}.sp-label em{font-style:normal;letter-spacing:0;text-transform:none;font-weight:400;margin-left:6px;padding:1px 7px;border:1px solid rgba(148,163,184,.28);border-radius:999px;color:#cbd5e19e;font-size:10.5px}.sp-body{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-top:6px}.sp-name{font-size:30px;line-height:1.05;font-weight:800;color:#fb923c;letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 0 24px rgba(251,146,60,.35)}.sp-tag{color:#e2e8f0;font-size:14px}.sponsor.vacant .sp-tag{color:#cbd5e1;font-size:15px;font-weight:600}.sp-btns{display:flex;gap:6px}.sp-btn{white-space:nowrap;border:1px solid rgba(251,191,36,.55);background:#fbbf241a;color:#fde68a;border-radius:999px;padding:4px 12px;font-size:12.5px;text-decoration:none}.sp-btn:hover:not(:disabled){background:#fbbf2438}.sp-btn:disabled{opacity:.55;cursor:not-allowed}button.sp-btn{font:inherit;font-size:12.5px}.sp-ad{display:block;width:100%;max-width:300px;height:100px;overflow:hidden;border-radius:6px}.sponsor.with-ad .sp-tag{display:none}.maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.map{display:flex;flex-direction:column;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:14px;background:#0f121cb8;overflow:hidden;transition:border-color .15s,transform .15s,background .15s}.map:hover{border-color:#ffffff47;background:#161a28d9;transform:translateY(-2px)}.text{padding:22px}.map h2{margin:0;font-size:22px;font-weight:600;color:#fff}.count{margin:2px 0 10px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--accent)}.desc{margin:0 0 16px;color:var(--muted);font-size:14px}.open{font-size:14px;font-weight:600;color:#fff}.open:after{content:"\2192";display:inline-block;margin-left:6px;transition:transform .15s}.map:hover .open:after{transform:translate(3px)}footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}footer p{margin:0}footer p+p{margin-top:6px}footer a{color:#cbd5e1}footer a:hover{color:#fff}.support{position:fixed;left:12px;bottom:14px;z-index:12;display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;color:#1c1203;background:#fcd34d;box-shadow:0 2px 14px #fcd34d40;transition:transform .15s,background .15s}.support:hover{background:#fde68a;transform:translateY(-1px)}.support:focus-visible{outline:2px solid #fff;outline-offset:2px}.support.off{opacity:.5;cursor:not-allowed}@media(max-width:1000px){.sponsor{width:240px}.sp-name{font-size:24px}}@media(max-width:860px){main{padding:44px 18px 80px}.top{flex-direction:column;gap:18px;margin-bottom:28px}header{max-width:none;width:100%}h1{font-size:40px;margin-bottom:18px}.search{max-width:none}.sponsor{width:100%;margin:0;text-align:left;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:999px;background:#141004cc;border:1px solid rgba(251,191,36,.4)}.sp-label{white-space:nowrap;font-size:10px}.sp-body{flex-direction:row;align-items:center;justify-content:flex-end;flex:1;min-width:0;margin:0}.sp-btns{flex:none}.sp-name{font-size:14px;text-shadow:none;white-space:nowrap}.sp-tag,.sponsor.vacant .sp-tag{font-size:12px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sponsor.active .sp-tag{display:none}.sponsor.with-ad{flex-wrap:wrap;border-radius:14px;row-gap:5px}.sponsor.with-ad .sp-body{display:contents}.sponsor.with-ad .sp-btns{margin-left:auto}.sponsor.with-ad .sp-ad{order:3;flex:0 0 100%;max-width:none;height:50px}.maps{grid-template-columns:1fr;gap:14px}.text{padding:16px 18px}.desc{margin-bottom:8px}}@media(max-width:480px){h1{font-size:34px}#search,#find{height:42px}.map h2{font-size:19px}.desc{font-size:13px}}@media(max-width:380px){.sponsor{gap:6px;padding-left:8px;padding-right:6px}.sp-label{letter-spacing:.04em}.sp-label em{margin-left:4px;padding:1px 5px}.sp-btn{padding:3px 9px}.sponsor.vacant .sp-tag,.desc{display:none}}@media(prefers-reduced-motion:reduce){.map,.open:after,.support{transition:none}.map:hover,.support:hover{transform:none}}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://worldmaps.site/#site","name":"World Maps","url":"https://worldmaps.site/","description":"47 interactive 3D globes built from open data: companies, films, billionaires, YouTubers, museums, castles, skyscrapers, mountains, lakes and more.","inLanguage":"en"},{"@type":"ItemList","name":"The maps","numberOfItems":47,"itemListElement":[{"@type":"ListItem","position":1,"name":"World Companies Map","url":"https://worldmaps.site/companies"},{"@type":"ListItem","position":2,"name":"World Movies Map","url":"https://worldmaps.site/movies"},{"@type":"ListItem","position":3,"name":"World Billionaires Map","url":"https://worldmaps.site/people"},{"@type":"ListItem","position":4,"name":"Day and Night Map with the ISS","url":"https://worldmaps.site/live-earth"},{"@type":"ListItem","position":5,"name":"World YouTubers Map","url":"https://worldmaps.site/youtubers"},{"@type":"ListItem","position":6,"name":"World Nobel laureates Map","url":"https://worldmaps.site/nobel"},{"@type":"ListItem","position":7,"name":"World Museums Map","url":"https://worldmaps.site/museums"},{"@type":"ListItem","position":8,"name":"World Castles & palaces Map","url":"https://worldmaps.site/castles"},{"@type":"ListItem","position":9,"name":"World Skyscrapers Map","url":"https://worldmaps.site/skyscrapers"},{"@type":"ListItem","position":10,"name":"World Stadiums Map","url":"https://worldmaps.site/stadiums"},{"@type":"ListItem","position":11,"name":"World Statues Map","url":"https://worldmaps.site/statues"},{"@type":"ListItem","position":12,"name":"World Universities Map","url":"https://worldmaps.site/universities"},{"@type":"ListItem","position":13,"name":"World Observatories Map","url":"https://worldmaps.site/observatories"},{"@type":"ListItem","position":14,"name":"World Mountains Map","url":"https://worldmaps.site/mountains"},{"@type":"ListItem","position":15,"name":"World Lakes Map","url":"https://worldmaps.site/lakes"},{"@type":"ListItem","position":16,"name":"World Impact craters Map","url":"https://worldmaps.site/craters"},{"@type":"ListItem","position":17,"name":"World Space agencies Map","url":"https://worldmaps.site/space-agencies"},{"@type":"ListItem","position":18,"name":"World Endangered species Map","url":"https://worldmaps.site/endangered"},{"@type":"ListItem","position":19,"name":"World Extinct animals Map","url":"https://worldmaps.site/extinct"},{"@type":"ListItem","position":20,"name":"World Dog breeds Map","url":"https://worldmaps.site/dog-breeds"},{"@type":"ListItem","position":21,"name":"World Cat breeds Map","url":"https://worldmaps.site/cat-breeds"},{"@type":"ListItem","position":22,"name":"World Remarkable trees Map","url":"https://worldmaps.site/trees"},{"@type":"ListItem","position":23,"name":"World Waterfalls Map","url":"https://worldmaps.site/waterfalls"},{"@type":"ListItem","position":24,"name":"World Caves Map","url":"https://worldmaps.site/caves"},{"@type":"ListItem","position":25,"name":"World Deepest ocean points Map","url":"https://worldmaps.site/ocean-deeps"},{"@type":"ListItem","position":26,"name":"World Tornadoes Map","url":"https://worldmaps.site/tornadoes"},{"@type":"ListItem","position":27,"name":"World Tsunamis Map","url":"https://worldmaps.site/tsunamis"},{"@type":"ListItem","position":28,"name":"World Volcanoes Map","url":"https://worldmaps.site/volcanoes"},{"@type":"ListItem","position":29,"name":"World Empires Map","url":"https://worldmaps.site/empires"},{"@type":"ListItem","position":30,"name":"World Countries that no longer exist Map","url":"https://worldmaps.site/former-countries"},{"@type":"ListItem","position":31,"name":"World Famous battles Map","url":"https://worldmaps.site/battles"},{"@type":"ListItem","position":32,"name":"World Wonders and monuments Map","url":"https://worldmaps.site/world-heritage"},{"@type":"ListItem","position":33,"name":"World Pyramids Map","url":"https://worldmaps.site/pyramids"},{"@type":"ListItem","position":34,"name":"World Anime settings Map","url":"https://worldmaps.site/anime"},{"@type":"ListItem","position":35,"name":"World Theme parks Map","url":"https://worldmaps.site/theme-parks"},{"@type":"ListItem","position":36,"name":"World Roller coasters Map","url":"https://worldmaps.site/roller-coasters"},{"@type":"ListItem","position":37,"name":"World Music genres Map","url":"https://worldmaps.site/music-genres"},{"@type":"ListItem","position":38,"name":"World Board games Map","url":"https://worldmaps.site/board-games"},{"@type":"ListItem","position":39,"name":"World Football clubs Map","url":"https://worldmaps.site/football-clubs"},{"@type":"ListItem","position":40,"name":"World Marathons Map","url":"https://worldmaps.site/marathons"},{"@type":"ListItem","position":41,"name":"World Ski resorts Map","url":"https://worldmaps.site/ski-resorts"},{"@type":"ListItem","position":42,"name":"World Chess grandmasters Map","url":"https://worldmaps.site/chess-grandmasters"},{"@type":"ListItem","position":43,"name":"World Gold, diamond and lithium mines Map","url":"https://worldmaps.site/mines"},{"@type":"ListItem","position":44,"name":"World Car brands Map","url":"https://worldmaps.site/car-brands"},{"@type":"ListItem","position":45,"name":"World Whale sightings Map","url":"https://worldmaps.site/whales"},{"@type":"ListItem","position":46,"name":"World Big Mac prices Map","url":"https://worldmaps.site/bigmac"},{"@type":"ListItem","position":47,"name":"World Radio stations Map","url":"https://worldmaps.site/radio"}]}]}</script>
+<title>World Maps: interactive 3D globes of the world</title>
+<style>:root{--ink: #e5e7eb;--muted: #94a3b8;--line: rgba(255, 255, 255, .12);--accent: #38bdf8;--gold: #fbbf24;color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}html{background:#000}body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse 80% 50% at 50% 0,rgba(56,189,248,.1),transparent 70%),#000}button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}main{max-width:1120px;margin:0 auto;padding:72px 28px 90px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;margin-bottom:44px}header{flex:1;max-width:640px;min-width:0}h1{margin:0 0 24px;font-weight:300;font-size:56px;line-height:1.05;letter-spacing:.01em;color:#fff}.search{position:relative;display:flex;max-width:520px}#search{flex:1;min-width:0;height:44px;padding:0 14px;border:0;border-radius:4px 0 0 4px;background:#fff;color:#0f172a;font-size:15px}#search::placeholder{color:#6b7280}#find{width:90px;height:44px;border:0;border-radius:0 4px 4px 0;font-weight:600;font-size:15.5px;color:#0b2236;background:linear-gradient(#5fd0fb,#1f9fdc)}#find:hover{background:linear-gradient(#80dcfc,#2cabe6)}#search-results{position:absolute;left:0;right:0;top:48px;margin:0;padding:4px;list-style:none;z-index:30;background:#0a0d14;border:1px solid var(--line);border-radius:6px;box-shadow:0 12px 40px #000c}#search-results li{display:flex;align-items:center;gap:8px;padding:8px;border-radius:4px;cursor:pointer;font-size:14px}#search-results li[aria-selected=true],#search-results li:hover{background:#38bdf824}#search-results li.none{cursor:default;color:var(--muted);background:none}.r-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r-meta{color:var(--muted);font-size:12px;white-space:nowrap}.dot{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;box-shadow:0 0 7px currentColor}.sponsor{flex:none;width:300px;margin-top:8px;text-align:right}.sp-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:600}.sp-label em{font-style:normal;letter-spacing:0;text-transform:none;font-weight:400;margin-left:6px;padding:1px 7px;border:1px solid rgba(148,163,184,.28);border-radius:999px;color:#cbd5e19e;font-size:10.5px}.sp-body{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-top:6px}.sp-name{font-size:30px;line-height:1.05;font-weight:800;color:#fb923c;letter-spacing:-.01em;overflow-wrap:anywhere;text-shadow:0 0 24px rgba(251,146,60,.35)}.sp-tag{color:#e2e8f0;font-size:14px}.sponsor.vacant .sp-tag{color:#cbd5e1;font-size:15px;font-weight:600}.sp-btns{display:flex;gap:6px}.sp-btn{white-space:nowrap;border:1px solid rgba(251,191,36,.55);background:#fbbf241a;color:#fde68a;border-radius:999px;padding:4px 12px;font-size:12.5px;text-decoration:none}.sp-btn:hover:not(:disabled){background:#fbbf2438}.sp-btn:disabled{opacity:.55;cursor:not-allowed}button.sp-btn{font:inherit;font-size:12.5px}.sp-ad{display:block;width:100%;max-width:300px;height:100px;overflow:hidden;border-radius:6px}.sponsor.with-ad .sp-tag{display:none}.group{margin:0 0 36px}.group h2{margin:0 0 12px;font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.map{display:flex;flex-direction:column;color:inherit;text-decoration:none;border:1px solid var(--line);border-radius:14px;background:#0f121cb8;overflow:hidden;transition:border-color .15s,transform .15s,background .15s}.map:hover{border-color:#ffffff47;background:#161a28d9;transform:translateY(-2px)}.text{padding:18px 20px}.map h3{margin:0;font-size:20px;font-weight:600;color:#fff}.count{margin:2px 0 10px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--accent)}.desc{margin:0 0 14px;color:var(--muted);font-size:13.5px}.open{font-size:14px;font-weight:600;color:#fff}.open:after{content:"\2192";display:inline-block;margin-left:6px;transition:transform .15s}.map:hover .open:after{transform:translate(3px)}footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}footer p{margin:0}footer p+p{margin-top:6px}footer a{color:#cbd5e1}footer a:hover{color:#fff}.support{position:fixed;left:12px;bottom:14px;z-index:12;display:inline-flex;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;color:#1c1203;background:#fcd34d;box-shadow:0 2px 14px #fcd34d40;transition:transform .15s,background .15s}.support:hover{background:#fde68a;transform:translateY(-1px)}.support:focus-visible{outline:2px solid #fff;outline-offset:2px}.support.off{opacity:.5;cursor:not-allowed}@media(max-width:1060px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:1000px){.sponsor{width:240px}.sp-name{font-size:24px}}@media(max-width:860px){main{padding:44px 18px 80px}.top{flex-direction:column;gap:18px;margin-bottom:28px}header{max-width:none;width:100%}h1{font-size:40px;margin-bottom:18px}.search{max-width:none}.sponsor{width:100%;margin:0;text-align:left;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:999px;background:#141004cc;border:1px solid rgba(251,191,36,.4)}.sp-label{white-space:nowrap;font-size:10px}.sp-body{flex-direction:row;align-items:center;justify-content:flex-end;flex:1;min-width:0;margin:0}.sp-btns{flex:none}.sp-name{font-size:14px;text-shadow:none;white-space:nowrap}.sp-tag,.sponsor.vacant .sp-tag{font-size:12px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sponsor.active .sp-tag{display:none}.sponsor.with-ad{flex-wrap:wrap;border-radius:14px;row-gap:5px}.sponsor.with-ad .sp-body{display:contents}.sponsor.with-ad .sp-btns{margin-left:auto}.sponsor.with-ad .sp-ad{order:3;flex:0 0 100%;max-width:none;height:50px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.text{padding:16px 18px}.desc{margin-bottom:8px}}@media(max-width:600px){.grid{grid-template-columns:1fr}}@media(max-width:480px){h1{font-size:34px}#search,#find{height:42px}.map h3{font-size:19px}.desc{font-size:13px}}@media(max-width:380px){.sponsor{gap:6px;padding-left:8px;padding-right:6px}.sp-label{letter-spacing:.04em}.sp-label em{margin-left:4px;padding:1px 5px}.sp-btn{padding:3px 9px}.sponsor.vacant .sp-tag,.desc{display:none}}@media(prefers-reduced-motion:reduce){.map,.open:after,.support{transition:none}.map:hover,.support:hover{transform:none}}</style>
 </head>
 <body>
 <main>
@@ -37,41 +37,440 @@
     </aside>
   </div>
   <nav class="maps" aria-label="Maps">
+  <section class="group" aria-labelledby="group-people-business">
+    <h2 id="group-people-business">People &amp; business</h2>
+    <div class="grid">
     <a class="map" href="companies.html" data-map="companies">
       <div class="text">
-        <h2>Companies</h2>
+        <h3>Companies</h3>
         <p class="count">17,032 companies</p>
         <p class="desc">Companies at their headquarters, coloured by industry and sized by market value.</p>
         <span class="open">Open the map</span>
       </div>
     </a>
-    <a class="map" href="movies.html" data-map="movies">
-      <div class="text">
-        <h2>Movies</h2>
-        <p class="count">37,326 films</p>
-        <p class="desc">Films where their story is set or where they were filmed, coloured by genre and sized by box office.</p>
-        <span class="open">Open the map</span>
-      </div>
-    </a>
     <a class="map" href="people.html" data-map="people">
       <div class="text">
-        <h2>Billionaires</h2>
+        <h3>Billionaires</h3>
         <p class="count">773 billionaires</p>
         <p class="desc">The world’s billionaires, coloured by source of wealth and sized by reported net worth.</p>
         <span class="open">Open the map</span>
       </div>
     </a>
+    <a class="map" href="youtubers.html" data-map="youtubers">
+      <div class="text">
+        <h3>YouTubers</h3>
+        <p class="count">3,824 YouTubers</p>
+        <p class="desc">YouTubers where they were born, sized by subscribers.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="nobel.html" data-map="nobel">
+      <div class="text">
+        <h3>Nobel laureates</h3>
+        <p class="count">999 laureates</p>
+        <p class="desc">Nobel Prize winners where they were born, coloured by prize.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="group-culture">
+    <h2 id="group-culture">Culture</h2>
+    <div class="grid">
+    <a class="map" href="movies.html" data-map="movies">
+      <div class="text">
+        <h3>Movies</h3>
+        <p class="count">37,326 films</p>
+        <p class="desc">Films where their story is set or where they were filmed, coloured by genre and sized by box office.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="museums.html" data-map="museums">
+      <div class="text">
+        <h3>Museums</h3>
+        <p class="count">4,679 museums</p>
+        <p class="desc">Museums sized by annual visitors and coloured by type.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="group-places">
+    <h2 id="group-places">Places</h2>
+    <div class="grid">
+    <a class="map" href="castles.html" data-map="castles">
+      <div class="text">
+        <h3>Castles &amp; palaces</h3>
+        <p class="count">7,482 castles and palaces</p>
+        <p class="desc">Castles, palaces and châteaux, coloured by the century they were built.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="skyscrapers.html" data-map="skyscrapers">
+      <div class="text">
+        <h3>Skyscrapers</h3>
+        <p class="count">1,255 skyscrapers</p>
+        <p class="desc">Skyscrapers of 100 m or more, sized by height and coloured by use.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="stadiums.html" data-map="stadiums">
+      <div class="text">
+        <h3>Stadiums</h3>
+        <p class="count">4,752 stadiums</p>
+        <p class="desc">Stadiums of 5,000 seats or more, sized by capacity and coloured by sport.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="statues.html" data-map="statues">
+      <div class="text">
+        <h3>Statues</h3>
+        <p class="count">390 statues</p>
+        <p class="desc">Statues of 5 m or more, sized by height.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="group-science">
+    <h2 id="group-science">Science</h2>
+    <div class="grid">
+    <a class="map" href="universities.html" data-map="universities">
+      <div class="text">
+        <h3>Universities</h3>
+        <p class="count">3,204 universities</p>
+        <p class="desc">Universities sized by number of students, public or private.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="observatories.html" data-map="observatories">
+      <div class="text">
+        <h3>Observatories</h3>
+        <p class="count">1,335 observatories and telescopes</p>
+        <p class="desc">Observatories and telescopes, coloured by type.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="group-nature">
+    <h2 id="group-nature">Nature</h2>
+    <div class="grid">
+    <a class="map" href="mountains.html" data-map="mountains">
+      <div class="text">
+        <h3>Mountains</h3>
+        <p class="count">20,000 mountains</p>
+        <p class="desc">Mountains of 2,000 m or more, sized by height and coloured by range.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="lakes.html" data-map="lakes">
+      <div class="text">
+        <h3>Lakes</h3>
+        <p class="count">3,539 lakes</p>
+        <p class="desc">The world’s lakes, sized by surface area.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="endangered.html" data-map="endangered">
+      <div class="text">
+        <h3>Endangered species</h3>
+        <p class="count">1,202 species</p>
+        <p class="desc">Critically endangered and endangered species, at the place they are found (IUCN Red List status on Wikidata).</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="extinct.html" data-map="extinct">
+      <div class="text">
+        <h3>Extinct animals</h3>
+        <p class="count">170 species</p>
+        <p class="desc">Animals and plants that are extinct, or extinct in the wild, at the place they lived.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="dog-breeds.html" data-map="dog-breeds">
+      <div class="text">
+        <h3>Dog breeds</h3>
+        <p class="count">546 dog breeds</p>
+        <p class="desc">Dog breeds where they come from, coloured by continent.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="cat-breeds.html" data-map="cat-breeds">
+      <div class="text">
+        <h3>Cat breeds</h3>
+        <p class="count">87 cat breeds</p>
+        <p class="desc">Cat breeds where they come from, coloured by continent.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="trees.html" data-map="trees">
+      <div class="text">
+        <h3>Remarkable trees</h3>
+        <p class="count">2,875 trees</p>
+        <p class="desc">Famous, ancient and giant individual trees, sized by height where it is known.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="whales.html" data-map="whales">
+      <div class="text">
+        <h3>Whale sightings</h3>
+        <p class="count">2,967 sightings</p>
+        <p class="desc">Recent sightings of whales, dolphins and porpoises recorded by observers around the world.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="group-space">
+    <h2 id="group-space">Space</h2>
+    <div class="grid">
     <a class="map" href="live-earth.html" data-map="live-earth">
       <div class="text">
-        <h2>Day and night + ISS</h2>
+        <h3>Day and night + ISS</h3>
         <p class="count">12 capitals</p>
         <p class="desc">Where it is day and night right now, and where the International Space Station is, worked out on your device.</p>
         <span class="open">Open the map</span>
       </div>
     </a>
+    <a class="map" href="craters.html" data-map="craters">
+      <div class="text">
+        <h3>Impact craters</h3>
+        <p class="count">200 craters</p>
+        <p class="desc">Craters left on Earth by asteroids and comets, sized by diameter.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="space-agencies.html" data-map="space-agencies">
+      <div class="text">
+        <h3>Space agencies</h3>
+        <p class="count">68 space agencies</p>
+        <p class="desc">The world’s space agencies at their headquarters, sized by budget where it is known.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="group-extreme-earth">
+    <h2 id="group-extreme-earth">Extreme Earth</h2>
+    <div class="grid">
+    <a class="map" href="waterfalls.html" data-map="waterfalls">
+      <div class="text">
+        <h3>Waterfalls</h3>
+        <p class="count">3,100 waterfalls</p>
+        <p class="desc">The world’s waterfalls, sized by height where it is known.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="caves.html" data-map="caves">
+      <div class="text">
+        <h3>Caves</h3>
+        <p class="count">1,954 caves</p>
+        <p class="desc">Caves and cave systems, sized by depth where it is known.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="ocean-deeps.html" data-map="ocean-deeps">
+      <div class="text">
+        <h3>Deepest ocean points</h3>
+        <p class="count">126 deeps</p>
+        <p class="desc">Ocean trenches, deeps and basins, sized by how deep they go.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="tornadoes.html" data-map="tornadoes">
+      <div class="text">
+        <h3>Tornadoes</h3>
+        <p class="count">166 tornadoes</p>
+        <p class="desc">Recorded tornadoes and tornado outbreaks, sized by deaths where they are known.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="tsunamis.html" data-map="tsunamis">
+      <div class="text">
+        <h3>Tsunamis</h3>
+        <p class="count">30 tsunamis</p>
+        <p class="desc">Tsunamis and the earthquakes that caused them, sized by deaths where they are known.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="volcanoes.html" data-map="volcanoes">
+      <div class="text">
+        <h3>Volcanoes</h3>
+        <p class="count">1,493 volcanoes</p>
+        <p class="desc">The world’s volcanoes, sized by height above sea level.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="group-history">
+    <h2 id="group-history">History</h2>
+    <div class="grid">
+    <a class="map" href="empires.html" data-map="empires">
+      <div class="text">
+        <h3>Empires</h3>
+        <p class="count">17 empires</p>
+        <p class="desc">Empires of history at their capitals, sized by the largest area they covered.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="former-countries.html" data-map="former-countries">
+      <div class="text">
+        <h3>Countries that no longer exist</h3>
+        <p class="count">2,401 former countries</p>
+        <p class="desc">States, kingdoms and republics that no longer exist, at their old capitals.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="battles.html" data-map="battles">
+      <div class="text">
+        <h3>Famous battles</h3>
+        <p class="count">3,849 battles</p>
+        <p class="desc">Battles through history, coloured by era and sized by how widely they are written about.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="world-heritage.html" data-map="world-heritage">
+      <div class="text">
+        <h3>Wonders and monuments</h3>
+        <p class="count">1,624 World Heritage Sites</p>
+        <p class="desc">UNESCO World Heritage Sites: ancient wonders, monuments and natural marvels.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="pyramids.html" data-map="pyramids">
+      <div class="text">
+        <h3>Pyramids</h3>
+        <p class="count">158 pyramids</p>
+        <p class="desc">Pyramids around the world, from Egypt and Sudan to Mexico and China, sized by height.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="group-entertainment">
+    <h2 id="group-entertainment">Entertainment</h2>
+    <div class="grid">
+    <a class="map" href="anime.html" data-map="anime">
+      <div class="text">
+        <h3>Anime settings</h3>
+        <p class="count">189 anime</p>
+        <p class="desc">Anime series and films at the real places where their stories are set.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="theme-parks.html" data-map="theme-parks">
+      <div class="text">
+        <h3>Theme parks</h3>
+        <p class="count">1,509 parks</p>
+        <p class="desc">Theme parks, amusement parks and water parks around the world.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="roller-coasters.html" data-map="roller-coasters">
+      <div class="text">
+        <h3>Roller coasters</h3>
+        <p class="count">1,158 roller coasters</p>
+        <p class="desc">Roller coasters, sized by height and coloured by how they are built.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="music-genres.html" data-map="music-genres">
+      <div class="text">
+        <h3>Music genres</h3>
+        <p class="count">1,326 genres</p>
+        <p class="desc">Music genres where they were born, from jazz and reggae to K-pop.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="board-games.html" data-map="board-games">
+      <div class="text">
+        <h3>Board games</h3>
+        <p class="count">82 board games</p>
+        <p class="desc">Board games where they come from, from chess and Go to modern hits.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="radio.html" data-map="radio">
+      <div class="text">
+        <h3>Radio stations</h3>
+        <p class="count">5,000 stations</p>
+        <p class="desc">Radio stations around the world, coloured by genre and sized by listens in the last 24 hours.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="group-sports">
+    <h2 id="group-sports">Sports</h2>
+    <div class="grid">
+    <a class="map" href="football-clubs.html" data-map="football-clubs">
+      <div class="text">
+        <h3>Football clubs</h3>
+        <p class="count">1,559 clubs</p>
+        <p class="desc">Football clubs at their home grounds, sized by how widely they are covered on Wikipedia.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="marathons.html" data-map="marathons">
+      <div class="text">
+        <h3>Marathons</h3>
+        <p class="count">193 marathons</p>
+        <p class="desc">City marathons around the world, sized by number of runners where it is known.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="ski-resorts.html" data-map="ski-resorts">
+      <div class="text">
+        <h3>Ski resorts</h3>
+        <p class="count">1,324 ski resorts</p>
+        <p class="desc">Ski resorts, sized by their highest point where it is known.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="chess-grandmasters.html" data-map="chess-grandmasters">
+      <div class="text">
+        <h3>Chess grandmasters</h3>
+        <p class="count">1,963 grandmasters</p>
+        <p class="desc">Chess grandmasters at their birthplaces, sized by their highest recorded Elo rating.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="group-money-and-things">
+    <h2 id="group-money-and-things">Money and things</h2>
+    <div class="grid">
+    <a class="map" href="mines.html" data-map="mines">
+      <div class="text">
+        <h3>Gold, diamond and lithium mines</h3>
+        <p class="count">69 mines</p>
+        <p class="desc">Gold, diamond and lithium mines, coloured by what they produce.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="car-brands.html" data-map="car-brands">
+      <div class="text">
+        <h3>Car brands</h3>
+        <p class="count">1,238 car brands</p>
+        <p class="desc">Car makers and car brands at their headquarters, coloured by continent.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    <a class="map" href="bigmac.html" data-map="bigmac">
+      <div class="text">
+        <h3>Big Mac prices</h3>
+        <p class="count">54 countries</p>
+        <p class="desc">What a Big Mac costs around the world, in US dollars: The Economist’s Big Mac index.</p>
+        <span class="open">Open the map</span>
+      </div>
+    </a>
+    </div>
+  </section>
   </nav>
   <footer>
-    <p class="lists">Browse as lists: <a href="/companies/list">Companies</a> · <a href="/movies/list">Movies</a> · <a href="/people/list">Billionaires</a> · <a href="/live-earth/list">Day and night + ISS</a></p>
+    <p class="lists">Browse as lists: <a href="/companies/list">Companies</a> · <a href="/movies/list">Movies</a> · <a href="/people/list">Billionaires</a> · <a href="/live-earth/list">Day and night + ISS</a> · <a href="/youtubers/list">YouTubers</a> · <a href="/nobel/list">Nobel laureates</a> · <a href="/museums/list">Museums</a> · <a href="/castles/list">Castles &amp; palaces</a> · <a href="/skyscrapers/list">Skyscrapers</a> · <a href="/stadiums/list">Stadiums</a> · <a href="/statues/list">Statues</a> · <a href="/universities/list">Universities</a> · <a href="/observatories/list">Observatories</a> · <a href="/mountains/list">Mountains</a> · <a href="/lakes/list">Lakes</a> · <a href="/craters/list">Impact craters</a> · <a href="/space-agencies/list">Space agencies</a> · <a href="/endangered/list">Endangered species</a> · <a href="/extinct/list">Extinct animals</a> · <a href="/dog-breeds/list">Dog breeds</a> · <a href="/cat-breeds/list">Cat breeds</a> · <a href="/trees/list">Remarkable trees</a> · <a href="/waterfalls/list">Waterfalls</a> · <a href="/caves/list">Caves</a> · <a href="/ocean-deeps/list">Deepest ocean points</a> · <a href="/tornadoes/list">Tornadoes</a> · <a href="/tsunamis/list">Tsunamis</a> · <a href="/volcanoes/list">Volcanoes</a> · <a href="/empires/list">Empires</a> · <a href="/former-countries/list">Countries that no longer exist</a> · <a href="/battles/list">Famous battles</a> · <a href="/world-heritage/list">Wonders and monuments</a> · <a href="/pyramids/list">Pyramids</a> · <a href="/anime/list">Anime settings</a> · <a href="/theme-parks/list">Theme parks</a> · <a href="/roller-coasters/list">Roller coasters</a> · <a href="/music-genres/list">Music genres</a> · <a href="/board-games/list">Board games</a> · <a href="/football-clubs/list">Football clubs</a> · <a href="/marathons/list">Marathons</a> · <a href="/ski-resorts/list">Ski resorts</a> · <a href="/chess-grandmasters/list">Chess grandmasters</a> · <a href="/mines/list">Gold, diamond and lithium mines</a> · <a href="/car-brands/list">Car brands</a> · <a href="/whales/list">Whale sightings</a> · <a href="/bigmac/list">Big Mac prices</a> · <a href="/radio/list">Radio stations</a></p>
     <p>Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth · <a href="/privacy">Privacy</a></p>
   </footer>
 </main>
@@ -96,7 +495,7 @@
 </script>
 <!-- The maps and their types, for the search box. -->
 <script type="application/json" id="home-data">
-{"maps":[{"key":"companies","name":"Companies","noun":"companies","count":17032,"types":[{"key":"tech","short":"Tech","name":"Technology","color":"#22d3ee","n":1757},{"key":"finance","short":"Finance","name":"Finance","color":"#facc15","n":1794},{"key":"health","short":"Health","name":"Healthcare","color":"#f43f5e","n":548},{"key":"energy","short":"Energy & oil","name":"Energy, oil and utilities","color":"#f97316","n":788},{"key":"consumer","short":"Retail & consumer","name":"Consumer goods and retail","color":"#d946ef","n":1583},{"key":"industrial","short":"Industrial","name":"Industrial and manufacturing","color":"#2dd4bf","n":1624},{"key":"auto","short":"Auto & transport","name":"Automotive and transport","color":"#e2e8f0","n":1710},{"key":"media","short":"Media & telecom","name":"Media and telecom","color":"#6366f1","n":1529},{"key":"food","short":"Food & agri","name":"Food and agriculture","color":"#84cc16","n":1103},{"key":"materials","short":"Materials","name":"Materials and construction","color":"#c08457","n":1464},{"key":"other","short":"Other","name":"Other","color":"#94a3b8","n":3132}]},{"key":"movies","name":"Movies","noun":"films","count":37326,"types":[{"key":"action","short":"Action & adventure","name":"Action and adventure","color":"#f97316","n":5055},{"key":"comedy","short":"Comedy","name":"Comedy","color":"#facc15","n":4288},{"key":"drama","short":"Drama","name":"Drama","color":"#6366f1","n":7075},{"key":"crime","short":"Crime & thriller","name":"Crime and thriller","color":"#f43f5e","n":3401},{"key":"horror","short":"Horror","name":"Horror","color":"#84cc16","n":3233},{"key":"scifi","short":"Sci-fi & fantasy","name":"Science fiction and fantasy","color":"#22d3ee","n":2692},{"key":"animation","short":"Animation & family","name":"Animation and family","color":"#d946ef","n":1710},{"key":"romance","short":"Romance","name":"Romance","color":"#f9a8d4","n":4031},{"key":"war","short":"History & war","name":"History, war and biography","color":"#c08457","n":3148},{"key":"music","short":"Music & musical","name":"Music and musicals","color":"#e2e8f0","n":659},{"key":"documentary","short":"Documentary","name":"Documentary","color":"#2dd4bf","n":1060},{"key":"other","short":"Other","name":"Other","color":"#94a3b8","n":974}]},{"key":"people","name":"Billionaires","noun":"billionaires","count":773,"types":[{"key":"tech","short":"Tech","name":"Technology","color":"#22d3ee","n":76},{"key":"finance","short":"Finance & investing","name":"Finance and investing","color":"#facc15","n":119},{"key":"consumer","short":"Retail & consumer","name":"Retail, fashion and consumer goods","color":"#d946ef","n":75},{"key":"industry","short":"Industry & energy","name":"Industry, energy and mining","color":"#f97316","n":65},{"key":"media","short":"Media & entertainment","name":"Media and entertainment","color":"#6366f1","n":53},{"key":"sports","short":"Sports","name":"Sports","color":"#84cc16","n":14},{"key":"realestate","short":"Real estate","name":"Real estate and construction","color":"#c08457","n":34},{"key":"health","short":"Healthcare","name":"Healthcare and pharma","color":"#f43f5e","n":7},{"key":"politics","short":"Politics & royalty","name":"Politics and royalty","color":"#e2e8f0","n":4},{"key":"other","short":"Other","name":"Other business","color":"#94a3b8","n":326}]},{"key":"live-earth","name":"Day and night + ISS","noun":"capitals","count":12,"types":[{"key":"capital","short":"Capitals","name":"Capital city","color":"#fde68a","n":12}]}]}
+{"maps":[{"key":"companies","name":"Companies","noun":"companies","group":"People & business","count":17032,"types":[{"key":"tech","short":"Tech","name":"Technology","color":"#22d3ee","n":1757},{"key":"finance","short":"Finance","name":"Finance","color":"#facc15","n":1794},{"key":"health","short":"Health","name":"Healthcare","color":"#f43f5e","n":548},{"key":"energy","short":"Energy & oil","name":"Energy, oil and utilities","color":"#f97316","n":788},{"key":"consumer","short":"Retail & consumer","name":"Consumer goods and retail","color":"#d946ef","n":1583},{"key":"industrial","short":"Industrial","name":"Industrial and manufacturing","color":"#2dd4bf","n":1624},{"key":"auto","short":"Auto & transport","name":"Automotive and transport","color":"#e2e8f0","n":1710},{"key":"media","short":"Media & telecom","name":"Media and telecom","color":"#6366f1","n":1529},{"key":"food","short":"Food & agri","name":"Food and agriculture","color":"#84cc16","n":1103},{"key":"materials","short":"Materials","name":"Materials and construction","color":"#c08457","n":1464},{"key":"other","short":"Other","name":"Other","color":"#94a3b8","n":3132}]},{"key":"movies","name":"Movies","noun":"films","group":"Culture","count":37326,"types":[{"key":"action","short":"Action & adventure","name":"Action and adventure","color":"#f97316","n":5055},{"key":"comedy","short":"Comedy","name":"Comedy","color":"#facc15","n":4288},{"key":"drama","short":"Drama","name":"Drama","color":"#6366f1","n":7075},{"key":"crime","short":"Crime & thriller","name":"Crime and thriller","color":"#f43f5e","n":3401},{"key":"horror","short":"Horror","name":"Horror","color":"#84cc16","n":3233},{"key":"scifi","short":"Sci-fi & fantasy","name":"Science fiction and fantasy","color":"#22d3ee","n":2692},{"key":"animation","short":"Animation & family","name":"Animation and family","color":"#d946ef","n":1710},{"key":"romance","short":"Romance","name":"Romance","color":"#f9a8d4","n":4031},{"key":"war","short":"History & war","name":"History, war and biography","color":"#c08457","n":3148},{"key":"music","short":"Music & musical","name":"Music and musicals","color":"#e2e8f0","n":659},{"key":"documentary","short":"Documentary","name":"Documentary","color":"#2dd4bf","n":1060},{"key":"other","short":"Other","name":"Other","color":"#94a3b8","n":974}]},{"key":"people","name":"Billionaires","noun":"billionaires","group":"People & business","count":773,"types":[{"key":"tech","short":"Tech","name":"Technology","color":"#22d3ee","n":76},{"key":"finance","short":"Finance & investing","name":"Finance and investing","color":"#facc15","n":119},{"key":"consumer","short":"Retail & consumer","name":"Retail, fashion and consumer goods","color":"#d946ef","n":75},{"key":"industry","short":"Industry & energy","name":"Industry, energy and mining","color":"#f97316","n":65},{"key":"media","short":"Media & entertainment","name":"Media and entertainment","color":"#6366f1","n":53},{"key":"sports","short":"Sports","name":"Sports","color":"#84cc16","n":14},{"key":"realestate","short":"Real estate","name":"Real estate and construction","color":"#c08457","n":34},{"key":"health","short":"Healthcare","name":"Healthcare and pharma","color":"#f43f5e","n":7},{"key":"politics","short":"Politics & royalty","name":"Politics and royalty","color":"#e2e8f0","n":4},{"key":"other","short":"Other","name":"Other business","color":"#94a3b8","n":326}]},{"key":"live-earth","name":"Day and night + ISS","noun":"capitals","group":"Space","count":12,"types":[{"key":"capital","short":"Capitals","name":"Capital city","color":"#fde68a","n":12}]},{"key":"youtubers","name":"YouTubers","noun":"YouTubers","group":"People & business","count":3824,"types":[{"key":"africa","short":"Africa","name":"Africa","color":"#f97316","n":168},{"key":"asia","short":"Asia","name":"Asia","color":"#f43f5e","n":915},{"key":"europe","short":"Europe","name":"Europe","color":"#22d3ee","n":989},{"key":"namerica","short":"North America","name":"North America","color":"#facc15","n":1380},{"key":"samerica","short":"South America","name":"South America","color":"#84cc16","n":327},{"key":"oceania","short":"Oceania","name":"Oceania","color":"#d946ef","n":45}]},{"key":"nobel","name":"Nobel laureates","noun":"laureates","group":"People & business","count":999,"types":[{"key":"physics","short":"Physics","name":"Physics","color":"#22d3ee","n":230},{"key":"chemistry","short":"Chemistry","name":"Chemistry","color":"#84cc16","n":199},{"key":"medicine","short":"Medicine","name":"Physiology or Medicine","color":"#f43f5e","n":235},{"key":"literature","short":"Literature","name":"Literature","color":"#d946ef","n":122},{"key":"peace","short":"Peace","name":"Peace","color":"#facc15","n":112},{"key":"economics","short":"Economics","name":"Economic Sciences","color":"#f97316","n":101}]},{"key":"museums","name":"Museums","noun":"museums","group":"Culture","count":4679,"types":[{"key":"art","short":"Art","name":"Art museums","color":"#d946ef","n":1999},{"key":"nature","short":"Natural history","name":"Natural history","color":"#84cc16","n":205},{"key":"science","short":"Science & tech","name":"Science and technology","color":"#22d3ee","n":266},{"key":"military","short":"Military","name":"Military","color":"#f97316","n":63},{"key":"openair","short":"Open-air","name":"Open-air museums","color":"#2dd4bf","n":32},{"key":"history","short":"History & archaeology","name":"History and archaeology","color":"#c08457","n":631},{"key":"other","short":"Other","name":"Other museums","color":"#94a3b8","n":1483}]},{"key":"castles","name":"Castles & palaces","noun":"castles and palaces","group":"Places","count":7482,"types":[{"key":"early","short":"Before 1000","name":"Before 1000","color":"#e2e8f0","n":136},{"key":"c11","short":"1000–1199","name":"11th–12th century","color":"#6366f1","n":779},{"key":"c13","short":"1200s","name":"13th century","color":"#22d3ee","n":783},{"key":"c14","short":"1300s","name":"14th century","color":"#2dd4bf","n":727},{"key":"c15","short":"1400s","name":"15th century","color":"#84cc16","n":577},{"key":"c16","short":"1500s","name":"16th century","color":"#facc15","n":673},{"key":"c17","short":"1600s","name":"17th century","color":"#f97316","n":702},{"key":"c18","short":"1700s","name":"18th century","color":"#f43f5e","n":971},{"key":"c19","short":"1800 or later","name":"19th century or later","color":"#d946ef","n":2134}]},{"key":"skyscrapers","name":"Skyscrapers","noun":"skyscrapers","group":"Places","count":1255,"types":[{"key":"office","short":"Office","name":"Office","color":"#22d3ee","n":137},{"key":"residential","short":"Residential","name":"Residential","color":"#84cc16","n":136},{"key":"hotel","short":"Hotel","name":"Hotel","color":"#facc15","n":73},{"key":"mixed","short":"Mixed use","name":"Mixed use","color":"#d946ef","n":23},{"key":"other","short":"Other","name":"Other or not recorded","color":"#94a3b8","n":886}]},{"key":"stadiums","name":"Stadiums","noun":"stadiums","group":"Places","count":4752,"types":[{"key":"football","short":"Football","name":"Football (soccer)","color":"#84cc16","n":2055},{"key":"american","short":"American football","name":"American football","color":"#f97316","n":177},{"key":"baseball","short":"Baseball","name":"Baseball","color":"#f43f5e","n":134},{"key":"cricket","short":"Cricket","name":"Cricket","color":"#facc15","n":25},{"key":"rugby","short":"Rugby","name":"Rugby","color":"#c08457","n":111},{"key":"athletics","short":"Athletics","name":"Athletics","color":"#22d3ee","n":44},{"key":"indoor","short":"Hockey & basketball","name":"Ice hockey and basketball","color":"#6366f1","n":28},{"key":"aussie","short":"Aussie rules & Gaelic","name":"Australian rules and Gaelic football","color":"#2dd4bf","n":3},{"key":"multi","short":"Several sports","name":"Several sports","color":"#e2e8f0","n":319},{"key":"other","short":"Other","name":"Other or not recorded","color":"#94a3b8","n":1856}]},{"key":"statues","name":"Statues","noun":"statues","group":"Places","count":390,"types":[{"key":"africa","short":"Africa","name":"Africa","color":"#f97316","n":11},{"key":"asia","short":"Asia","name":"Asia","color":"#f43f5e","n":162},{"key":"europe","short":"Europe","name":"Europe","color":"#22d3ee","n":154},{"key":"namerica","short":"North America","name":"North America","color":"#facc15","n":34},{"key":"samerica","short":"South America","name":"South America","color":"#84cc16","n":24},{"key":"oceania","short":"Oceania","name":"Oceania","color":"#d946ef","n":5}]},{"key":"universities","name":"Universities","noun":"universities","group":"Science","count":3204,"types":[{"key":"public","short":"Public","name":"Public","color":"#22d3ee","n":1069},{"key":"private","short":"Private","name":"Private","color":"#f97316","n":592},{"key":"other","short":"Not recorded","name":"Not recorded","color":"#94a3b8","n":1543}]},{"key":"observatories","name":"Observatories","noun":"observatories and telescopes","group":"Science","count":1335,"types":[{"key":"radio","short":"Radio","name":"Radio telescopes and observatories","color":"#f43f5e","n":187},{"key":"solar","short":"Solar","name":"Solar observatories","color":"#facc15","n":7},{"key":"optical","short":"Optical telescopes","name":"Optical telescopes","color":"#22d3ee","n":124},{"key":"other","short":"Observatories","name":"Observatories","color":"#a78bfa","n":1017}]},{"key":"mountains","name":"Mountains","noun":"mountains","group":"Nature","count":20000,"types":[{"key":"himalaya","short":"Himalayas","name":"Himalayas","color":"#f43f5e","n":323},{"key":"karakoram","short":"Karakoram","name":"Karakoram","color":"#f97316","n":126},{"key":"hindukush","short":"Hindu Kush & Pamir","name":"Hindu Kush and Pamir","color":"#facc15","n":324},{"key":"tibet","short":"Kunlun & Hengduan","name":"Kunlun and Hengduan","color":"#d946ef","n":36},{"key":"caucasus","short":"Caucasus","name":"Caucasus","color":"#6366f1","n":288},{"key":"alps","short":"Alps & Pyrenees","name":"Alps and Pyrenees","color":"#22d3ee","n":4081},{"key":"andes","short":"Andes","name":"Andes","color":"#84cc16","n":2787},{"key":"rockies","short":"Rockies & Cascades","name":"Rockies, Cascades and Coast Mountains","color":"#2dd4bf","n":1241},{"key":"alaska","short":"Alaska & St Elias","name":"Alaska Range and Saint Elias","color":"#e2e8f0","n":86},{"key":"other","short":"Other ranges","name":"Other ranges","color":"#94a3b8","n":10708}]},{"key":"lakes","name":"Lakes","noun":"lakes","group":"Nature","count":3539,"types":[{"key":"africa","short":"Africa","name":"Africa","color":"#f97316","n":179},{"key":"asia","short":"Asia","name":"Asia","color":"#f43f5e","n":497},{"key":"europe","short":"Europe","name":"Europe","color":"#22d3ee","n":1443},{"key":"namerica","short":"North America","name":"North America","color":"#facc15","n":1169},{"key":"samerica","short":"South America","name":"South America","color":"#84cc16","n":156},{"key":"oceania","short":"Oceania","name":"Oceania","color":"#d946ef","n":86},{"key":"antarctica","short":"Antarctica","name":"Antarctica","color":"#e2e8f0","n":9}]},{"key":"craters","name":"Impact craters","noun":"craters","group":"Space","count":200,"types":[{"key":"giant","short":"50 km +","name":"50 km or more across","color":"#22d3ee","n":9},{"key":"large","short":"10–50 km","name":"10–50 km across","color":"#facc15","n":24},{"key":"medium","short":"1–10 km","name":"1–10 km across","color":"#f97316","n":19},{"key":"small","short":"Under 1 km","name":"Under 1 km across","color":"#d946ef","n":11},{"key":"unknown","short":"Unknown","name":"Size not known","color":"#94a3b8","n":137}]},{"key":"space-agencies","name":"Space agencies","noun":"space agencies","group":"Space","count":68,"types":[{"key":"intl","short":"International","name":"International","color":"#22d3ee","n":6},{"key":"national","short":"National","name":"National","color":"#facc15","n":62}]},{"key":"endangered","name":"Endangered species","noun":"species","group":"Nature","count":1202,"types":[{"key":"mammal","short":"Mammals","name":"Mammals","color":"#22d3ee","n":83},{"key":"bird","short":"Birds","name":"Birds","color":"#facc15","n":123},{"key":"reptile","short":"Reptiles","name":"Reptiles","color":"#f97316","n":138},{"key":"amphibian","short":"Amphibians","name":"Amphibians","color":"#d946ef","n":258},{"key":"fish","short":"Fish","name":"Fish","color":"#84cc16","n":98},{"key":"insect","short":"Invertebrates","name":"Insects and other invertebrates","color":"#6366f1","n":44},{"key":"plant","short":"Plants & fungi","name":"Plants and fungi","color":"#f43f5e","n":412},{"key":"other","short":"Other","name":"Other life","color":"#94a3b8","n":46}]},{"key":"extinct","name":"Extinct animals","noun":"species","group":"Nature","count":170,"types":[{"key":"mammal","short":"Mammals","name":"Mammals","color":"#22d3ee","n":26},{"key":"bird","short":"Birds","name":"Birds","color":"#facc15","n":72},{"key":"reptile","short":"Reptiles","name":"Reptiles","color":"#f97316","n":12},{"key":"amphibian","short":"Amphibians","name":"Amphibians","color":"#d946ef","n":8},{"key":"fish","short":"Fish","name":"Fish","color":"#84cc16","n":4},{"key":"insect","short":"Invertebrates","name":"Insects and other invertebrates","color":"#6366f1","n":12},{"key":"plant","short":"Plants & fungi","name":"Plants and fungi","color":"#f43f5e","n":32},{"key":"other","short":"Other","name":"Other life","color":"#94a3b8","n":4}]},{"key":"dog-breeds","name":"Dog breeds","noun":"dog breeds","group":"Nature","count":546,"types":[{"key":"other","short":"Other","name":"Other or unknown","color":"#94a3b8","n":546}]},{"key":"cat-breeds","name":"Cat breeds","noun":"cat breeds","group":"Nature","count":87,"types":[{"key":"other","short":"Other","name":"Other or unknown","color":"#94a3b8","n":87}]},{"key":"trees","name":"Remarkable trees","noun":"trees","group":"Nature","count":2875,"types":[{"key":"oak","short":"Oaks","name":"Oaks","color":"#22d3ee","n":330},{"key":"conifer","short":"Conifers","name":"Conifers (yew, pine, sequoia, cedar…)","color":"#facc15","n":244},{"key":"lime","short":"Limes","name":"Limes and lindens","color":"#f97316","n":129},{"key":"olive","short":"Olives & figs","name":"Olives and figs","color":"#d946ef","n":31},{"key":"baobab","short":"Baobabs","name":"Baobabs","color":"#84cc16","n":9},{"key":"other","short":"Other","name":"Other trees","color":"#94a3b8","n":2132}]},{"key":"waterfalls","name":"Waterfalls","noun":"waterfalls","group":"Extreme Earth","count":3100,"types":[{"key":"huge","short":"500 m +","name":"500 m or higher","color":"#22d3ee","n":35},{"key":"tall","short":"200–500 m","name":"200–500 m","color":"#facc15","n":56},{"key":"mid","short":"50–200 m","name":"50–200 m","color":"#f97316","n":193},{"key":"low","short":"Under 50 m","name":"Under 50 m","color":"#d946ef","n":326},{"key":"unknown","short":"Unknown","name":"Height not known","color":"#94a3b8","n":2490}]},{"key":"caves","name":"Caves","noun":"caves","group":"Extreme Earth","count":1954,"types":[{"key":"deep","short":"1,000 m +","name":"1,000 m deep or more","color":"#22d3ee","n":5},{"key":"mid","short":"200–1,000 m","name":"200–1,000 m deep","color":"#facc15","n":7},{"key":"shallow","short":"Under 200 m","name":"Under 200 m deep","color":"#f97316","n":47},{"key":"unknown","short":"Unknown","name":"Depth not known","color":"#94a3b8","n":1895}]},{"key":"ocean-deeps","name":"Deepest ocean points","noun":"deeps","group":"Extreme Earth","count":126,"types":[{"key":"trench","short":"Trenches","name":"Trenches","color":"#22d3ee","n":45},{"key":"deep","short":"Deeps & plains","name":"Deeps and abyssal plains","color":"#facc15","n":14},{"key":"canyon","short":"Canyons","name":"Submarine canyons","color":"#f97316","n":67}]},{"key":"tornadoes","name":"Tornadoes","noun":"tornadoes","group":"Extreme Earth","count":166,"types":[{"key":"outbreak","short":"Outbreaks","name":"Tornado outbreaks","color":"#22d3ee","n":43},{"key":"tornado","short":"Tornadoes","name":"Single tornadoes","color":"#facc15","n":123}]},{"key":"tsunamis","name":"Tsunamis","noun":"tsunamis","group":"Extreme Earth","count":30,"types":[{"key":"tsunami","short":"Tsunamis","name":"Tsunamis","color":"#22d3ee","n":23},{"key":"quake","short":"Earthquakes","name":"Earthquakes that caused a tsunami","color":"#facc15","n":7}]},{"key":"volcanoes","name":"Volcanoes","noun":"volcanoes","group":"Extreme Earth","count":1493,"types":[{"key":"strato","short":"Stratovolcanoes","name":"Stratovolcanoes","color":"#22d3ee","n":374},{"key":"shield","short":"Shield","name":"Shield volcanoes","color":"#facc15","n":90},{"key":"caldera","short":"Calderas","name":"Calderas","color":"#f97316","n":22},{"key":"submarine","short":"Submarine","name":"Submarine volcanoes","color":"#d946ef","n":48},{"key":"field","short":"Fields & cones","name":"Volcanic fields and cones","color":"#84cc16","n":118},{"key":"other","short":"Other","name":"Other volcanoes","color":"#94a3b8","n":841}]},{"key":"empires","name":"Empires","noun":"empires","group":"History","count":17,"types":[{"key":"ancient","short":"Ancient","name":"Ancient (before 500)","color":"#22d3ee","n":4},{"key":"medieval","short":"Medieval","name":"Medieval (500–1499)","color":"#facc15","n":2},{"key":"early","short":"Early modern","name":"Early modern (1500–1799)","color":"#f97316","n":2},{"key":"c19","short":"1800s","name":"19th century","color":"#d946ef","n":4},{"key":"c20","short":"1900s +","name":"20th century and later","color":"#84cc16","n":4},{"key":"unknown","short":"Unknown","name":"Date unknown","color":"#94a3b8","n":1}]},{"key":"former-countries","name":"Countries that no longer exist","noun":"former countries","group":"History","count":2401,"types":[{"key":"ancient","short":"Ancient","name":"Ancient (before 500)","color":"#22d3ee","n":200},{"key":"medieval","short":"Medieval","name":"Medieval (500–1499)","color":"#facc15","n":535},{"key":"early","short":"Early modern","name":"Early modern (1500–1799)","color":"#f97316","n":354},{"key":"c19","short":"1800s","name":"19th century","color":"#d946ef","n":434},{"key":"c20","short":"1900s +","name":"20th century and later","color":"#84cc16","n":875},{"key":"unknown","short":"Unknown","name":"Date unknown","color":"#94a3b8","n":3}]},{"key":"battles","name":"Famous battles","noun":"battles","group":"History","count":3849,"types":[{"key":"ancient","short":"Ancient","name":"Ancient (before 500)","color":"#22d3ee","n":406},{"key":"medieval","short":"Medieval","name":"Medieval (500–1499)","color":"#facc15","n":749},{"key":"early","short":"Early modern","name":"Early modern (1500–1799)","color":"#f97316","n":817},{"key":"c19","short":"1800s","name":"19th century","color":"#d946ef","n":680},{"key":"c20","short":"1900s +","name":"20th century and later","color":"#84cc16","n":1179},{"key":"unknown","short":"Unknown","name":"Date unknown","color":"#94a3b8","n":18}]},{"key":"world-heritage","name":"Wonders and monuments","noun":"World Heritage Sites","group":"History","count":1624,"types":[{"key":"mixed","short":"Mixed","name":"Cultural and natural","color":"#22d3ee","n":37},{"key":"natural","short":"Natural","name":"Natural","color":"#facc15","n":239},{"key":"cultural","short":"Cultural","name":"Cultural","color":"#f97316","n":951},{"key":"other","short":"Other","name":"Not recorded","color":"#94a3b8","n":397}]},{"key":"pyramids","name":"Pyramids","noun":"pyramids","group":"History","count":158,"types":[{"key":"egypt","short":"Egypt","name":"Egyptian","color":"#22d3ee","n":81},{"key":"nubia","short":"Nubia","name":"Nubian (Sudan)","color":"#facc15","n":1},{"key":"meso","short":"Americas","name":"Mesoamerican and Andean","color":"#f97316","n":24},{"key":"other","short":"Other","name":"Other","color":"#94a3b8","n":52}]},{"key":"anime","name":"Anime settings","noun":"anime","group":"Entertainment","count":189,"types":[{"key":"film","short":"Films","name":"Anime films","color":"#22d3ee","n":141},{"key":"series","short":"Series","name":"Anime series","color":"#facc15","n":48}]},{"key":"theme-parks","name":"Theme parks","noun":"parks","group":"Entertainment","count":1509,"types":[{"key":"theme","short":"Theme parks","name":"Theme parks","color":"#22d3ee","n":431},{"key":"water","short":"Water parks","name":"Water parks","color":"#facc15","n":225},{"key":"amusement","short":"Amusement parks","name":"Amusement parks","color":"#f97316","n":776},{"key":"other","short":"Other","name":"Other","color":"#94a3b8","n":77}]},{"key":"roller-coasters","name":"Roller coasters","noun":"roller coasters","group":"Entertainment","count":1158,"types":[{"key":"steel","short":"Steel","name":"Steel roller coasters","color":"#22d3ee","n":760},{"key":"wood","short":"Wooden","name":"Wooden roller coasters","color":"#facc15","n":213},{"key":"launched","short":"Launched","name":"Launched roller coasters","color":"#f97316","n":13},{"key":"inverted","short":"Inverted & flying","name":"Inverted and flying","color":"#d946ef","n":15},{"key":"other","short":"Other","name":"Other roller coasters","color":"#94a3b8","n":157}]},{"key":"music-genres","name":"Music genres","noun":"genres","group":"Entertainment","count":1326,"types":[{"key":"rock","short":"Rock & metal","name":"Rock and metal","color":"#22d3ee","n":282},{"key":"electronic","short":"Electronic","name":"Electronic and dance","color":"#facc15","n":306},{"key":"hiphop","short":"Hip hop & soul","name":"Hip hop, R&B and soul","color":"#f97316","n":92},{"key":"jazz","short":"Jazz & blues","name":"Jazz and blues","color":"#d946ef","n":69},{"key":"pop","short":"Pop","name":"Pop","color":"#84cc16","n":87},{"key":"folk","short":"Folk & traditional","name":"Folk and traditional","color":"#6366f1","n":186},{"key":"classical","short":"Classical","name":"Classical and art music","color":"#f43f5e","n":52},{"key":"other","short":"Other","name":"Other genres","color":"#94a3b8","n":252}]},{"key":"board-games","name":"Board games","noun":"board games","group":"Entertainment","count":82,"types":[{"key":"abstract","short":"Abstract strategy","name":"Abstract strategy (chess, Go…)","color":"#22d3ee","n":26},{"key":"eurogame","short":"Strategy","name":"Strategy and eurogames","color":"#f97316","n":12},{"key":"party","short":"Party & family","name":"Party, word and family games","color":"#d946ef","n":2},{"key":"other","short":"Other","name":"Other board games","color":"#94a3b8","n":42}]},{"key":"football-clubs","name":"Football clubs","noun":"clubs","group":"Sports","count":1559,"types":[{"key":"other","short":"Other","name":"Other or unknown","color":"#94a3b8","n":1559}]},{"key":"marathons","name":"Marathons","noun":"marathons","group":"Sports","count":193,"types":[{"key":"other","short":"Other","name":"Other or unknown","color":"#94a3b8","n":193}]},{"key":"ski-resorts","name":"Ski resorts","noun":"ski resorts","group":"Sports","count":1324,"types":[{"key":"other","short":"Other","name":"Other or unknown","color":"#94a3b8","n":1324}]},{"key":"chess-grandmasters","name":"Chess grandmasters","noun":"grandmasters","group":"Sports","count":1963,"types":[{"key":"other","short":"Other","name":"Other or unknown","color":"#94a3b8","n":1963}]},{"key":"mines","name":"Gold, diamond and lithium mines","noun":"mines","group":"Money and things","count":69,"types":[{"key":"diamond","short":"Diamonds","name":"Diamonds","color":"#facc15","n":61},{"key":"gold","short":"Gold","name":"Gold","color":"#f97316","n":8}]},{"key":"car-brands","name":"Car brands","noun":"car brands","group":"Money and things","count":1238,"types":[{"key":"other","short":"Other","name":"Other or unknown","color":"#94a3b8","n":1238}]},{"key":"whales","name":"Whale sightings","noun":"sightings","group":"Nature","count":2967,"types":[{"key":"baleen","short":"Baleen","name":"Baleen whales","color":"#22d3ee","n":1608},{"key":"sperm","short":"Sperm","name":"Sperm whales","color":"#facc15","n":101},{"key":"dolphin","short":"Dolphins","name":"Dolphins and killer whales","color":"#f97316","n":840},{"key":"porpoise","short":"Porpoises","name":"Porpoises","color":"#d946ef","n":355},{"key":"beaked","short":"Beaked","name":"Beaked whales","color":"#84cc16","n":14},{"key":"other","short":"Other","name":"River dolphins and others","color":"#94a3b8","n":49}]},{"key":"bigmac","name":"Big Mac prices","noun":"countries","group":"Money and things","count":54,"types":[{"key":"over6","short":"US$6+","name":"US$6 or more","color":"#f43f5e","n":14},{"key":"5to6","short":"US$5–6","name":"US$5 to US$6","color":"#f97316","n":13},{"key":"4to5","short":"US$4–5","name":"US$4 to US$5","color":"#facc15","n":11},{"key":"3to4","short":"US$3–4","name":"US$3 to US$4","color":"#84cc16","n":10},{"key":"under3","short":"\u003cUS$3","name":"Under US$3","color":"#22d3ee","n":6}]},{"key":"radio","name":"Radio stations","noun":"stations","group":"Entertainment","count":5000,"types":[{"key":"news","short":"News","name":"News / talk","color":"#22d3ee","n":708},{"key":"pop","short":"Pop","name":"Pop / hits / top 40","color":"#facc15","n":1105},{"key":"rock","short":"Rock","name":"Rock / metal / alternative","color":"#f97316","n":264},{"key":"dance","short":"Dance","name":"Dance / electronic / house / techno","color":"#d946ef","n":320},{"key":"classical","short":"Classical","name":"Classical / jazz","color":"#6366f1","n":142},{"key":"religious","short":"Religious","name":"Religious / christian / gospel / islam","color":"#84cc16","n":136},{"key":"folk","short":"Folk","name":"Folk / country / traditional / regional","color":"#c08457","n":230},{"key":"other","short":"Other","name":"Other","color":"#94a3b8","n":2095}]}]}
 </script>
 <script>(()=>{var I="This spot is available: sponsor World Maps";function A(t,e){if(typeof t!="string")return null;try{let n=new URL(t);return n.protocol==="https:"||!e&&n.protocol==="http:"?n.href:null}catch{return null}}function R(t){return typeof t=="string"&&/^mailto:[^\s@<>"]+@[^\s@<>"]+$/i.test(t.trim())?t.trim():A(t,!0)}function p(t,e,n){let r=document.createElement(t);return e&&(r.className=e),n!=null&&(r.textContent=n),r}function F(){let t=new Date;return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`}function $(t,e){let r=(Array.isArray(t?.schedule)?t.schedule:[]).find(o=>o&&(!o.map||o.map===e)&&o.date===F()&&typeof o.name=="string"&&o.name.trim());return r?{entry:r,name:r.name.trim().slice(0,80),tagline:typeof r.tagline=="string"?r.tagline.trim().slice(0,140):"",url:A(r.website,!0)}:null}function N(t,e,n,r,o,i){e.replaceChildren();let d=(l,s,f)=>{let a=p("a","sp-btn",l);return a.href=s,a.target="_blank",a.rel=f?"sponsored noopener noreferrer":"noopener noreferrer",a};if(o){t.classList.add("active"),e.append(p("strong","sp-name",o.name)),o.tagline&&e.append(p("span","sp-tag",o.tagline));let l=p("div","sp-btns");if(i){let s=p("button","sp-btn","Show on map");s.type="button",s.addEventListener("click",i),l.append(s)}o.url&&l.append(d("Visit \u2197",o.url,!0)),l.childElementCount&&e.append(l)}else{t.classList.add("vacant");let l=n?.contact||{},s=l.texts?.[r]??l.text;e.append(p("span","sp-tag",typeof s=="string"&&s.trim()?s.trim().slice(0,140):I));let f=R(l.url),a=p("div","sp-btns");if(f){let c=d("Contact us",f,!1);f.startsWith("mailto:")&&(c.removeAttribute("target"),c.removeAttribute("rel")),a.append(c)}else{let c=p("button","sp-btn","Contact us");c.type="button",c.disabled=!0,c.title="No contact address set yet",a.append(c)}e.append(a),P(t,e,n?.adsense)}t.hidden=!1}function k(t,e){let n=e?.support;if(!t||!n)return;let r=typeof n.text=="string"&&n.text.trim()?n.text.trim().slice(0,40):"Buy me a coffee";t.querySelector(".support-text").textContent=r;let o=A(n.url,!0);o?(t.href=o,t.target="_blank",t.rel="noopener noreferrer"):(t.classList.add("off"),t.setAttribute("aria-disabled","true"),t.title="No support link set yet"),t.hidden=!1}var _="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",h=null;function P(t,e,n){let r=typeof n?.client=="string"?n.client.trim():"",o=typeof n?.slot=="string"?n.slot.trim():"";if(!/^ca-pub-\d{10,20}$/.test(r)||!/^\d{6,20}$/.test(o))return;let i=t.querySelector(".sp-label"),d=i?[...i.childNodes].map(q=>q.cloneNode(!0)):[],l=t.getAttribute("aria-label"),s=e.querySelector(".sp-btn"),f=s?.textContent;s&&(s.textContent="Advertise here");let a=p("ins","adsbygoogle sp-ad");a.dataset.adClient=r,a.dataset.adSlot=o,e.prepend(a),t.classList.add("with-ad"),i&&i.replaceChildren("Advertisement"),t.setAttribute("aria-label","Advertisement");let c=!1,v=()=>{c||(c=!0,a.remove(),t.classList.remove("with-ad"),i&&i.replaceChildren(...d),l&&t.setAttribute("aria-label",l),s&&(s.textContent=f))};new MutationObserver(()=>{a.dataset.adStatus==="unfilled"&&v()}).observe(a,{attributes:!0,attributeFilter:["data-ad-status"]});let E=()=>{if(!c){h||(h=document.createElement("script"),h.async=!0,h.crossOrigin="anonymous",h.src=`${_}?client=${encodeURIComponent(r)}`,document.head.append(h)),h.addEventListener("error",v);try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{v()}}},L=()=>window.requestIdleCallback?requestIdleCallback(E,{timeout:3e3}):setTimeout(E,1);document.readyState==="complete"?L():addEventListener("load",L,{once:!0})}var b=t=>document.querySelector(t),T=t=>{try{return JSON.parse(document.getElementById(t).textContent)}catch{return{}}},x=T("home-data").maps||[],C=T("sponsors"),D=new Intl.NumberFormat("en-US"),y=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(),W=new Map([...document.querySelectorAll("a.map[data-map]")].map(t=>[t.dataset.map,t.getAttribute("href")])),O=(t,e)=>{location.href=W.get(t)+(e?`#${e}`:"")},u=b("#search"),U=()=>{u.placeholder=innerWidth<420?"Maps or types":"Search a map or a type"};U();addEventListener("resize",U);var m=b("#search-results"),S=[],g=-1;function j(t){let e=[];for(let n of x)(y(n.name).includes(t)||y(n.noun).includes(t)||n.group&&y(n.group).includes(t))&&e.push({label:`${n.name} map`,meta:`${D.format(n.count)} ${n.noun}`,run:()=>O(n.key)});for(let n of x)for(let r of n.types)(y(r.short).includes(t)||y(r.name).includes(t))&&e.push({color:r.color,label:r.short,meta:`${n.name} \xB7 ${D.format(r.n)}`,run:()=>O(n.key,`type=${r.key}`)});return e.slice(0,8)}function w(){let t=y(u.value.slice(0,100));if(m.replaceChildren(),g=-1,S=t?j(t):[],t&&!S.length){let e=document.createElement("li");e.className="none",e.textContent="No map or type matches",m.append(e)}S.forEach((e,n)=>{let r=document.createElement("li");if(r.id=`result-${n}`,r.setAttribute("role","option"),e.color){let d=document.createElement("span");d.className="dot",d.style.background=e.color,d.style.color=e.color,r.append(d)}let o=document.createElement("span");o.className="r-name",o.textContent=e.label;let i=document.createElement("span");i.className="r-meta",i.textContent=e.meta,r.append(o,i),r.addEventListener("mousedown",d=>{d.preventDefault(),e.run()}),m.append(r)}),m.hidden=!t,u.setAttribute("aria-expanded",String(!m.hidden))}function M(t){let e=m.querySelectorAll("li[role=option]");e.length&&(g=(t+e.length)%e.length,e.forEach((n,r)=>n.setAttribute("aria-selected",String(r===g))),u.setAttribute("aria-activedescendant",e[g].id))}u.addEventListener("input",w);u.addEventListener("focus",()=>{u.value&&w()});u.addEventListener("blur",()=>setTimeout(()=>{m.hidden=!0,u.setAttribute("aria-expanded","false")},120));u.addEventListener("keydown",t=>{t.key==="ArrowDown"?(t.preventDefault(),M(g+1)):t.key==="ArrowUp"?(t.preventDefault(),M(g-1)):t.key==="Escape"&&(m.hidden=!0,u.blur())});b("#search-form").addEventListener("submit",t=>{t.preventDefault(),w(),(S[g]||S[0])?.run()});N(b("#sponsor"),b("#sponsor-body"),C,"home",$(C,"home"),null);k(b("#support"),C);document.body.classList.add("ready");})();</script>
 </body>

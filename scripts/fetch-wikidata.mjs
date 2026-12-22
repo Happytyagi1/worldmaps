@@ -9,7 +9,7 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ENDPOINT = 'https://query.wikidata.org/sparql';
-const UA = 'companies-map-build/1.0 (open-source data build script)';
+const UA = 'worldmaps-build/1.0 (open-source data build script)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function sparql(query, attempt = 1) {

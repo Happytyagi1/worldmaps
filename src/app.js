@@ -421,7 +421,7 @@ function renderCard(c) {
     a.rel = 'noopener noreferrer';
     src.append('Source: ', a);
     if (c.checked) src.append(' · facts checked by hand');
-  } else src.append(c.checked ? 'Facts checked by hand from public sources.' : 'Source unknown.');
+  } else if (!KIND.ownSource) src.append(c.checked ? 'Facts checked by hand from public sources.' : 'Source unknown.');
   cardBody.append(src);
 }
 function selectCompany(c) {
