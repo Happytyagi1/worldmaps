@@ -102,15 +102,14 @@ async function common(file, { page, problems }, d, expect) {
     assert(/default-src 'none'/.test(meta) && /connect-src 'none'/.test(meta) && !/unsafe/.test(meta), meta);
     assert(await app(page, () => window.__companiesMap.globe.gpuDots), 'no GPU dots');
   });
-  await test(`${file}: title, links to the other maps, and every item on the globe`, async () => {
+  await test(`${file}: title, a link home, and every item on the globe`, async () => {
     const r = await app(page, () => ({
       h1: document.querySelector('h1').textContent, title: document.title,
       nav: [...document.querySelectorAll('.maps a')].map((a) => [a.getAttribute('href'), a.textContent, a.getAttribute('aria-current')]),
       n: window.__companiesMap.companies.length, count: document.querySelector('#count').textContent
     }));
     assert(r.h1 === expect.h1 && r.title === expect.title, `${r.h1} / ${r.title}`);
-    assert(JSON.stringify(r.nav.map((x) => x[0])) === JSON.stringify(['index.html', 'companies.html', 'movies.html', 'people.html']), JSON.stringify(r.nav));
-    assert(r.nav.filter((x) => x[2] === 'page').length === 1 && r.nav.find((x) => x[2] === 'page')[0] === file, 'current page not marked');
+    assert(JSON.stringify(r.nav) === JSON.stringify([['index.html', 'Home', null]]), `nav: ${JSON.stringify(r.nav)}`);
     assert(r.n === d.rows.length && r.n >= expect.min, `${r.n} items on the globe, ${d.rows.length} in the data`);
     assert(r.count === `${fmt.format(d.rows.length)} shown`, r.count);
   });
@@ -177,7 +176,7 @@ async function linksSafe(page, file) {
   const file = 'movies.html', d = pageData(file);
   console.log(`Movies (1440×900), ${fmt.format(d.rows.length)} films`);
   const s = await openPage(file, { width: 1440, height: 900 });
-  await common(file, s, d, { h1: 'The Movies map', title: 'World Movies Map', min: 5000, sponsor: 'Movie of the day', zoomAt: [-118.24, 34.05, 160] });
+  await common(file, s, d, { h1: 'The Movies map', title: 'World Movies Map', min: 5000, sponsor: 'Sponsor of the day', zoomAt: [-118.24, 34.05, 160] });
   const { page } = s;
   await test('movies: Released / Upcoming filter', async () => {
     const up = d.rows.filter((c) => c.status === 'upcoming').length;
@@ -249,12 +248,13 @@ async function linksSafe(page, file) {
 /* ---------------- People ---------------- */
 {
   const file = 'people.html', d = pageData(file);
-  console.log(`Net worth (1440×900), ${fmt.format(d.rows.length)} people`);
+  console.log(`Billionaires (1440×900), ${fmt.format(d.rows.length)} people`);
   const s = await openPage(file, { width: 1440, height: 900 });
-  await common(file, s, d, { h1: 'The Net Worth map', title: 'World Net Worth Map', min: 800, sponsor: 'Featured today', zoomAt: [-74, 40.72, 60] });
+  await common(file, s, d, { h1: 'The Billionaires map', title: 'World Billionaires Map', min: 700, sponsor: 'Sponsor of the day', zoomAt: [-74, 40.72, 60] });
   const { page } = s;
-  await test('people: every net worth is a reported figure (nothing estimated)', async () => {
+  await test('people: only billionaires, each with a reported figure (nothing estimated)', async () => {
     for (const p of d.rows) {
+      assert(p.value >= 1e9, `${p.name}: ${p.value} is under US$1 billion`);
       assert(p.value > 0 && !('valueKind' in p && /est/.test(p.valueKind)), `${p.name}: ${p.value} ${p.valueKind}`);
       assert(['residence', 'birthplace', 'citizenship'].includes(p.placeKind), `${p.name}: ${p.placeKind}`);
     }
@@ -290,7 +290,30 @@ for (const file of ['movies.html', 'people.html']) {
   await s.page.close();
 }
 
-// Home page: no script, a card for each map with its real count, and the cards open the maps.
+// Links from the home page: #type= shows only that type, #q= runs the search.
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1400, height: 900 });
+  const problems = [];
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  await page.goto(pathToFileURL(path.join(root, 'people.html')).href + '#type=tech', { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__companiesMap);
+  await test('people.html#type=tech: only tech billionaires shown', async () => {
+    const r = await page.evaluate(() => ({ keys: [...window.__companiesMap.state.sectors], n: window.__companiesMap.visible().length }));
+    assert(JSON.stringify(r.keys) === '["tech"]' && r.n === pageData('people.html').rows.filter((c) => c.sector === 'tech').length, JSON.stringify(r));
+  });
+  await page.goto(pathToFileURL(path.join(root, 'people.html')).href + '#q=Elon%20Musk', { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__companiesMap);
+  await test('people.html#q=Elon Musk: opens his card', async () => {
+    await page.waitForFunction(() => !document.querySelector('#card').hidden, { timeout: 8000 });
+    assert(/Elon Musk/.test(await page.$eval('#card-body', (n) => n.textContent)), 'card not opened');
+    assert(!problems.length, problems.join('; '));
+  });
+  await page.close();
+}
+
+// Home page: the maps' layout with a preview globe per map, tabs, each map's types linking into it,
+// a search box, and the same sponsor spot and coffee link as the maps.
 for (const [label, viewport] of [['desktop', { width: 1400, height: 900 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
   const page = await browser.newPage();
   await page.setViewport(viewport);
@@ -303,32 +326,71 @@ for (const [label, viewport] of [['desktop', { width: 1400, height: 900 }], ['ph
     document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
   });
   await page.goto(pathToFileURL(path.join(root, 'index.html')).href, { waitUntil: 'load' });
-  await test(`index.html (${label}): loads without errors, CSP violations, scripts or network requests`, async () => {
-    const r = await page.evaluate(() => ({ csp: window.__csp, scripts: document.scripts.length, over: document.documentElement.scrollWidth > innerWidth }));
+  const d = { sponsors: JSON.parse(await page.$eval('#sponsors', (n) => n.textContent)) };
+  await test(`index.html (${label}): loads without errors, CSP violations or network requests`, async () => {
+    const r = await page.evaluate(() => ({ csp: window.__csp, over: document.documentElement.scrollWidth > innerWidth, ready: document.body.classList.contains('ready') }));
     assert(!r.csp.length, `CSP: ${r.csp.join('; ')}`);
     assert(!problems.length, problems.join('; '));
-    assert(r.scripts === 0, `${r.scripts} scripts on the home page`);
+    assert(r.ready, 'script did not run');
     assert(!r.over, 'page overflows horizontally');
     const meta = await page.$eval('meta[http-equiv="Content-Security-Policy"]', (n) => n.content);
-    assert(/default-src 'none'/.test(meta) && /script-src 'none'/.test(meta) && !/unsafe/.test(meta), meta);
+    assert(/default-src 'none'/.test(meta) && /script-src 'sha256-/.test(meta) && !/unsafe/.test(meta), meta);
   });
-  await test(`index.html (${label}): a card per map, with its count and a preview globe`, async () => {
-    const cards = await page.evaluate(() => [...document.querySelectorAll('a.map')].map((a) => ({
-      href: a.getAttribute('href'), h2: a.querySelector('h2').textContent, count: a.querySelector('.count').textContent,
-      dots: a.querySelectorAll('svg.globe circle').length, w: a.getBoundingClientRect().width
-    })));
-    assert(JSON.stringify(cards.map((c) => c.href)) === JSON.stringify(['companies.html', 'movies.html', 'people.html']), JSON.stringify(cards));
-    for (const c of cards) {
-      const n = pageData(c.href).rows.length;
-      assert(c.count.startsWith(fmt.format(n) + ' '), `${c.href}: "${c.count}", ${n} in the data`);
-      assert(c.dots > 20, `${c.href}: only ${c.dots} dots on the preview globe`);
-      assert(c.w > 300, `${c.href}: card only ${c.w}px wide`);
+  await test(`index.html (${label}): a tab per map; its types link into it with real counts`, async () => {
+    const tabs = await page.$$eval('[role=tab]', (t) => t.map((x) => [x.dataset.map, x.textContent, x.getAttribute('aria-selected')]));
+    assert(JSON.stringify(tabs) === JSON.stringify([['companies', 'Companies', 'true'], ['movies', 'Movies', 'false'], ['people', 'Billionaires', 'false']]), JSON.stringify(tabs));
+    for (const [key] of tabs) {
+      await page.click(`#tab-${key}`);
+      const r = await page.evaluate((k) => ({
+        shown: !document.querySelector(`#panel-${k}`).hidden, globe: getComputedStyle(document.querySelector(`.globe[data-map="${k}"]`)).opacity,
+        dots: document.querySelectorAll(`.globe[data-map="${k}"] circle`).length,
+        chips: [...document.querySelectorAll(`#panel-${k} a.chip`)].map((a) => [a.getAttribute('href'), a.querySelector('.n').textContent])
+      }), key);
+      const rows = pageData(`${key}.html`).rows;
+      assert(r.shown && r.dots > 20, `${key}: ${JSON.stringify(r).slice(0, 200)}`);
+      assert(r.chips[0][0] === `${key}.html` && r.chips[0][1] === fmt.format(rows.length), JSON.stringify(r.chips[0]));
+      for (const [href, n] of r.chips.slice(1)) {
+        const t = href.split('#type=')[1];
+        assert(href === `${key}.html#type=${t}` && n === fmt.format(rows.filter((c) => c.sector === t).length), `${href} ${n}`);
+      }
     }
+    await page.click('#tab-companies');
+  });
+  await test(`index.html (${label}): search finds maps and types, and offers each map for a name`, async () => {
+    await page.click('#search');
+    await page.type('#search', 'tech');
+    const r = await page.$$eval('#search-results li', (l) => l.map((x) => x.textContent));
+    assert(r.some((x) => x.startsWith('Tech') && x.includes('Companies')) && r.some((x) => x.startsWith('Find “tech” in Billionaires')), JSON.stringify(r));
+    await page.$eval('#search', (n) => { n.value = ''; });
+    await page.keyboard.press('Escape');
+    assert(await page.$eval('#search-results', (n) => n.hidden), 'results still open');
+  });
+  await test(`index.html (${label}): sponsor of the day, Contact us and coffee link`, async () => {
+    const r = await page.evaluate(() => ({
+      label: document.querySelector('.sp-label').textContent, text: document.querySelector('#sponsor').textContent,
+      contact: document.querySelector('#sponsor a.sp-btn')?.getAttribute('href'), coffee: document.querySelector('#support').textContent
+    }));
+    assert(r.label.includes('Sponsor of the day') && r.label.includes('Sponsored') && /sponsor World Maps/.test(r.text), JSON.stringify(r));
+    assert(r.contact === d.sponsors.contact.url, `contact ${r.contact}`);
+    assert(/Buy me a coffee/.test(r.coffee), r.coffee);
   });
   if (label === 'desktop') {
-    await test('index.html: clicking a card opens that map', async () => {
-      await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.click('a.map[href="movies.html"]')]);
-      assert(page.url().endsWith('/movies.html'), page.url());
+    await test('index.html: a type opens its map showing only that type', async () => {
+      await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.click('#panel-companies a.chip[href="companies.html#type=finance"]')]);
+      await page.waitForFunction(() => window.__companiesMap);
+      const keys = await page.evaluate(() => [...window.__companiesMap.state.sectors]);
+      assert(page.url().endsWith('/companies.html#type=finance') && JSON.stringify(keys) === '["finance"]', `${page.url()} ${keys}`);
+    });
+    await test('index.html: searching a name opens that map with the search', async () => {
+      await page.goto(pathToFileURL(path.join(root, 'index.html')).href, { waitUntil: 'load' });
+      await page.click('#search');
+      await page.type('#search', 'Toyota');
+      const i = await page.$$eval('#search-results li', (l) => l.findIndex((x) => x.textContent.startsWith('Find “Toyota” in Companies')));
+      assert(i >= 0, 'no "Find in Companies" row');
+      await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.click(`#result-${i}`)]);
+      await page.waitForFunction(() => window.__companiesMap);
+      const v = await page.$eval('#search', (n) => n.value);
+      assert(page.url().endsWith('/companies.html#q=Toyota') && v === 'Toyota', `${page.url()} "${v}"`);
     });
   }
   await page.close();

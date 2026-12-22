@@ -1,4 +1,4 @@
-// The net worth map: living people with a reported net worth, sized by it. Nothing is estimated.
+// The Billionaires map: living people with a reported net worth of at least US$1 billion, sized by it. Nothing is estimated.
 export const SECTORS = [
   { key: 'tech', name: 'Technology', short: 'Tech', color: '#22d3ee' },
   { key: 'finance', name: 'Finance and investing', short: 'Finance & investing', color: '#facc15' },
@@ -20,9 +20,7 @@ const PLACE_NOTE = {
 
 export default {
   key: 'people',
-  noun: { one: 'person', many: 'people' },
-  sponsorTag: '★ Featured today · Sponsored',
-  vacant: 'This spot is available: get featured here',
+  noun: { one: 'billionaire', many: 'billionaires' },
   SECTORS,
   // The bigger the net worth, the bigger the bubble: area grows with net worth^0.66. Radius in
   // degrees: $10 million ≈ 0.007°, $1 billion ≈ 0.033°, $100 billion ≈ 0.15°, $790 billion ≈ 0.30°.

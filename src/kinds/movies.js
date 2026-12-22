@@ -25,8 +25,6 @@ const longDate = (d) => {
 export default {
   key: 'movies',
   noun: { one: 'movie', many: 'movies' },
-  sponsorTag: '★ Movie of the day · Sponsored',
-  vacant: 'This spot is available: feature your movie',
   SECTORS,
   // Where the bubble goes: where the story is set, else where it was filmed (real places with
   // coordinates from Wikidata, not whole countries), else the film centre of its country of origin.

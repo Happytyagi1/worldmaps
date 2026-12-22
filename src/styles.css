@@ -79,7 +79,8 @@ button { cursor: pointer; }
   position: absolute; right: 42px; top: 40px; z-index: 11; width: 360px; max-width: calc(100% - 520px); text-align: right;
 }
 .sp-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
-.sp-label em { font-style: normal; letter-spacing: 0; text-transform: none; font-weight: 500; margin-left: 6px; padding: 1px 7px; border: 1px solid rgba(251, 191, 36, .45); border-radius: 999px; color: #e7d5a6; font-size: 10.5px; }
+/* "Sponsored" stays readable but quiet: grey, no gold. */
+.sp-label em { font-style: normal; letter-spacing: 0; text-transform: none; font-weight: 400; margin-left: 6px; padding: 1px 7px; border: 1px solid rgba(148, 163, 184, .28); border-radius: 999px; color: rgba(203, 213, 225, .62); font-size: 10.5px; }
 .sp-body { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-top: 6px; }
 .sp-name { font-size: 34px; line-height: 1.05; font-weight: 800; color: #fb923c; letter-spacing: -.01em; overflow-wrap: anywhere; text-shadow: 0 0 24px rgba(251, 146, 60, .35); }
 .sp-tag { color: #e2e8f0; font-size: 14px; }
@@ -217,7 +218,8 @@ body.touched .hint { opacity: 0; }
   .chip.on { border-color: rgba(255, 255, 255, .55); }
   .sponsor { left: 12px; right: 12px; top: 122px; width: auto; max-width: none; text-align: left; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: 999px; background: rgba(20, 16, 4, .8); border: 1px solid rgba(251, 191, 36, .4); }
   .sp-label { white-space: nowrap; font-size: 10px; }
-  .sp-body { flex-direction: row; align-items: center; margin: 0; min-width: 0; }
+  .sp-body { flex-direction: row; align-items: center; margin: 0; min-width: 0; flex: 1; justify-content: flex-end; }
+  .sp-btns { flex: none; }
   .sp-name { font-size: 14px; text-shadow: none; white-space: nowrap; }
   .sp-tag, .sponsor.vacant .sp-tag { font-size: 12px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sponsor.active .sp-tag { display: none; } /* the "Sponsored" label always stays visible */
@@ -252,5 +254,11 @@ body.touched .hint { opacity: 0; }
 @media (max-width: 380px) {
   .maps { gap: 2px; }
   .maps a, .maps a[aria-current="page"] { padding-left: 8px; padding-right: 8px; }
+  /* The sponsor bar: label, "Sponsored" and the button must all fit on one line. */
+  .sponsor { gap: 6px; padding-left: 8px; padding-right: 6px; }
+  .sp-label { letter-spacing: .04em; }
+  .sp-label em { margin-left: 4px; padding: 1px 5px; }
+  .sp-btn { padding: 3px 9px; }
+  .sponsor.vacant .sp-tag { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

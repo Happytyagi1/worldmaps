@@ -57,16 +57,16 @@
 <noscript><p class="noscript">This map needs JavaScript to run.</p></noscript>
 
 <!-- =====================================================================
-     SPONSORED SPOT ("{{SPONSOR_LABEL}}"), from src/sponsors.json, shared by all three maps.
+     SPONSORED SPOT ("{{SPONSOR_LABEL}}"), from src/sponsors.json, shared by every page (the home page too).
      Add one entry per paid day to "schedule". "date" is the viewer's local date (YYYY-MM-DD).
-       map       which map it is for: "companies", "movies" or "people" (default "companies")
+       map       limit it to one page: "home", "companies", "movies" or "people" (default: every page)
        name      name shown in the banner (required)
        tagline   short line, up to 140 characters (optional)
        website   https link for the "Visit" button (optional)
        companyId id of the item in the data below (e.g. its Wikidata Q-id), so "Show on map"
                  can fly to it (optional; matched by name otherwise)
      "contact" is shown on days with no sponsor: its "url" is an https:// page or a mailto: address;
-     "text" (optional) replaces the wording on every map, "texts": {"movies": "…"} on one map.
+     "text" (optional) replaces the wording on every page, "texts": {"movies": "…"} on one page.
      "support" is the small "Buy me a coffee" link: its "url" must be https://.
      Example entry:
        {"date": "2027-01-15", "map": "movies", "name": "Example Film", "tagline": "In cinemas now.",

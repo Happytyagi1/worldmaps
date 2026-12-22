@@ -11,6 +11,7 @@ import { geoOrthographic, geoPath } from 'd3-geo';
 import { packSiblings, packEnclose } from 'd3-hierarchy';
 import { createEarthRenderer } from './earth-gl.js';
 import KIND from 'map-kind';
+import { SPONSOR_TAG, safeUrl, todaysSponsor, renderSponsor, renderSupport } from './sponsor-spot.js';
 
 /* ================================================================== */
 /* Constants                                                           */
@@ -43,20 +44,6 @@ function readJson(id) {
     throw err;
   }
 }
-function safeUrl(url, httpsOnly) {
-  if (typeof url !== 'string') return null;
-  try {
-    const u = new URL(url);
-    return u.protocol === 'https:' || (!httpsOnly && u.protocol === 'http:') ? u.href : null;
-  } catch { return null; }
-}
-
-// The sponsor contact link: https:// or mailto: only.
-function contactUrl(url) {
-  if (typeof url === 'string' && /^mailto:[^\s@<>"]+@[^\s@<>"]+$/i.test(url.trim())) return url.trim();
-  return safeUrl(url, true);
-}
-
 // World lines are stored as delta-encoded integer strings (1/100 degree); see scripts/build.mjs.
 const decodeLine = (s) => {
   const n = s.split(',');
@@ -241,23 +228,12 @@ function layOut(at) {
 const drawOrder = companies.slice().sort((a, b) => b.wr - a.wr || a.importance - b.importance);
 drawOrder.forEach((c, i) => { c.slot = i; });
 
-/* Sponsor (company of the day) ------------------------------------- */
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
+/* Sponsor of the day (src/sponsor-spot.js), and the item it may point to on this map */
 const sponsor = (() => {
-  // Each schedule entry is for one map ("map": "companies" | "movies" | "people"; default companies).
-  const list = (Array.isArray(SPONSORS.schedule) ? SPONSORS.schedule : []).filter((x) => x && (x.map || 'companies') === KIND.key);
-  const s = list.find((x) => x && x.date === todayKey() && typeof x.name === 'string' && x.name.trim());
+  const s = todaysSponsor(SPONSORS, KIND.key);
   if (!s) return null;
-  const company = (s.companyId && byId.get(String(s.companyId))) || byName.get(s.name) || null;
-  return {
-    name: s.name.trim().slice(0, 80),
-    tagline: typeof s.tagline === 'string' ? s.tagline.trim().slice(0, 140) : '',
-    url: safeUrl(s.website, true) || (company?.url?.startsWith('https:') ? company.url : null),
-    company
-  };
+  const company = (s.entry.companyId && byId.get(String(s.entry.companyId))) || byName.get(s.name) || null;
+  return { ...s, url: s.url || (company?.url?.startsWith('https:') ? company.url : null), company };
 })();
 
 /* ================================================================== */
@@ -401,7 +377,7 @@ function companyLink(c) {
 }
 function renderCard(c) {
   cardBody.replaceChildren();
-  if (sponsor?.company === c) cardBody.append(el('div', 'sponsor-tag', KIND.sponsorTag));
+  if (sponsor?.company === c) cardBody.append(el('div', 'sponsor-tag', SPONSOR_TAG));
   const type = el('div', 'type');
   type.append(dot(c.sectorInfo.color), document.createTextNode(c.sectorInfo.name));
   const h = el('h2', null, c.name);
@@ -961,77 +937,12 @@ const globe = (() => {
 })();
 
 /* ================================================================== */
-/* Company of the day                                                  */
+/* Sponsor of the day                                                  */
 /* ================================================================== */
 function buildSponsorBanner() {
-  const box = $('#sponsor');
-  const body = $('#sponsor-body');
-  body.replaceChildren();
-  const link = (text, url, sponsored) => {
-    const a = el('a', 'sp-btn', text);
-    a.href = url;
-    a.target = '_blank';
-    a.rel = sponsored ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
-    return a;
-  };
-  if (sponsor) {
-    box.classList.add('active');
-    body.append(el('strong', 'sp-name', sponsor.name));
-    if (sponsor.tagline) body.append(el('span', 'sp-tag', sponsor.tagline));
-    const btns = el('div', 'sp-btns');
-    if (sponsor.company) {
-      const b = el('button', 'sp-btn', 'Show on map');
-      b.type = 'button';
-      b.addEventListener('click', () => focusCompany(sponsor.company));
-      btns.append(b);
-    }
-    if (sponsor.url) btns.append(link('Visit ↗', sponsor.url, true));
-    if (btns.childElementCount) body.append(btns);
-  } else {
-    box.classList.add('vacant');
-    const contact = SPONSORS.contact || {};
-    // contact.text (optional) replaces each map's own wording; contact.texts.movies etc. for one map.
-    const own = contact.texts?.[KIND.key] ?? contact.text;
-    const text = typeof own === 'string' && own.trim() ? own.trim().slice(0, 140) : KIND.vacant;
-    body.append(el('span', 'sp-tag', text));
-    // contact.url: an https:// page or a mailto: address (see src/sponsors.json).
-    const url = contactUrl(contact.url);
-    const btns = el('div', 'sp-btns');
-    if (url) {
-      const a = link('Contact us', url, false);
-      if (url.startsWith('mailto:')) { a.removeAttribute('target'); a.removeAttribute('rel'); }
-      btns.append(a);
-    } else {
-      const b = el('button', 'sp-btn', 'Contact us');
-      b.type = 'button';
-      b.disabled = true;
-      b.title = 'No contact address set yet';
-      btns.append(b);
-    }
-    body.append(btns);
-  }
-  box.hidden = false;
+  renderSponsor($('#sponsor'), $('#sponsor-body'), SPONSORS, KIND.key, sponsor, sponsor?.company ? () => focusCompany(sponsor.company) : null);
 }
-
-// "Buy me a coffee" link, from sponsors.json "support": { text, url } (an https:// page).
-(() => {
-  const s = SPONSORS.support;
-  const a = $('#support');
-  if (!a || !s) return;
-  const text = typeof s.text === 'string' && s.text.trim() ? s.text.trim().slice(0, 40) : 'Buy me a coffee';
-  a.querySelector('.support-text').textContent = text;
-  const url = safeUrl(s.url, true);
-  if (url) {
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-  } else {
-    a.classList.add('off');
-    a.setAttribute('aria-disabled', 'true');
-    a.title = 'No support link set yet';
-  }
-  a.hidden = false;
-})();
+renderSupport($('#support'), SPONSORS);
 
 /* ================================================================== */
 /* Search                                                              */
@@ -1109,6 +1020,24 @@ buildSponsorBanner();
 applyFilters();
 globe.resize();
 document.body.classList.add('ready');
+openFromLink();
+window.addEventListener('hashchange', openFromLink);
+
+// The home page links straight into a map: #type=tech (or tech,finance) shows only those types,
+// #q=Toyota runs a search (and opens the only match, or lists the matches).
+function openFromLink() {
+  let p;
+  try { p = new URLSearchParams(location.hash.slice(1)); } catch { return; }
+  const types = (p.get('type') || '').split(',').filter((k) => ALL.includes(k));
+  if (types.length) setSectors(types);
+  const q = (p.get('q') || '').trim().slice(0, 100);
+  if (!q) return;
+  searchInput.value = q;
+  runSearch();
+  const exact = hits.filter((c) => c._key === norm(q));
+  if (hits.length === 1 || exact.length === 1) choose(exact[0] || hits[0]);
+  else if (hits.length) searchInput.focus({ preventScroll: true });
+}
 
 // Hooks for automated tests and debugging (read-only).
 window.__companiesMap = Object.freeze({

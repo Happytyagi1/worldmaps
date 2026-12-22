@@ -10,7 +10,7 @@ USER root
 # so nginx never gzips a 5 MB page per request.
 RUN cd /usr/share/nginx/html \
  && sed -i -e 's#href="index\.html"#href="/"#g' \
-           -e 's#href="\(companies\|movies\|people\)\.html"#href="/\1"#g' *.html \
+           -e 's@href="\(companies\|movies\|people\)\.html\([#"]\)@href="/\1\2@g' *.html \
  && gzip -9 -k *.html \
  && chown -R nginx:nginx .
 USER nginx

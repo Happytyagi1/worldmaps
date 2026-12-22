@@ -6,15 +6,15 @@
 [![Daily data update](https://github.com/Happytyagi1/companies-map/actions/workflows/update.yml/badge.svg)](https://github.com/Happytyagi1/companies-map/actions/workflows/update.yml)
 ![Data: Wikidata CC0](https://img.shields.io/badge/data-Wikidata%20CC0-0b7?style=flat)
 
-**Live:** [worldmaps.site](https://worldmaps.site) · [Companies](https://worldmaps.site/companies) · [Movies](https://worldmaps.site/movies) · [Net worth](https://worldmaps.site/people)
+**Live:** [worldmaps.site](https://worldmaps.site) · [Companies](https://worldmaps.site/companies) · [Movies](https://worldmaps.site/movies) · [Billionaires](https://worldmaps.site/people)
 
 | Map | What is on it | Bubble size |
 | --- | --- | --- |
 | **Companies** · [`companies.html`](companies.html) | 17,000+ companies in 159 countries, at their headquarters, coloured by industry | Market value, else net worth, else a labelled estimate |
 | **Movies** · [`movies.html`](movies.html) | 37,000+ films, released and upcoming, where the story is set or where they were filmed, coloured by genre | Box office, else budget (upcoming), else a labelled estimate |
-| **Net worth** · [`people.html`](people.html) | 1,100+ living people with a reported net worth of US$10 million or more, coloured by source of wealth | Reported net worth (never estimated) |
+| **Billionaires** · [`people.html`](people.html) | 770+ living billionaires (reported net worth of US$1 billion or more), coloured by source of wealth | Reported net worth (never estimated) |
 
-The home page ([`index.html`](index.html)) links to all three. Each page is **one self-contained HTML file**: it opens from disk in any modern browser, with no server, no internet connection and no external requests.
+The home page ([`index.html`](index.html)) has the maps' layout: a preview globe per map, tabs for the maps, each map's types (a type opens that map showing only it), and a search box that finds a map or a type, or opens a map searching for a name. Links into a map: `companies.html#type=tech` (or `tech,finance`) and `people.html#q=Elon%20Musk`. Each page is **one self-contained HTML file**: it opens from disk in any modern browser, with no server, no internet connection and no external requests.
 
 ---
 
@@ -71,9 +71,9 @@ The home page ([`index.html`](index.html)) links to all three. Each page is **on
 - **Size:** box office in US$. Upcoming films use their budget. Other films without a box office get an **estimate**: the median box office of films with about as much Wikipedia coverage. Their card says "Size (estimate)".
 - **Selection:** films with 8 or more Wikipedia language editions, plus every upcoming film.
 
-### Net worth
+### Billionaires
 
-- Only **living people with a net worth on Wikidata**, of US$10 million or more. **Nothing is estimated.** Figures show their year and may be out of date.
+- Only **living people with a reported net worth of US$1 billion or more** on Wikidata. **Nothing is estimated.** Figures show their year and may be out of date.
 - **Place, city level only:** the city of residence, else the place of birth, else the capital of their country. The card says which.
 - **Source of wealth:** from occupation, else from the industries of companies they founded, lead or own, else from their description.
 
@@ -128,7 +128,7 @@ The preview rebuilds on every change to `src/`, `assets/`, `data/*.json` or the 
 | `npm run update` | Downloads, processes and rebuilds everything (see [Daily updates](#daily-updates)) |
 | `npm run fetch` · `finance` · `process` | Companies: download, financials, process |
 | `npm run fetch:movies` · `fetch:movie-places` · `process:movies` | Movies: download, settings and filming places, process |
-| `npm run fetch:people` · `process:people` | Net worth: download, process |
+| `npm run fetch:people` · `process:people` | Billionaires: download, process |
 | `npm run texture` | Regenerates `assets/earth.webp` (needs `.cache/bluemarble.jpg`) |
 
 ## Testing
@@ -136,7 +136,7 @@ The preview rebuilds on every change to `src/`, `assets/`, `data/*.json` or the 
 ```bash
 npm test               # everything below, after validate and build
 npm run test:e2e       # companies map: globe, overlaps, sizes, names, filters, search, sponsor, frame times
-npm run test:maps      # movies, net worth and home page: the same checks plus their own data rules
+npm run test:maps      # movies, billionaires and home page: the same checks plus their own data rules
 npm run test:screens   # 12 screen sizes × 3 maps (WIDE_FONT=1: with a wide font): no sideways scroll,
                        # nothing off screen or overlapping, cards fit, touch targets at least 24 px
 npm run test:dev       # a running dev server serves the right pages
@@ -174,7 +174,8 @@ src/
   app.js, earth-gl.js        shared map code and the WebGL renderer (Earth + bubbles)
   kinds/                     what differs per map: types, colours, bubble size, card, wording
   index.template.html        map page template        styles.css   map styles
-  home.template.html         home page                home.css     home styles
+  home.template.html         home page                home.css     home styles (on top of styles.css)
+  home.js                    home page script         sponsor-spot.js  sponsor spot + coffee link (all pages)
   companies.src.js           hand-checked companies   sponsors.json  sponsor schedule
 scripts/
   pages.mjs                  the three maps: data, fields, checks, page text
@@ -209,21 +210,21 @@ deploy/, Dockerfile, cloudbuild.yaml   Cloud Run hosting
 
 ## Sponsored spot and support link
 
-Each map has a sponsored banner (*Company of the day*, *Movie of the day*, *Featured today*), always labelled **Sponsored**. Edit [`src/sponsors.json`](src/sponsors.json) and run `npm run build`:
+Every page, the home page included, has one general **Sponsor of the day** banner, always labelled **Sponsored**. Edit [`src/sponsors.json`](src/sponsors.json) and run `npm run build`:
 
 ```json
 {
-  "contact": { "url": "mailto:ads@your-domain.example" },
+  "contact": { "url": "mailto:ads@your-domain.example?subject=Sponsor%20World%20Maps" },
   "support": { "text": "Buy me a coffee", "url": "https://buymeacoffee.com/your-page" },
   "schedule": [
-    { "date": "2027-01-15", "map": "companies", "name": "Example Corp",
+    { "date": "2027-01-15", "name": "Example Corp",
       "tagline": "Up to 140 characters", "website": "https://example.com", "companyId": "Q12345" }
   ]
 }
 ```
 
-- **`date`** is the visitor's local date. **`map`** is `companies`, `movies` or `people`.
-- **Show on map.** If the name or id matches an entry, the banner gets a **Show on map** button.
+- **`date`** is the visitor's local date. An entry shows on **every page**; add **`map`** (`home`, `companies`, `movies` or `people`) to limit it to one.
+- **Show on map.** On a map where the name or `companyId` matches an entry, the banner gets a **Show on map** button.
 - **No sponsor that day.** The banner offers **Contact us** (`contact.url`).
 - **Links.** Only `https` and `mailto:` links are accepted. Sponsor links use `rel="sponsored"`.
 - **`support`** is the small button at the bottom left. It is shown dimmed until its URL is set.

@@ -1,55 +1,54 @@
-/* The home page (index.html): the three maps as cards, each with a small preview globe drawn
-   from the map's own data (scripts/build.mjs). Same black space and type as the maps. */
-:root {
-  --ink: #e5e7eb;
-  --muted: #94a3b8;
-  --line: rgba(255, 255, 255, .12);
-  --accent: #38bdf8;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html { background: #000; }
-body {
-  margin: 0; min-height: 100vh; color: var(--ink);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased;
-  background: radial-gradient(ellipse 80% 50% at 50% 0, rgba(56, 189, 248, .10), transparent 70%), #000;
-}
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-main { max-width: 1120px; margin: 0 auto; padding: 72px 28px 40px; }
-header { max-width: 680px; margin-bottom: 44px; }
-h1 { margin: 0 0 12px; font-weight: 300; font-size: 56px; line-height: 1.05; letter-spacing: .01em; color: #fff; }
-.lead { margin: 0; font-size: 18px; color: var(--muted); text-wrap: pretty; }
+/* The home page (index.html): the maps' own layout and styles (src/styles.css, loaded first),
+   with a preview globe per map in place of the live one. Left: title, search, the map tabs and
+   the shown map's types (each opens that map showing only that type). Right: sponsor of the day. */
 
-.maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.map {
-  display: flex; flex-direction: column; color: inherit; text-decoration: none;
-  border: 1px solid var(--line); border-radius: 14px; background: rgba(15, 18, 28, .72);
-  overflow: hidden; transition: border-color .15s, transform .15s, background .15s;
+/* Preview globes, centred like the live globe; only the chosen map's is shown. */
+.globes { position: absolute; inset: 0; display: grid; place-items: center; padding-left: 300px; }
+.globe {
+  grid-area: 1 / 1; display: block; width: min(82vh, calc(100vw - 760px)); min-width: 320px; height: auto; aspect-ratio: 1;
+  opacity: 0; transition: opacity .35s; filter: drop-shadow(0 0 34px rgba(56, 132, 255, .35));
 }
-.map:hover { border-color: rgba(255, 255, 255, .28); background: rgba(22, 26, 40, .85); transform: translateY(-2px); }
-.globe { display: block; width: 100%; height: auto; aspect-ratio: 1; padding: 22px 22px 6px; }
-.globe .sea { fill: #050b16; stroke: rgba(148, 163, 184, .22); stroke-width: 1; }
+.globe.on { opacity: 1; }
+.globe .sea { fill: #050b16; stroke: rgba(96, 165, 250, .55); stroke-width: 1.2; }
 .globe .land { fill: #142033; stroke: #24344d; stroke-width: .6; }
-.globe circle { opacity: .85; }
-.text { padding: 10px 22px 22px; }
-.map h2 { margin: 0; font-size: 22px; font-weight: 600; color: #fff; }
-.count { margin: 2px 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--accent); }
-.desc { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
-.open { font-size: 14px; font-weight: 600; color: #fff; }
-.open::after { content: "→"; display: inline-block; margin-left: 6px; transition: transform .15s; }
-.map:hover .open::after { transform: translateX(3px); }
+.globe circle:not(.sea) { opacity: .88; }
 
-footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
-footer p { margin: 0; }
+/* Search: the "find this name in a map" rows. */
+#search-results li.find .r-name { color: #bae6fd; }
 
-@media (max-width: 860px) {
-  main { padding: 44px 18px 28px; }
-  h1 { font-size: 40px; }
-  .lead { font-size: 16px; }
-  .maps { grid-template-columns: 1fr; gap: 14px; }
-  .map { flex-direction: row; align-items: center; }
-  .globe { width: 128px; flex: none; padding: 14px 0 14px 14px; }
-  .text { padding: 14px 18px; }
-  .desc { margin-bottom: 8px; }
+/* Map tabs (the maps' link row, as tabs here) */
+.home .maps { margin: 22px 0 0; }
+.maps [role=tab] {
+  flex: none; font: 600 13px system-ui, sans-serif; letter-spacing: .02em; color: rgba(203, 213, 225, .75);
+  padding: 5px 12px; border-radius: 999px; border: 1px solid transparent; background: none;
 }
-@media (prefers-reduced-motion: reduce) { .map, .open::after { transition: none; } .map:hover { transform: none; } }
+.maps [role=tab]:hover { color: #fff; border-color: rgba(255, 255, 255, .2); }
+.maps [role=tab][aria-selected=true] { color: #0b1220; background: #e2e8f0; }
+
+/* Types: links into the map. */
+.home #filters { margin-top: 16px; }
+a.chip { text-decoration: none; }
+.open { display: inline-block; margin: 12px 8px 0; color: #fff; font-weight: 600; font-size: 13.5px; text-decoration: none; }
+.open::after { content: "→"; display: inline-block; margin-left: 6px; transition: transform .15s; }
+.open:hover::after { transform: translateX(3px); }
+
+@media (max-width: 1100px) {
+  .globes { padding-left: 260px; }
+  .globe { width: min(78vh, calc(100vw - 560px)); }
+}
+/* Phones: title, search and tabs on top, the sponsor bar under them, the globe in the middle
+   and the types in a sideways row at the bottom (as on the maps). */
+@media (max-width: 640px) {
+  .globes { padding: 150px 0 70px; }
+  .globe { width: min(92vw, calc(100vh - 240px)); min-width: 0; }
+  .home .maps { margin-top: 8px; }
+  .maps [role=tab] { font-size: 12px; padding: 4px 11px; }
+  .home .sponsor { top: 136px; }
+  .open { display: none; }
+}
+@media (pointer: coarse) { .maps [role=tab] { padding: 7px 12px; } }
+@media (max-height: 560px) and (min-width: 641px) {
+  .home .maps { margin-top: 8px; }
+  .home #filters { margin-top: 8px; }
+  .globe { width: min(86vh, calc(100vw - 640px)); }
+}

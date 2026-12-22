@@ -7,21 +7,49 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="{{DESCRIPTION}}">
-<title>World Maps: companies, movies and net worth on a 3D globe</title>
+<title>World Maps: companies, movies and billionaires on a 3D globe</title>
 <style>{{STYLE}}</style>
 </head>
-<body>
-<main>
-  <header>
+<body class="home">
+<main id="stage">
+  <div class="globes" aria-hidden="true">
+{{GLOBES}}
+  </div>
+
+  <header id="topbar">
     <h1>World Maps</h1>
-    <p class="lead">{{DESCRIPTION}}</p>
+    <form id="search-form" class="search" role="search" action="#">
+      <input id="search" type="search" placeholder="Search a map, a type or a name" autocomplete="off" spellcheck="false"
+        role="combobox" aria-label="Search the maps, their types, or a name" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+      <button type="submit" id="find">Find</button>
+      <ul id="search-results" role="listbox" hidden></ul>
+    </form>
+    <nav class="maps" role="tablist" aria-label="Maps">
+{{TABS}}
+    </nav>
+    <div id="filters">
+{{PANELS}}
+    </div>
   </header>
-  <nav class="maps" aria-label="Maps">
-{{CARDS}}
-  </nav>
-  <footer>
-    <p>{{CREDITS}}</p>
-  </footer>
+
+  <aside id="sponsor" class="sponsor" hidden aria-label="Sponsor of the day (sponsored)">
+    <div class="sp-label">Sponsor of the day <em>Sponsored</em></div>
+    <div id="sponsor-body" class="sp-body"></div>
+  </aside>
+
+  <a id="support" class="support" hidden><span class="support-text"></span></a>
+  <p class="credits">{{CREDITS}}</p>
+  <p class="hint">Pick a map, or a type to open the map showing only that type</p>
 </main>
+
+<!-- The "Sponsor of the day" spot and the coffee link: from src/sponsors.json (notes in each map page). -->
+<script type="application/json" id="sponsors">
+{{SPONSORS}}
+</script>
+<!-- The maps and their types, for the search box. -->
+<script type="application/json" id="home-data">
+{{HOME_DATA}}
+</script>
+<script>{{APP}}</script>
 </body>
 </html>

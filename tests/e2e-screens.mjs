@@ -46,7 +46,7 @@ function assert(cond, msg) { if (!cond) throw new Error(msg); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
-const files = PAGES.map((p) => p.out).filter((f) => existsSync(path.join(root, f)));
+const files = ['index.html', ...PAGES.map((p) => p.out)].filter((f) => existsSync(path.join(root, f)));
 for (const file of files) {
   console.log(file);
   for (const [name, viewport] of SCREENS) {
@@ -79,10 +79,10 @@ for (const file of files) {
           if (a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1) hit.push(`${a.sel} × ${b.sel}`);
         }
         // Touch targets (on touch screens): type chips, Find, zoom buttons.
-        const small = [...document.querySelectorAll('#chips .chip, #find, #zoombar button, .maps a, #status .seg')]
+        const small = [...document.querySelectorAll('#chips .chip, #filters a.chip, #find, #zoombar button, .maps a, .maps [role=tab], #status .seg')]
           .map((n) => [n, n.getBoundingClientRect()]).filter(([, b]) => b.width && (b.height < 24 || b.width < 24)).map(([n, b]) => `${n.textContent.trim().slice(0, 12)} ${Math.round(b.width)}×${Math.round(b.height)}`);
         // The map links stay on one line (wider fonts must not wrap them onto a second).
-        const links = [...document.querySelectorAll('.maps a')].map((a) => a.getBoundingClientRect().top);
+        const links = [...document.querySelectorAll('.maps a, .maps [role=tab]')].map((a) => a.getBoundingClientRect().top);
         const wrapped = links.length > 1 && Math.max(...links) - Math.min(...links) > 2;
         return { overflow: document.documentElement.scrollWidth > vw + 1, off, hit, small, wrapped, seen: boxes.map((b) => b.sel) };
       }, PARTS);
@@ -93,7 +93,8 @@ for (const file of files) {
       assert(r.seen.includes('#search-form') && r.seen.includes('#filters') && r.seen.includes('#sponsor'), `missing controls: only ${r.seen.join(' ')}`);
       if (viewport.hasTouch) assert(!r.small.length, `touch targets too small: ${r.small.join('; ')}`);
       await page.screenshot({ path: path.join(shots, `${file.replace('.html', '')}-${name.replace(/ /g, '-')}.png`) });
-      // An open card fits on screen, with its close button reachable.
+      // An open card fits on screen, with its close button reachable (the maps; the home page has no card).
+      if (file !== 'index.html') {
       const c = await page.evaluate(() => {
         const m = window.__companiesMap;
         m.selectCompany(m.companies.slice().sort((a, b) => b.importance - a.importance)[0]);
@@ -111,6 +112,7 @@ for (const file of files) {
       assert(!c.covered.length, `drawn over the card: ${c.covered.join(', ')}`);
       await sleep(350); // let the card finish fading in
       await page.screenshot({ path: path.join(shots, `${file.replace('.html', '')}-${name.replace(/ /g, '-')}-card.png`) });
+      }
       assert(!problems.length, problems.join('; '));
       passed++;
       console.log(`  ✓ ${name} ${viewport.width}×${viewport.height}`);

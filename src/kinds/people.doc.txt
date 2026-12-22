@@ -1,5 +1,5 @@
      PEOPLE DATA (made by scripts/fetch-people.mjs and scripts/process-people.mjs)
-     Living people with a net worth on Wikidata. Nothing is estimated.
+     Living people with a reported net worth of at least US$1 billion on Wikidata. Nothing is estimated.
        id              Wikidata id (Q…)
        sector          source of wealth: tech, finance, consumer, industry, media, sports,
                        realestate, health, politics or other

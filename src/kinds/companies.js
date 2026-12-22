@@ -18,8 +18,6 @@ const sizeFromEmployees = (n) => (n >= 100000 ? 'Giant' : n >= 10000 ? 'Large' :
 export default {
   key: 'companies',
   noun: { one: 'company', many: 'companies' },
-  sponsorTag: '★ Company of the day · Sponsored',
-  vacant: 'This spot is available: feature your company',
   SECTORS,
   // The more a company is worth, the bigger its bubble: area grows with value^0.56, so the giants
   // stand out. Radius in degrees: $1 million ≈ 0.004°, $1 billion ≈ 0.029°, $100 billion ≈ 0.11°,

@@ -299,7 +299,7 @@ await test('card links are safe (https, new tab, noopener noreferrer)', async ()
 
 await test('company of the day: labelled Sponsored and cannot be closed', async () => {
   const t = await page.$eval('#sponsor', (n) => ({ hidden: n.hidden, text: n.textContent, buttons: [...n.querySelectorAll('button, a')].map((b) => b.textContent.trim()) }));
-  assert(!t.hidden && /Sponsored/.test(t.text) && /This spot is available: feature your company/.test(t.text), JSON.stringify(t));
+  assert(!t.hidden && /Sponsored/.test(t.text) && /This spot is available: sponsor World Maps/.test(t.text), JSON.stringify(t));
   assert(!/here for a day/.test(t.text), 'old text');
   assert(t.buttons.length === 1 && t.buttons[0] === 'Contact us', `banner controls: ${t.buttons}`);
 });
@@ -383,7 +383,7 @@ await test('no runtime errors during the desktop session', async () => {
 await page.close();
 
 /* ---------------- Vacant spot with a contact address ---------------- */
-console.log('Company of the day (vacant, contact address set)');
+console.log('Sponsor of the day (vacant, contact address set)');
 for (const url of ['mailto:ads@example.com', 'https://example.com/advertise', 'javascript:alert(1)']) {
   // The same page also tests the "Buy me a coffee" link with that url (https only).
   const tmp = path.join(shots, 'contact-test.html');
@@ -394,7 +394,7 @@ for (const url of ['mailto:ads@example.com', 'https://example.com/advertise', 'j
       const a = n.querySelector('a.sp-btn'), b = n.querySelector('button.sp-btn');
       return { text: n.textContent, href: a?.href, target: a?.target, rel: a?.rel, disabled: b?.disabled };
     });
-    assert(/feature your company/.test(r.text) && /Contact us/.test(r.text), r.text);
+    assert(/sponsor World Maps/.test(r.text) && /Contact us/.test(r.text), r.text);
     if (url.startsWith('javascript')) assert(!r.href && r.disabled, `unsafe url used: ${JSON.stringify(r)}`);
     else if (url.startsWith('mailto')) assert(r.href === url && !r.target, JSON.stringify(r));
     else assert(r.href === url && r.target === '_blank' && r.rel.includes('noopener'), JSON.stringify(r));
@@ -406,8 +406,8 @@ for (const url of ['mailto:ads@example.com', 'https://example.com/advertise', 'j
   await s.page.close();
 }
 
-/* ---------------- Company of the day with a sponsor ---------------- */
-console.log('Company of the day (sponsor scheduled for today)');
+/* ---------------- Sponsor of the day, scheduled for today ---------------- */
+console.log('Sponsor of the day (scheduled for today)');
 {
   const d = new Date();
   const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

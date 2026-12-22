@@ -49,11 +49,13 @@ function wealthKey(p) {
 }
 
 const out = [];
-const dropped = { worth: 0, name: 0, place: 0 };
+const dropped = { worth: 0, underBillion: 0, name: 0, place: 0 };
 for (const p of raw.people) {
   if (!notQid(p.name)) { dropped.name++; continue; }
   const worth = bestUsd(p.worth, 1e7, 1e12);
   if (!worth) { dropped.worth++; continue; }
+  // The Billionaires map: only people with a reported net worth of at least US$1 billion.
+  if (worth.usd < 1e9) { dropped.underBillion++; continue; }
   // The most precise residence; a residence that is a whole country is used only when there is
   // no place of birth in that country.
   const res = p.residence.slice().sort((a, b) => (b.level ?? 2) - (a.level ?? 2))[0];
