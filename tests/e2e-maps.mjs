@@ -312,8 +312,8 @@ for (const file of ['movies.html', 'people.html']) {
   await page.close();
 }
 
-// Home page: a card per map with a preview globe and its real count, a search box (maps, types,
-// or a name in a map), and the same sponsor spot and coffee link as the maps.
+// Home page: a plain text card per map with its real count, a search box (maps and their
+// types only), and the same sponsor spot and coffee link as the maps.
 for (const [label, viewport] of [['desktop', { width: 1400, height: 900 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
   const page = await browser.newPage();
   await page.setViewport(viewport);
@@ -338,25 +338,34 @@ for (const [label, viewport] of [['desktop', { width: 1400, height: 900 }], ['ph
     const meta = await page.$eval('meta[http-equiv="Content-Security-Policy"]', (n) => n.content);
     assert(/default-src 'none'/.test(meta) && /script-src 'sha256-/.test(meta) && !/unsafe/.test(meta), meta);
   });
-  await test(`index.html (${label}): a card per map, with its count and a preview globe`, async () => {
+  await test(`index.html (${label}): a plain card per map, with its count and no pictures`, async () => {
     const cards = await page.evaluate(() => [...document.querySelectorAll('a.map')].map((a) => ({
       href: a.getAttribute('href'), h2: a.querySelector('h2').textContent, count: a.querySelector('.count').textContent,
-      dots: a.querySelectorAll('svg.globe circle').length, w: a.getBoundingClientRect().width
+      pics: a.querySelectorAll('svg, img, canvas').length, w: a.getBoundingClientRect().width
     })));
+    assert(!(await page.$('p.lead')), 'the intro text under the title is back');
     assert(JSON.stringify(cards.map((c) => [c.href, c.h2])) === JSON.stringify([['companies.html', 'Companies'], ['movies.html', 'Movies'], ['people.html', 'Billionaires']]), JSON.stringify(cards));
     for (const c of cards) {
       const n = pageData(c.href).rows.length;
       assert(c.count.startsWith(fmt.format(n) + ' '), `${c.href}: "${c.count}", ${n} in the data`);
-      assert(c.dots > 20, `${c.href}: only ${c.dots} dots on the preview globe`);
+      assert(c.pics === 0, `${c.href}: card has ${c.pics} pictures`);
       assert(c.w > 300, `${c.href}: card only ${c.w}px wide`);
     }
     assert(!(await page.$('[role=tab]')), 'map tabs are back');
   });
-  await test(`index.html (${label}): search finds maps and types, and offers each map for a name`, async () => {
+  await test(`index.html (${label}): search finds only maps and types, not names inside a map`, async () => {
     await page.click('#search');
     await page.type('#search', 'tech');
     const r = await page.$$eval('#search-results li', (l) => l.map((x) => x.textContent));
-    assert(r.some((x) => x.startsWith('Tech') && x.includes('Companies')) && r.some((x) => x.startsWith('Find “tech” in Billionaires')), JSON.stringify(r));
+    assert(r.some((x) => x.startsWith('Tech') && x.includes('Companies')) && !r.some((x) => x.startsWith('Find')), JSON.stringify(r));
+    await page.$eval('#search', (n) => { n.value = ''; });
+    await page.type('#search', 'Toyota');
+    const none = await page.$$eval('#search-results li', (l) => l.map((x) => [x.textContent, x.getAttribute('role')]));
+    assert(JSON.stringify(none) === '[["No map or type matches",null]]', JSON.stringify(none));
+    await page.$eval('#search', (n) => { n.value = ''; });
+    await page.type('#search', 'movie');
+    const maps = await page.$$eval('#search-results li', (l) => l.map((x) => x.textContent));
+    assert(maps[0]?.startsWith('Movies map'), JSON.stringify(maps));
     // Every result row is on top (not under the sponsor bar), and the hint text fits the box.
     const covered = await page.evaluate(() => [...document.querySelectorAll('#search-results li')].filter((li) => { const b = li.getBoundingClientRect(); const n = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !n || !li.contains(n); }).map((li) => li.textContent));
     assert(!covered.length, `results covered: ${covered.join(' | ')}`);
@@ -389,16 +398,13 @@ for (const [label, viewport] of [['desktop', { width: 1400, height: 900 }], ['ph
       const keys = await page.evaluate(() => [...window.__companiesMap.state.sectors]);
       assert(page.url().endsWith('/companies.html#type=finance') && JSON.stringify(keys) === '["finance"]', `${page.url()} ${keys}`);
     });
-    await test('index.html: searching a name opens that map with the search', async () => {
+    await test('index.html: Enter on a name that matches no map stays on the home page', async () => {
       await page.goto(pathToFileURL(path.join(root, 'index.html')).href, { waitUntil: 'load' });
       await page.click('#search');
       await page.type('#search', 'Toyota');
-      const i = await page.$$eval('#search-results li', (l) => l.findIndex((x) => x.textContent.startsWith('Find “Toyota” in Companies')));
-      assert(i >= 0, 'no "Find in Companies" row');
-      await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.click(`#result-${i}`)]);
-      await page.waitForFunction(() => window.__companiesMap);
-      const v = await page.$eval('#search', (n) => n.value);
-      assert(page.url().endsWith('/companies.html#q=Toyota') && v === 'Toyota', `${page.url()} "${v}"`);
+      await page.keyboard.press('Enter');
+      await new Promise((r) => setTimeout(r, 300));
+      assert(page.url().endsWith('/index.html'), page.url());
     });
   }
   await page.close();

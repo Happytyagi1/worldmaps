@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { feature, merge, mesh } from 'topojson-client';
-import { geoArea, geoCentroid, geoDistance, geoOrthographic, geoPath } from 'd3-geo';
+import { geoArea, geoCentroid } from 'd3-geo';
 import { PAGES } from './pages.mjs';
 import { prettyCountry } from './sectors.mjs';
 
@@ -134,7 +134,7 @@ for (const page of PAGES) {
   const text = Object.fromEntries(Object.entries(page.text).map(([key, v]) => [key, esc(v)]));
   const fill = {
     ...text, TYPES_LABEL_LC: esc(page.text.TYPES_LABEL.toLowerCase()), NAV: nav,
-    DATA_DOC: read(page.doc).replace(/--/g, '- -'),
+    DATA_DOC: (page.docText ?? read(page.doc)).replace(/--/g, '- -'),
     CSP: csp, STYLE: css, DATA: safeJson(dataJson), WORLD: worldJson,
     TEXTURE: JSON.stringify(texture), SPONSORS: sponsorsJson, APP: app
   };
@@ -145,47 +145,19 @@ for (const page of PAGES) {
   writeFileSync(path.join(root, page.out), html);
   console.log(`Built ${page.out}: ${kb(html)} (data ${kb(dataJson)}, app ${kb(app)}) · ${items.length} ${page.navName.toLowerCase()}, ${new Set(items.map((c) => c.country)).size} countries`);
 }
-// 6. Home page: a directory of the maps, a card each with a small preview globe of its biggest
-// bubbles; a search box (maps, types, or a name in a map), the sponsor of the day and the coffee link.
+// 6. Home page: a directory of the maps, a plain text card each (name, count, description); a
+// search box (maps and their types only), the sponsor of the day and the coffee link.
 const homeCss = (await esbuild.transform(read('src/home.css'), { loader: 'css', minify: true })).code.trim();
-const landShape = feature(t110, t110.objects.land);
-function previewGlobe(page, items) {
-  const size = 240, r = size / 2 - 2;
-  const [lon, lat] = page.homeCenter;
-  const proj = geoOrthographic().rotate([-lon, -lat]).translate([size / 2, size / 2]).scale(r).clipAngle(90).precision(0.5);
-  const land = geoPath(proj).digits(1)(landShape);
-  const colour = new Map(page.types.map((t) => [t.key, t.color]));
-  const facing = (c) => geoDistance([c.lon, c.lat], [lon, lat]) < Math.PI / 2 - 0.05;
-  // One dot per 2° cell, sized by the cell's total and coloured by its biggest item, so a city
-  // full of entries (Los Angeles for films) is one big dot, not hundreds drawn on top of each other.
-  const cells = new Map();
-  for (const c of items) {
-    if (!(c.value > 0) || !facing(c)) continue;
-    const key = `${Math.round(c.lat / 2)},${Math.round(c.lon / 2)}`;
-    const cell = cells.get(key);
-    if (!cell) cells.set(key, { top: c, sum: c.value });
-    else { cell.sum += c.value; if (c.value > cell.top.value) cell.top = c; }
-  }
-  const top = [...cells.values()].sort((x, y) => y.sum - x.sum).slice(0, 240);
-  const max = Math.sqrt(top[0]?.sum || 1);
-  const dots = top.reverse().map(({ top: c, sum }) => {
-    const [x, y] = proj([c.lon, c.lat]);
-    const rad = Math.max(1.4, 11 * Math.sqrt(sum) / max);
-    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${colour.get(c.sector) || '#94a3b8'}"/>`;
-  }).join('');
-  return `<svg class="globe" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false"><circle class="sea" cx="${size / 2}" cy="${size / 2}" r="${r}"/><path class="land" d="${land}"/>${dots}</svg>`;
-}
 const homeMaps = built.map(({ page, items }) => {
   const n = new Map();
   for (const c of items) n.set(c.sector, (n.get(c.sector) || 0) + 1);
   return {
-    key: page.key, name: page.navName, noun: page.noun, count: items.length,
+    key: page.key, name: page.navName, noun: page.noun, group: page.group, count: items.length,
     types: page.types.filter((t) => n.get(t.key)).map((t) => ({ key: t.key, short: t.short, name: t.name, color: t.color, n: n.get(t.key) }))
   };
 });
 const cards = built.map(({ page, items }) => [
   `    <a class="map" href="${page.out}" data-map="${page.key}">`,
-  `      ${previewGlobe(page, items)}`,
   '      <div class="text">',
   `        <h2>${esc(page.navName)}</h2>`,
   `        <p class="count">${items.length.toLocaleString('en-US')} ${esc(page.noun)}</p>`,

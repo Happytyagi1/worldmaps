@@ -1,6 +1,6 @@
-// The home page (index.html): a card per map, a search box that finds a map or a type (and opens
-// that map showing only it, #type=…) or opens a map searching for a name (#q=…), the sponsor of the
-// day and the coffee link. Built by scripts/build.mjs.
+// The home page (index.html): a card per map, a search box that finds only maps (by name or
+// category) and their types (opening that map showing only that type, #type=…); it does not search
+// the items inside the maps. Then the sponsor of the day and the coffee link. Built by scripts/build.mjs.
 import { todaysSponsor, renderSponsor, renderSupport } from './sponsor-spot.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -14,10 +14,10 @@ const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCa
 const hrefOf = new Map([...document.querySelectorAll('a.map[data-map]')].map((a) => [a.dataset.map, a.getAttribute('href')]));
 const go = (key, hash) => { location.href = hrefOf.get(key) + (hash ? `#${hash}` : ''); };
 
-/* Search: maps and types first, then "find <name> in <map>" ------------ */
+/* Search: maps (name or category) and their types only ---------------- */
 const input = $('#search');
 // Narrow phones: a shorter hint, so it is not cut off.
-const fitHint = () => { input.placeholder = innerWidth < 420 ? 'Maps, types or names' : 'Search a map, a type or a name'; };
+const fitHint = () => { input.placeholder = innerWidth < 420 ? 'Maps or types' : 'Search a map or a type'; };
 fitHint();
 addEventListener('resize', fitHint);
 const list = $('#search-results');
@@ -26,27 +26,30 @@ let active = -1;
 function suggestions(q) {
   const out = [];
   for (const m of MAPS) {
-    if (norm(m.name).includes(q) || norm(m.noun).includes(q)) out.push({ label: `${m.name} map`, meta: `${fmt.format(m.count)} ${m.noun}`, run: () => go(m.key) });
+    if (norm(m.name).includes(q) || norm(m.noun).includes(q) || (m.group && norm(m.group).includes(q))) out.push({ label: `${m.name} map`, meta: `${fmt.format(m.count)} ${m.noun}`, run: () => go(m.key) });
   }
   for (const m of MAPS) {
     for (const t of m.types) {
       if (norm(t.short).includes(q) || norm(t.name).includes(q)) out.push({ color: t.color, label: t.short, meta: `${m.name} · ${fmt.format(t.n)}`, run: () => go(m.key, `type=${t.key}`) });
     }
   }
-  return out.slice(0, 7);
+  return out.slice(0, 8);
 }
 function runSearch() {
-  const raw = input.value.trim().slice(0, 100);
-  const q = norm(raw);
+  const q = norm(input.value.slice(0, 100));
   list.replaceChildren();
   active = -1;
   hits = q ? suggestions(q) : [];
-  if (q) for (const m of MAPS) hits.push({ label: `Find “${raw}” in ${m.name}`, meta: m.noun, find: true, run: () => go(m.key, `q=${encodeURIComponent(raw)}`) });
+  if (q && !hits.length) {
+    const li = document.createElement('li');
+    li.className = 'none';
+    li.textContent = 'No map or type matches';
+    list.append(li);
+  }
   hits.forEach((h, i) => {
     const li = document.createElement('li');
     li.id = `result-${i}`;
     li.setAttribute('role', 'option');
-    if (h.find) li.className = 'find';
     if (h.color) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = h.color; d.style.color = h.color; li.append(d); }
     const name = document.createElement('span'); name.className = 'r-name'; name.textContent = h.label;
     const meta = document.createElement('span'); meta.className = 'r-meta'; meta.textContent = h.meta;
@@ -54,11 +57,11 @@ function runSearch() {
     li.addEventListener('mousedown', (ev) => { ev.preventDefault(); h.run(); });
     list.append(li);
   });
-  list.hidden = !hits.length;
+  list.hidden = !q;
   input.setAttribute('aria-expanded', String(!list.hidden));
 }
 function setActive(i) {
-  const items = list.querySelectorAll('li');
+  const items = list.querySelectorAll('li[role=option]');
   if (!items.length) return;
   active = (i + items.length) % items.length;
   items.forEach((li, j) => li.setAttribute('aria-selected', String(j === active)));
@@ -75,7 +78,7 @@ input.addEventListener('keydown', (ev) => {
 $('#search-form').addEventListener('submit', (ev) => {
   ev.preventDefault();
   runSearch();
-  // Enter: the highlighted row; otherwise the first map or type that matches, else the first map's name search.
+  // Enter: the highlighted row; otherwise the first map or type that matches.
   const h = hits[active] || hits[0];
   h?.run();
 });
