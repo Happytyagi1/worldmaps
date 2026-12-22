@@ -809,7 +809,7 @@ const globe = (() => {
   // UI that floats over the globe; labels keep out from under it.
   function uiBoxes() {
     const base = overlay.getBoundingClientRect();
-    return ['#topbar h1', '#search-form', '#search-results', '#filters', '#sponsor', '#card', '#zoombar'].map((q) => $(q))
+    return ['#topbar h1', '#search-form', '#search-results', '#filters', '#sponsor', '#card', '#zoombar', '#support'].map((q) => $(q))
       .filter((n) => n && !n.hidden && n.offsetParent)
       .map((n) => { const b = n.getBoundingClientRect(); return { x: b.left - base.left, y: b.top - base.top, w: b.width, h: b.height }; });
   }
@@ -1011,6 +1011,26 @@ function buildSponsorBanner() {
   }
   box.hidden = false;
 }
+
+// "Buy me a coffee" link, from sponsors.json "support": { text, url } (an https:// page).
+(() => {
+  const s = SPONSORS.support;
+  const a = $('#support');
+  if (!a || !s) return;
+  const text = typeof s.text === 'string' && s.text.trim() ? s.text.trim().slice(0, 40) : 'Buy me a coffee';
+  a.querySelector('.support-text').textContent = text;
+  const url = safeUrl(s.url, true);
+  if (url) {
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  } else {
+    a.classList.add('off');
+    a.setAttribute('aria-disabled', 'true');
+    a.title = 'No support link set yet';
+  }
+  a.hidden = false;
+})();
 
 /* ================================================================== */
 /* Search                                                              */

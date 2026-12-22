@@ -331,13 +331,15 @@ await test('zoom bar: + and − zoom, dragging the track sets the zoom, the hand
   const bar = await page.$eval('#zoombar', (n) => { const b = n.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height, hidden: n.hidden }; });
   assert(!bar.hidden && bar.x > 1000 && bar.y > 400, `zoom bar at ${JSON.stringify(bar)}`);
   const k0 = await k(), y0 = await thumbY();
+  // Wait for the zoom to reach a value (a slow machine may not start the animation at once).
+  const reach = (target) => page.waitForFunction((t) => Math.abs(window.__companiesMap.globe.G.k - t) < 0.02, { timeout: 8000 }, target).catch(() => {});
   await page.click('#zoom-in');
-  await waitStill(page);
+  await reach(k0 * 2);
   const k1 = await k(), y1 = await thumbY();
   assert(Math.abs(k1 / k0 - 2) < 0.05, `+ went from ${k0} to ${k1}`);
   assert(y1 < y0 - 3, `handle did not move up (${y0} → ${y1})`);
   await page.click('#zoom-out');
-  await waitStill(page);
+  await reach(k0);
   assert(Math.abs((await k()) - k0) < 0.05, 'zoom out did not return');
   const t = await page.$eval('#zoom-track', (n) => { const b = n.getBoundingClientRect(); return { x: b.left + b.width / 2, top: b.top, h: b.height }; });
   await page.mouse.click(t.x, t.top + 2);
@@ -383,8 +385,9 @@ await page.close();
 /* ---------------- Vacant spot with a contact address ---------------- */
 console.log('Company of the day (vacant, contact address set)');
 for (const url of ['mailto:ads@example.com', 'https://example.com/advertise', 'javascript:alert(1)']) {
+  // The same page also tests the "Buy me a coffee" link with that url (https only).
   const tmp = path.join(shots, 'contact-test.html');
-  writeFileSync(tmp, html.replace(/(<script type="application\/json" id="sponsors">)[\s\S]*?(<\/script>)/, `$1${JSON.stringify({ contact: { url }, schedule: [] })}$2`));
+  writeFileSync(tmp, html.replace(/(<script type="application\/json" id="sponsors">)[\s\S]*?(<\/script>)/, `$1${JSON.stringify({ contact: { url }, support: { url }, schedule: [] })}$2`));
   const s = await openPage({ width: 1440, height: 900 }, pathToFileURL(tmp).href);
   await test(`"Contact us" with ${url.split(':')[0]}`, async () => {
     const r = await s.page.$eval('#sponsor', (n) => {
@@ -395,6 +398,10 @@ for (const url of ['mailto:ads@example.com', 'https://example.com/advertise', 'j
     if (url.startsWith('javascript')) assert(!r.href && r.disabled, `unsafe url used: ${JSON.stringify(r)}`);
     else if (url.startsWith('mailto')) assert(r.href === url && !r.target, JSON.stringify(r));
     else assert(r.href === url && r.target === '_blank' && r.rel.includes('noopener'), JSON.stringify(r));
+    const c = await s.page.$eval('#support', (n) => { const b = n.getBoundingClientRect(); return { text: n.textContent, href: n.getAttribute('href'), off: n.classList.contains('off'), hidden: n.hidden, x: b.left, y: b.bottom }; });
+    assert(!c.hidden && /Buy me a coffee/.test(c.text) && c.x < 40 && c.y > 900 - 60, `coffee link ${JSON.stringify(c)}`);
+    if (url.startsWith('https')) assert(c.href === url && !c.off, JSON.stringify(c));
+    else assert(!c.href && c.off, `coffee link accepted ${url}`);
   });
   await s.page.close();
 }

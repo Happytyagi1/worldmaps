@@ -3,5 +3,9 @@
     "text": "This spot is available: feature your company",
     "url": "mailto:tyagihappy525@gmail.com?subject=Company%20of%20the%20day"
   },
+  "support": {
+    "text": "Buy me a coffee",
+    "url": null
+  },
   "schedule": []
 }

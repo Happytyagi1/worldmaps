@@ -33,6 +33,7 @@ The banner shows one company per day. Edit `src/sponsors.json` and run `npm run 
 - `date` uses the visitor's local date (YYYY-MM-DD).
 - If `name` or `companyId` matches a company on the map, the banner gets a **Show on map** button, and the dot gets a gold ring.
 - The banner is always labelled **Sponsored**, and its links use `rel="sponsored"`. Only `https` links are accepted.
+- `support` is the small **Buy me a coffee** button at the bottom left: set `support.url` to your Buy Me a Coffee, Ko-fi or PayPal page (https only) and, if you like, `support.text`. Until then it is shown dimmed.
 - On days with no sponsor, the banner shows `contact.text`, and a **Contact us** button that opens `contact.url`: a `mailto:` address or an `https://` page. Until it is set, the button is shown greyed out.
 - The banner cannot be closed by visitors.
 
