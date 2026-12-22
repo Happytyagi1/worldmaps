@@ -26,6 +26,13 @@ const BODY = `
     vec3 L = normalize(vec3(-0.5, 0.55, 0.7));
     float diff = max(dot(n, L), 0.0);
     vec3 c = tex * (0.32 + 0.62 * diff) * uDim;
+    // Optional night side (setSun): darker where the Sun is below the horizon, with a soft
+    // twilight band about 6 degrees wide. uSun is the subsolar point as a unit vector.
+    if (uNight > 0.5) {
+      float cphi = cos(phi);
+      float cz = dot(vec3(cphi * cos(lam), cphi * sin(lam), sin(phi)), uSun);
+      c *= 1.0 - 0.6 * (1.0 - smoothstep(-0.105, 0.0, cz));
+    }
     // Blue rim (Fresnel).
     float rim = pow(1.0 - z, 3.0);
     c = mix(c, vec3(0.30, 0.55, 1.0), rim * 0.45);
@@ -42,6 +49,7 @@ const BODY = `
 `;
 const UNIFORMS = `
   uniform vec2 uCenter; uniform float uR; uniform vec2 uRot; uniform float uDim; uniform float uHasTex; uniform float uPhoto;
+  uniform vec3 uSun; uniform float uNight;
   uniform sampler2D uTex;
   const float PI = 3.141592653589793;
 `;
@@ -112,7 +120,7 @@ export function createEarthRenderer(canvas, textureUrl, onReady) {
   let gl = canvas.getContext('webgl2', opts);
   const v2 = !!gl;
   if (!gl) gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
-  const noop = { ok: false, points: false, resize() {}, draw() {}, setPoints() {}, setVisible() {} };
+  const noop = { ok: false, points: false, resize() {}, draw() {}, setPoints() {}, setVisible() {}, setSun() {} };
   if (!gl) return noop;
 
   function compile(type, src) {
@@ -138,9 +146,11 @@ export function createEarthRenderer(canvas, textureUrl, onReady) {
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  for (const n of ['uCenter', 'uR', 'uRot', 'uDim', 'uHasTex', 'uTex', 'uPhoto']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uCenter', 'uR', 'uRot', 'uDim', 'uHasTex', 'uTex', 'uPhoto', 'uSun', 'uNight']) U[n] = gl.getUniformLocation(prog, n);
   gl.uniform1i(U.uTex, 0);
   gl.uniform1f(U.uHasTex, 0);
+  gl.uniform1f(U.uNight, 0);
+  let sun = null;
 
   // Point program (GLSL ES 1.00 works in both WebGL1 and WebGL2).
   const pvs = compile(gl.VERTEX_SHADER, POINT_VERT);
@@ -212,6 +222,9 @@ export function createEarthRenderer(canvas, textureUrl, onReady) {
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
     get points() { return !!pprog; },
+    // Shade the night side: sunVec is the subsolar point as a unit vector [x, y, z] (x to lon 0,
+    // y to lon 90°E, z to the North Pole), or null for no shading (the default).
+    setSun(sunVec) { sun = sunVec ? Float32Array.from(sunVec) : null; },
     // ll: [lonRad, latRad]*n; size: minimum radius (CSS px); world: true radius (radians); color: rgb*n.
     setPoints(ll, size, world, color) {
       if (!pprog) return;
@@ -246,6 +259,8 @@ export function createEarthRenderer(canvas, textureUrl, onReady) {
       gl.uniform1f(U.uDim, 0.52 - 0.14 * Math.min(1, Math.max(0, (k - 3) / 15)));
       gl.uniform1f(U.uHasTex, hasTex ? 1 : 0);
       gl.uniform1f(U.uPhoto, photo);
+      gl.uniform1f(U.uNight, sun ? 1 : 0);
+      if (sun) gl.uniform3fv(U.uSun, sun);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

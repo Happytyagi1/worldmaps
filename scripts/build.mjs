@@ -1,15 +1,15 @@
 // Builds the self-contained pages from src/, data/ and assets/: one map per entry in scripts/pages.mjs,
 // and the home page (index.html) that links to them.
 // Usage: node scripts/build.mjs
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { feature, merge, mesh } from 'topojson-client';
 import { geoArea, geoCentroid } from 'd3-geo';
-import { PAGES } from './pages.mjs';
+import { PAGES, DRAFT_PAGES } from './pages.mjs';
 import { prettyCountry } from './sectors.mjs';
 import { headForHome, headForMap, listLinks, writeSite, OUT_DIR } from './seo.mjs';
 import { adsConfig, pageCsp } from './ads.mjs';
@@ -21,10 +21,16 @@ const read = (p) => readFileSync(path.join(root, p), 'utf8');
 // 1. Data for each page (see scripts/pages.mjs) ------------------------
 // Repeated text fields are stored as indexes into lookup tables ("dicts"), and "https://" is
 // dropped from websites (the page adds it back). See the format notes in each page.
+// page.derive (optional) makes the page's items from the list in its data file; a page with
+// data: null (a draft) has no items.
 function packData(page) {
-  const file = path.join(root, page.data);
-  if (!existsSync(file)) { console.error(`${page.data} is missing: run ${page.makeData}`); process.exit(1); }
-  const items = JSON.parse(readFileSync(file, 'utf8'))[page.listKey];
+  let items = [];
+  if (page.data) {
+    const file = path.join(root, page.data);
+    if (!existsSync(file)) { console.error(`${page.data} is missing: run ${page.makeData}`); process.exit(1); }
+    items = JSON.parse(readFileSync(file, 'utf8'))[page.listKey];
+    if (page.derive) items = page.derive(items);
+  }
   const { errors, warnings } = page.validate(items);
   warnings.slice(0, 10).forEach((w) => console.warn(`warning (${page.out}):`, w));
   if (warnings.length > 10) console.warn(`… ${warnings.length - 10} more warnings`);
@@ -89,8 +95,20 @@ const world = {
   labels
 };
 
-// 3. Earth texture ----------------------------------------------------
-const texture = `data:image/webp;base64,${readFileSync(path.join(root, 'assets/earth.webp')).toString('base64')}`;
+// 3. Textures: the Earth, or the body a page is about (page.body: 'moon' or 'mars', see
+// scripts/make-texture.mjs). Pages of other bodies get no Earth borders, coastlines or country names.
+const BODIES = {
+  earth: { file: 'assets/earth.webp', credit: 'Earth imagery: NASA Blue Marble (public domain)', world: true },
+  moon: { file: 'assets/moon.webp', credit: 'Moon imagery: NASA LRO LROC WAC mosaic, NASA SVS CGI Moon Kit (public domain)', world: false },
+  mars: { file: 'assets/mars.webp', credit: 'Mars imagery: Viking MDIM 2.1 colour mosaic, NASA/JPL/USGS (public domain)', world: false }
+};
+const textures = new Map();
+const textureOf = (body) => {
+  if (!BODIES[body]) throw new Error(`Unknown body "${body}": use ${Object.keys(BODIES).join(', ')}`);
+  if (!textures.has(body)) textures.set(body, `data:image/webp;base64,${readFileSync(path.join(root, BODIES[body].file)).toString('base64')}`);
+  return textures.get(body);
+};
+const texture = textureOf('earth');
 
 // 4. Sponsors ---------------------------------------------------------
 const sponsors = JSON.parse(read('src/sponsors.json'));
@@ -113,32 +131,41 @@ const worldJson = safeJson(JSON.stringify(world));
 const sponsorsJson = safeJson(JSON.stringify(sponsors, null, 2));
 const HOME = { out: 'index.html', navName: 'Home' };
 const built = [];
-for (const page of PAGES) {
+for (const page of [...PAGES, ...DRAFT_PAGES]) {
   const { items, json: dataJson } = packData(page);
-  built.push({ page, items });
+  if (!page.draft) built.push({ page, items });
+  const body = BODIES[page.body || 'earth'];
+  if (!body) throw new Error(`${page.out}: unknown body "${page.body}"`);
+  // The kind module decides on its optional features; the SGP4 code is only bundled where it is used.
+  const kindModule = (await import(pathToFileURL(path.join(root, page.kind)).href)).default;
+  if ((kindModule.body || 'earth') !== (page.body || 'earth')) throw new Error(`${page.out}: page.body and the kind's body differ`);
+  const sgp4 = Array.isArray(kindModule.satellites) && kindModule.satellites.length ? 'src/sgp4.js' : 'src/sgp4-off.js';
   const js = await esbuild.build({
     entryPoints: [path.join(root, 'src/app.js')],
-    alias: { 'map-kind': path.join(root, page.kind) },
+    alias: { 'map-kind': path.join(root, page.kind), 'map-sgp4': path.join(root, sgp4) },
     bundle: true, minify: true, format: 'iife', target: ['es2020'], write: false, legalComments: 'none'
   });
   const app = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script').trim();
   const csp = pageCsp({ script: sha(app), style: sha(css), img: 'data:', ads });
   // The maps link only back home (the home page lists every map and its types).
-  const nav = `<a href="${HOME.out}">${esc(HOME.navName)}</a>`;
+  const nav = `<a href="${page.draft ? '../' : ''}${HOME.out}">${esc(HOME.navName)}</a>`;
   const text = Object.fromEntries(Object.entries(page.text).map(([key, v]) => [key, esc(v)]));
   const fill = {
     ...text, TYPES_LABEL_LC: esc(page.text.TYPES_LABEL.toLowerCase()), NAV: nav,
     DATA_DOC: (page.docText ?? read(page.doc)).replace(/--/g, '- -'),
-    CSP: csp, STYLE: css, DATA: safeJson(dataJson), WORLD: worldJson,
-    SEO_HEAD: headForMap({ page, items, root, ads }),
-    TEXTURE: JSON.stringify(texture), SPONSORS: sponsorsJson, APP: app
+    CSP: csp, STYLE: css, DATA: safeJson(dataJson), WORLD: body.world ? worldJson : '{}',
+    WORLD_CREDIT: body.world ? 'Borders and country labels: Natural Earth (public domain) via world-atlas' : 'No Earth borders or country labels on this body',
+    TEXTURE_CREDIT: body.credit,
+    SEO_HEAD: page.draft ? '<meta name="robots" content="noindex">' : headForMap({ page, items, root, ads }),
+    TEXTURE: JSON.stringify(textureOf(page.body || 'earth')), SPONSORS: sponsorsJson, APP: app
   };
   const html = template.replace(/\{\{(\w+)\}\}/g, (m, key) => {
     if (!(key in fill)) throw new Error(`Unknown placeholder ${m}`);
     return fill[key];
   });
+  mkdirSync(path.dirname(path.join(root, page.out)), { recursive: true });
   writeFileSync(path.join(root, page.out), html);
-  console.log(`Built ${page.out}: ${kb(html)} (data ${kb(dataJson)}, app ${kb(app)}) · ${items.length} ${page.navName.toLowerCase()}, ${new Set(items.map((c) => c.country)).size} countries`);
+  console.log(`Built ${page.out}: ${kb(html)} (data ${kb(dataJson)}, app ${kb(app)}) · ${items.length} ${page.noun}, ${new Set(items.map((c) => c.country)).size} countries`);
 }
 // 6. Home page: a directory of the maps, a plain text card each (name, count, description); a
 // search box (maps and their types only), the sponsor of the day and the coffee link.

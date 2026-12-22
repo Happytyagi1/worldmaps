@@ -23,6 +23,7 @@ The home page ([`index.html`](index.html)) is a directory: a card per map with a
 - [Features](#features)
 - [The three maps](#the-three-maps)
 - [Data and accuracy](#data-and-accuracy)
+- [Optional map features](#optional-map-features)
 - [Daily updates](#daily-updates)
 - [Getting started](#getting-started)
 - [Testing](#testing)
@@ -85,11 +86,29 @@ The home page ([`index.html`](index.html)) is a directory: a card per map with a
 | `src/companies.src.js` | Hand-checked well-known companies | — |
 | [Natural Earth](https://www.naturalearthdata.com/) via world-atlas | Land, borders, coastlines | Public domain |
 | [NASA Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) | Earth photo | Public domain |
+| [CelesTrak](https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=tle) | ISS orbit (two-line elements, `data/tle.json`) | Public data (US Space Force / CelesTrak) |
+| [NASA SVS CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) (LRO LROC WAC mosaic, NASA/GSFC/Arizona State University) | Moon photo (`assets/moon.webp`) | NASA imagery, public domain |
+| [Viking MDIM 2.1 colour mosaic](https://commons.wikimedia.org/wiki/File:Mars_Viking_MDIM21_ClrMosaic_1km.jpg) (NASA/JPL/USGS, [USGS product](https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m)) | Mars photo (`assets/mars.webp`) | Public domain |
+| [satellite.js](https://github.com/shashwatak/satellite-js) | SGP4 orbit propagation in the page | MIT |
 
 - **Real data only.** Unknown facts are shown as "Unknown", never invented.
 - **Approximate figures.** They show the year they refer to. Amounts in other currencies are converted to US$ at approximate 2024 exchange rates.
 - **What values are for.** Values are rough and from different years: they size the bubbles; they are not financial data.
 - **Checking facts.** Every card links to its Wikidata entry, so any fact can be checked or corrected at the source.
+
+## Optional map features
+
+A kind module (`src/kinds/<map>.js`) can turn these on; the companies, movies and people maps use none of them.
+
+| Kind field | What it does | Where |
+| --- | --- | --- |
+| `daylight: true` | Shades the night side (with a 6° twilight band) and draws the terminator and a small sun at the subsolar point. The Sun's position comes from the device's clock (solar declination and equation of time, [`src/sun.js`](src/sun.js), well under 1° error) and is recomputed every minute. | GPU: `setSun()` and the `uNight`/`uSun` uniforms in `src/earth-gl.js`. 2D: `drawTerminator()` and `fillNight()` in `src/app.js` (the vector map shown when zoomed in, and the no-WebGL fallback). |
+| `satellites: [{name, tle1, tle2}]` | Each satellite now (updated every second), with its ground track one orbit behind and ahead. Clicking it opens a card: latitude, longitude, altitude, speed and the age of its TLE (accuracy drops as the TLE ages). Positions are computed in the page with SGP4 ([satellite.js](https://github.com/shashwatak/satellite-js), MIT). TLEs are embedded at build time (the pages make no network requests): `node scripts/fetch-tle.mjs` downloads the ISS TLE into `data/tle.json`, and the daily update refreshes it. | `updateSatellites()`, `drawSatellites()`, `satHit()` and the satellite card in `src/app.js`. The SGP4 code is bundled (as `map-sgp4`, `src/sgp4.js`) only into pages whose kind has satellites; other pages get `src/sgp4-off.js`. |
+| `body: 'moon'` or `'mars'` | Uses that body's texture, and draws no borders, coastlines or country names. Coordinates are planetocentric latitude and east-positive longitude. The page entry in `scripts/pages.mjs` needs the same `body`, so the build picks the texture and leaves out the Earth shapes. | `BODIES` in `scripts/build.mjs`; `IS_EARTH` in `src/app.js`. |
+
+The **Day and night + ISS** map (`live-earth.html`) uses the first two. Its points are 12 capital cities taken from the Billionaires data (Wikidata coordinates; see `liveCapitals()` in `scripts/pages.mjs`). The **Moon** and **Mars** maps have no data yet. They are built as drafts into `drafts/`, which is not deployed, not on the home page and not in the sitemap. For tests only, `#t=2026-06-21T12:00Z` in a link starts the page's clock at that time.
+
+Textures: `npm run textures` (or `node scripts/make-texture.mjs moon`) remakes them from the NASA sources. Each is 4096×2048 and at most about 600 KB.
 
 ## Daily updates
 
@@ -139,6 +158,7 @@ npm run test:e2e       # companies map: globe, overlaps, sizes, names, filters, 
 npm run test:maps      # movies, billionaires and home page: the same checks plus their own data rules
 npm run test:screens   # 12 screen sizes × 3 maps (WIDE_FONT=1: with a wide font): no sideways scroll,
                        # nothing off screen or overlapping, cards fit, touch targets at least 24 px
+npm run test:live      # day and night, the ISS and the Moon page (desktop and phone)
 npm run test:dev       # a running dev server serves the right pages
 ```
 
@@ -172,6 +192,7 @@ The live site, **https://worldmaps.site**, is served by nginx on **Google Cloud 
 ```
 src/
   app.js, earth-gl.js        shared map code and the WebGL renderer (Earth + bubbles)
+  sun.js, sgp4.js            subsolar point; SGP4 from satellite.js (only on maps with satellites)
   kinds/                     what differs per map: types, colours, bubble size, card, wording
   index.template.html        map page template        styles.css   map styles
   home.template.html         home page                home.css     home styles
@@ -184,7 +205,7 @@ scripts/
   fetch-*.mjs, movie-places.mjs, process-*.mjs, finance.mjs   data pipeline
   validate.mjs               data checks
 data/                        processed datasets embedded in the pages
-assets/earth.webp            Earth texture (4096×2048)
+assets/earth.webp            Earth texture (4096×2048); moon.webp, mars.webp for other bodies
 tests/                       headless browser tests
 deploy/, Dockerfile, cloudbuild.yaml   Cloud Run hosting
 .github/workflows/           CI and the daily update
@@ -244,5 +265,5 @@ On days with no booked sponsor, the spot can show one small Google AdSense ad (a
 
 ## Credits
 
-Data from [Wikidata](https://www.wikidata.org/) (CC0). Earth imagery: NASA Visible Earth, Blue Marble. Borders: Natural Earth. Built with [d3](https://d3js.org/) modules and topojson-client (ISC).
+Data from [Wikidata](https://www.wikidata.org/) (CC0). Earth imagery: NASA Visible Earth, Blue Marble. Moon: NASA LRO LROC WAC (NASA SVS CGI Moon Kit). Mars: Viking MDIM 2.1 colour mosaic (NASA/JPL/USGS). ISS orbit: CelesTrak. Borders: Natural Earth. Built with [d3](https://d3js.org/) modules and topojson-client (ISC), and [satellite.js](https://github.com/shashwatak/satellite-js) (MIT).
 Facts may be out of date or approximate; check them before relying on them.

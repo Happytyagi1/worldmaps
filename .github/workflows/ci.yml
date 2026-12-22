@@ -30,4 +30,5 @@ jobs:
           npm run test:screens
           npm run test:seo
           npm run test:ads
+          npm run test:live
       - run: npm audit --audit-level=high

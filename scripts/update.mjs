@@ -25,6 +25,8 @@ const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 const summary = [];
 for (const page of PAGES) {
   if (only.length && !only.includes(page.key)) continue;
+  // Maps made from another map's data (page.derive) have no download of their own.
+  if (!STEPS[page.key]) continue;
   const file = path.join(root, page.data);
   const before = existsSync(file) ? readFileSync(file) : null;
   const count = (buf) => (buf ? JSON.parse(buf)[page.listKey].length : 0);
@@ -49,6 +51,15 @@ for (const page of PAGES) {
   } else {
     summary.push(`${page.key}: ${n0} → ${n1} (${n1 >= n0 ? '+' : ''}${n1 - n0}) in ${Math.round((Date.now() - t0) / 60e3)} min`);
   }
+}
+
+// The ISS orbit (data/tle.json, for the live-earth map): a fresh TLE every day, else keep the old one.
+if (!only.length || only.includes('live-earth')) {
+  console.log('\n--- node scripts/fetch-tle.mjs');
+  const before = existsSync(path.join(root, 'data/tle.json')) ? readFileSync(path.join(root, 'data/tle.json')) : null;
+  const r = spawnSync(process.execPath, ['scripts/fetch-tle.mjs'], { cwd: root, stdio: 'inherit', timeout: 5 * 60e3 });
+  if (r.status !== 0 && before) writeFileSync(path.join(root, 'data/tle.json'), before);
+  summary.push(`live-earth: ${r.status === 0 ? 'new ISS TLE' : 'KEPT previous ISS TLE (download failed)'}`);
 }
 
 console.log('\n--- build');

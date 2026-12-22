@@ -7,10 +7,13 @@
 // (Items are called "companies" in the code, which started as the companies map.)
 import { select } from 'd3-selection';
 import { zoom as d3zoom, zoomIdentity } from 'd3-zoom';
-import { geoOrthographic, geoPath } from 'd3-geo';
+import { geoOrthographic, geoPath, geoCircle } from 'd3-geo';
 import { packSiblings, packEnclose } from 'd3-hierarchy';
 import { createEarthRenderer } from './earth-gl.js';
 import KIND from 'map-kind';
+// SGP4 (satellite.js) on maps whose kind lists satellites, a stub elsewhere (see scripts/build.mjs).
+import * as SGP4 from 'map-sgp4';
+import { subsolarPoint, sunVector } from './sun.js';
 import { SPONSOR_TAG, safeUrl, todaysSponsor, renderSponsor, renderSupport } from './sponsor-spot.js';
 
 /* ================================================================== */
@@ -30,6 +33,15 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
 const fmt = new Intl.NumberFormat('en-US');
 const DEG = Math.PI / 180;
+// Optional features a kind module can turn on (all off on the companies, movies and people maps):
+//   KIND.body: 'moon' or 'mars' draws that body's texture, with no Earth borders or country names
+//   KIND.daylight: true shades the night side and draws the line between day and night
+//   KIND.satellites: [{name, tle1, tle2}] shows each satellite now, and its ground track
+const BODY = KIND.body || 'earth';
+const IS_EARTH = BODY === 'earth';
+const DAYLIGHT = IS_EARTH && KIND.daylight === true;
+const SATS_ON = IS_EARTH && SGP4.available && Array.isArray(KIND.satellites) && KIND.satellites.length > 0;
+const norm180 = (x) => ((((x + 180) % 360) + 360) % 360) - 180;
 
 /* ================================================================== */
 /* Data                                                                */
@@ -376,6 +388,7 @@ function companyLink(c) {
   return b;
 }
 function renderCard(c) {
+  satSelected = null;
   cardBody.replaceChildren();
   if (sponsor?.company === c) cardBody.append(el('div', 'sponsor-tag', SPONSOR_TAG));
   const type = el('div', 'type');
@@ -432,6 +445,7 @@ window.addEventListener('resize', () => { if (!card.hidden) placeCard(); });
 function closeCard() {
   card.hidden = true;
   state.selected = null;
+  satSelected = null;
   globe.render();
 }
 function focusCompany(c) {
@@ -440,6 +454,118 @@ function focusCompany(c) {
   globe.flyTo(c);
 }
 $('#card-close').addEventListener('click', closeCard);
+
+// The card of a satellite: where it is now, updated every second while open.
+const latLon = (v, pos, neg) => `${Math.abs(v).toFixed(2)}° ${v >= 0 ? pos : neg}`;
+function ageText(ms) {
+  const h = ms / 3600e3;
+  return h < 48 ? `${h.toFixed(1)} hours` : `${(h / 24).toFixed(1)} days`;
+}
+function satFacts(s) {
+  const dl = el('dl', 'facts');
+  dl.id = 'sat-facts';
+  const row = (k, v) => { dl.append(el('dt', null, k), el('dd', null, v)); };
+  const p = s.pos;
+  if (!p) row('Position', 'Cannot be computed from these orbital elements');
+  else {
+    row('Latitude', latLon(p.lat, 'N', 'S'));
+    row('Longitude', latLon(p.lon, 'E', 'W'));
+    row('Altitude', `${fmt.format(Math.round(p.alt))} km`);
+    row('Speed', `${fmt.format(Math.round(p.speed / 10) * 10)} km/h (orbital)`);
+  }
+  const age = +now() - s.epoch;
+  row('TLE epoch', `${new Date(s.epoch).toISOString().slice(0, 16).replace('T', ' ')} UTC`);
+  row('TLE age', `${ageText(Math.abs(age))}${age < 0 ? ' in the future' : ''}`);
+  return dl;
+}
+function renderSatCard(s) {
+  cardBody.replaceChildren();
+  const type = el('div', 'type');
+  type.append(dot('#7dd3fc'), document.createTextNode('Satellite'));
+  const h = el('h2', null, s.name);
+  h.id = 'card-title';
+  const note = el('p', 'source', 'Position computed on your device with SGP4 (satellite.js) from the two-line element set (TLE) published by CelesTrak and saved when this page was built. ' +
+    'Accuracy drops as the TLE ages: within a few km when fresh, tens of km or more after a week or two (the station also fires its engines now and then). ' +
+    'The track shows one orbit behind (faint) and one ahead (dashed).');
+  cardBody.append(type, h, satFacts(s), note);
+}
+function selectSatellite(s) {
+  state.selected = null;
+  renderSatCard(s);
+  satSelected = s;
+  card.hidden = false;
+  placeCard();
+  card.scrollTop = 0;
+  globe.render();
+}
+function refreshSatCard() {
+  if (!satSelected || card.hidden) return;
+  const old = $('#sat-facts');
+  if (old) old.replaceWith(satFacts(satSelected));
+}
+
+/* ================================================================== */
+/* Live layers: day and night, satellites (only if the kind asks)      */
+/* ================================================================== */
+// The clock: the device's time, or (for tests only) a start time from the link, #t=2026-06-21T12:00Z,
+// from which the clock then runs on.
+const clock = { offset: 0 };
+const now = () => new Date(Date.now() + clock.offset);
+function readClock() {
+  if (!DAYLIGHT && !SATS_ON) return false;
+  let t = null;
+  try { t = new URLSearchParams(location.hash.slice(1)).get('t'); } catch { /* no clock in the link */ }
+  const ms = t ? Date.parse(t) : NaN;
+  const offset = Number.isFinite(ms) ? ms - Date.now() : 0;
+  if (Math.abs(offset - clock.offset) < 1000) return false;
+  clock.offset = offset;
+  return true;
+}
+// The subsolar point (src/sun.js), recomputed every minute: the GPU shades the night side from it,
+// and the 2D layers draw the terminator (a great circle 90° from the subsolar point) and, where the
+// vector map shows (zoomed in), the night side in steps through twilight (Sun 0°, 3° and 6° below the horizon).
+const daylight = { sub: null, vec: null, line: null, night: [] };
+function updateSun() {
+  if (!DAYLIGHT) return;
+  const p = subsolarPoint(now());
+  const anti = [norm180(p.lon + 180), -p.lat];
+  daylight.sub = p;
+  daylight.vec = sunVector(p);
+  // Stroked as a line: a clipped polygon would also outline the edge of the globe.
+  daylight.line = { type: 'LineString', coordinates: geoCircle().center([p.lon, p.lat]).radius(90).precision(1.5)().coordinates[0] };
+  daylight.night = [89.9, 87, 84].map((r) => geoCircle().center(anti).radius(r).precision(1.5)());
+}
+// Satellites: positions from their two-line elements with SGP4, every second; the ground track one
+// orbit behind and one ahead, recomputed every 30 s (points every 30 s, about 2° apart).
+const TRACK_STEP = 30e3;
+const satellites = SATS_ON ? KIND.satellites.map((s) => {
+  const rec = SGP4.twoline2satrec(s.tle1, s.tle2);
+  return { name: s.name, rec, epoch: (rec.jdsatepoch - 2440587.5) * 86400000, period: (2 * Math.PI) / rec.no * 60e3, pos: null, track: [], trackAt: -Infinity };
+}).filter((s) => !s.rec.error && s.rec.no > 0) : [];
+function satAt(s, date) {
+  let pv;
+  try { pv = SGP4.propagate(s.rec, date); } catch { return null; }
+  if (!pv || !pv.position || typeof pv.position !== 'object') return null;
+  const g = SGP4.eciToGeodetic(pv.position, SGP4.gstime(date));
+  const v = pv.velocity;
+  return { lat: g.latitude / DEG, lon: norm180(g.longitude / DEG), alt: g.height, speed: Math.hypot(v.x, v.y, v.z) * 3600, t: +date };
+}
+function updateSatellites(force) {
+  const t = +now();
+  for (const s of satellites) {
+    s.pos = satAt(s, new Date(t));
+    if (force || Math.abs(t - s.trackAt) >= TRACK_STEP) {
+      const span = s.period + TRACK_STEP * 2;
+      s.track = [];
+      for (let u = Math.ceil((t - span) / TRACK_STEP) * TRACK_STEP; u <= t + span; u += TRACK_STEP) {
+        const p = satAt(s, new Date(u));
+        if (p) s.track.push(p);
+      }
+      s.trackAt = t;
+    }
+  }
+}
+let satSelected = null;
 
 /* ================================================================== */
 /* Globe                                                               */
@@ -500,6 +626,7 @@ const globe = (() => {
   const path = geoPath(projection, ctx);
   // Sharp vector map under the WebGL canvas, shown when zoomed in (the photo is too coarse there).
   const landCanvas = $('#land'), lctx = landCanvas.getContext('2d');
+  const lpath = geoPath(projection, lctx);
   const PHOTO_FROM = 4, PHOTO_TO = 9; // zoom range over which the photo fades into the vector map
   let landShown = false;
   const G = { w: 0, h: 0, dpr: 1, base: 200, k: 1, rot: [-10, -25, 0], auto: !reducedMotion, prevT: null };
@@ -597,6 +724,15 @@ const globe = (() => {
     const { clientX, clientY } = ev;
     cancelAnimationFrame(moveFrame);
     moveFrame = requestAnimationFrame(() => {
+      const s = satHit(clientX, clientY);
+      if (s) {
+        overlay.style.cursor = 'pointer';
+        tip.replaceChildren(el('strong', null, s.name), el('span', 'tip-meta', s.pos ? `${fmt.format(Math.round(s.pos.alt))} km up · click for details` : 'Satellite'));
+        tip.hidden = false;
+        tip.style.transform = `translate(${Math.max(8, Math.min(clientX + 14, window.innerWidth - tip.offsetWidth - 8))}px, ${Math.max(8, clientY + 14)}px)`;
+        if (hover) { hover = null; schedule(); }
+        return;
+      }
       const c = hitTest(clientX, clientY);
       overlay.style.cursor = c ? 'pointer' : '';
       if (c) showTip(clientX, clientY, c); else hideTip();
@@ -606,9 +742,11 @@ const globe = (() => {
   let hover = null;
   overlay.addEventListener('pointerleave', () => { hideTip(); hover = null; schedule(); });
   overlay.addEventListener('click', (ev) => {
-    const c = hitTest(ev.clientX, ev.clientY);
     G.auto = false;
     hideTip();
+    const s = satHit(ev.clientX, ev.clientY);
+    if (s) { selectSatellite(s); return; }
+    const c = hitTest(ev.clientX, ev.clientY);
     if (c) selectCompany(c);
     else if (state.selected) closeCard();
   });
@@ -657,7 +795,8 @@ const globe = (() => {
     projection.translate([cx, cy]).scale(R).rotate(G.rot);
     setCamera(cx, cy, R);
     const t = Math.min(1, Math.max(0, (Math.log(G.k) - Math.log(PHOTO_FROM)) / (Math.log(PHOTO_TO) - Math.log(PHOTO_FROM))));
-    const photo = earth.ok ? 1 - t * t * (3 - 2 * t) : 1;
+    // Other bodies have no vector map underneath, so their photo never fades.
+    const photo = earth.ok && IS_EARTH ? 1 - t * t * (3 - 2 * t) : 1;
     projection.clipExtent([[-2, -2], [G.w + 2, G.h + 2]]);
     const bigFrom = earth.draw(cx, cy, R, G.rot, G.k, screenFactor(), photo) ?? Infinity;
     const vl0 = -G.rot[0] * DEG, vp0 = -G.rot[1] * DEG;
@@ -677,12 +816,14 @@ const globe = (() => {
       type: 'MultiLineString',
       coordinates: chunks.filter((c) => Math.acos(Math.max(-1, Math.min(1, c.x * V[0] + c.y * V[1] + c.z * V[2]))) <= cone + c.rad + 0.01).map((c) => c.pts)
     });
-    ctx.beginPath();
-    path(detailed ? visibleLines(DETAIL.borders50) : WORLD.borders110);
-    ctx.lineWidth = detailed ? 0.8 : 0.6;
-    ctx.strokeStyle = 'rgba(210,225,255,0.28)';
-    ctx.stroke();
-    if (detailed && WORLD.coast50) {
+    if (IS_EARTH) {
+      ctx.beginPath();
+      path(detailed ? visibleLines(DETAIL.borders50) : WORLD.borders110);
+      ctx.lineWidth = detailed ? 0.8 : 0.6;
+      ctx.strokeStyle = 'rgba(210,225,255,0.28)';
+      ctx.stroke();
+    }
+    if (IS_EARTH && detailed && WORLD.coast50) {
       ctx.beginPath();
       path(visibleLines(DETAIL.coast50));
       ctx.lineWidth = 0.6;
@@ -690,8 +831,98 @@ const globe = (() => {
       ctx.stroke();
     }
 
+    if (DAYLIGHT) drawTerminator();
     labelled = drawLabels(R, V, gpuDots ? bigFrom : 0);
     drawRings();
+    if (SATS_ON) drawSatellites();
+  }
+
+  // The line between day and night, and a small sun where it is overhead.
+  function drawTerminator() {
+    if (!daylight.line) return;
+    ctx.beginPath();
+    path(daylight.line);
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = 'rgba(253,224,71,0.6)';
+    ctx.stroke();
+    const p = project({ dlon: daylight.sub.lon, dlat: daylight.sub.lat });
+    if (!p) return;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#fde047';
+    ctx.shadowColor = '#fde047';
+    ctx.shadowBlur = 14;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  // The night side on the 2D layers (the GPU shades it on the photo).
+  function fillNight(c2d, pathFn, alpha) {
+    if (!DAYLIGHT || !daylight.night.length) return;
+    c2d.fillStyle = `rgba(0,0,0,${alpha})`;
+    for (const geo of daylight.night) { c2d.beginPath(); pathFn(geo); c2d.fill(); }
+  }
+
+  // Satellites: the ground track (one orbit behind, faint; one ahead, dashed) and a marker at the
+  // point under the satellite now.
+  const satScreen = (s) => (s.pos ? project({ dlon: s.pos.lon, dlat: s.pos.lat }) : null);
+  function drawSatellites() {
+    for (const s of satellites) {
+      if (!s.pos) continue;
+      const t = s.pos.t, cur = [s.pos.lon, s.pos.lat];
+      const pts = s.track.filter((p) => Math.abs(p.t - t) <= s.period);
+      const behind = [...pts.filter((p) => p.t < t).map((p) => [p.lon, p.lat]), cur];
+      const ahead = [cur, ...pts.filter((p) => p.t > t).map((p) => [p.lon, p.lat])];
+      const on = satSelected === s;
+      ctx.lineWidth = on ? 1.8 : 1.3;
+      ctx.beginPath();
+      path({ type: 'LineString', coordinates: behind });
+      ctx.strokeStyle = 'rgba(125,211,252,0.35)';
+      ctx.stroke();
+      ctx.beginPath();
+      path({ type: 'LineString', coordinates: ahead });
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = 'rgba(125,211,252,0.85)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const p = satScreen(s);
+      if (!p) continue;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 16;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = on ? 2.2 : 1.5;
+      ctx.strokeStyle = on ? '#ffffff' : '#0284c7';
+      ctx.stroke();
+      // Solar panels: a bar across the marker.
+      ctx.beginPath();
+      ctx.moveTo(p.x - 11, p.y); ctx.lineTo(p.x + 11, p.y);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.stroke();
+      ctx.font = '600 11px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(0,0,0,.7)';
+      const label = s.name === 'International Space Station' ? 'ISS' : s.name;
+      ctx.strokeText(label, p.x + 13, p.y - 9);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillText(label, p.x + 13, p.y - 9);
+      ctx.textAlign = 'center';
+    }
+  }
+  function satHit(clientX, clientY) {
+    if (!SATS_ON) return null;
+    const r = overlay.getBoundingClientRect();
+    const x = clientX - r.left, y = clientY - r.top;
+    const pad = coarsePointer ? 18 : 12;
+    for (const s of satellites) {
+      const p = satScreen(s);
+      if (p && (p.x - x) ** 2 + (p.y - y) ** 2 <= pad * pad) return s;
+    }
+    return null;
   }
 
   // The vector map: dark ocean disc and land, only drawn while the photo is not fully opaque.
@@ -734,6 +965,7 @@ const globe = (() => {
     }
     lctx.fillStyle = '#1a1f27';
     lctx.fill();
+    fillNight(lctx, lpath, 0.2);
   }
 
   // Without WebGL: a flat dark disc and canvas dots (slower, same look).
@@ -742,10 +974,12 @@ const globe = (() => {
     path({ type: 'Sphere' });
     ctx.fillStyle = '#0a1a33';
     ctx.fill();
+    if (!IS_EARTH) return;
     ctx.beginPath();
     path(WORLD.land110);
     ctx.fillStyle = '#1d2b3f';
     ctx.fill();
+    fillNight(ctx, path, 0.2);
   }
 
 
@@ -804,7 +1038,7 @@ const globe = (() => {
     const clearOfBubbles = (b) => !named.some((q) => b.x < q.x + q.w && b.x + b.w > q.x && b.y < q.y + q.h && b.y + b.h > q.y);
     // Country names.
     let nCountries = 0;
-    for (const [name, lon, lat, area] of WORLD.labels) {
+    for (const [name, lon, lat, area] of WORLD.labels || []) {
       const size = Math.sqrt(area) * R;
       if (size < 36) continue;
       const a = lat * DEG, b = lon * DEG;
@@ -933,7 +1167,7 @@ const globe = (() => {
 
   new ResizeObserver(resize).observe(stage);
   zoomBar.bind({ zoomTo, setK: (k) => { G.auto = false; stopFly(); G.k = k; syncZoom(); render(); }, getK: () => G.k });
-  return { zoomTo, resize, render: schedule, renderNow: render, filtersChanged, flyTo, flyToPoint, project, hitTest, G, earth, gpuDots, labels: () => labelled, radiusPx, nameZoom };
+  return { zoomTo, resize, render: schedule, renderNow: render, filtersChanged, flyTo, flyToPoint, project, hitTest, satHit, satScreen, G, earth, gpuDots, labels: () => labelled, radiusPx, nameZoom };
 })();
 
 /* ================================================================== */
@@ -1014,6 +1248,22 @@ document.addEventListener('keydown', (ev) => {
 /* ================================================================== */
 /* Start                                                               */
 /* ================================================================== */
+readClock();
+updateSun();
+updateSatellites(true);
+if (DAYLIGHT) {
+  globe.earth.setSun(daylight.vec);
+  setInterval(() => { updateSun(); globe.earth.setSun(daylight.vec); globe.render(); }, 60e3);
+}
+if (SATS_ON) setInterval(() => { updateSatellites(false); refreshSatCard(); globe.render(); }, 1000);
+window.addEventListener('hashchange', () => {
+  if (!readClock()) return;
+  updateSun();
+  globe.earth.setSun(daylight.vec);
+  updateSatellites(true);
+  refreshSatCard();
+  globe.render();
+});
 buildChips();
 buildStatus();
 buildSponsorBanner();
@@ -1041,5 +1291,11 @@ function openFromLink() {
 
 // Hooks for automated tests and debugging (read-only).
 window.__companiesMap = Object.freeze({
-  kind: KIND.key, state, companies, visible: () => visible, globe, focusCompany, selectCompany, setSectors, setStatus, sponsor
+  kind: KIND.key, state, companies, visible: () => visible, globe, focusCompany, selectCompany, setSectors, setStatus, sponsor,
+  live: Object.freeze({
+    body: BODY, daylight: DAYLIGHT, now,
+    sun: () => (daylight.sub ? { ...daylight.sub } : null),
+    satellites: () => satellites.map((s) => ({ name: s.name, epoch: s.epoch, period: s.period, track: s.track.length, ...(s.pos || {}) })),
+    selectSatellite: (i) => satellites[i] && selectSatellite(satellites[i])
+  })
 });

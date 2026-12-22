@@ -124,7 +124,7 @@ for (const [rel, recursive] of targets) {
   watch(full, { recursive }, (_e, name) => {
     const file = recursive ? path.join(rel, String(name || '')) : rel;
     // In data/ only the processed datasets are part of the pages.
-    if (file.startsWith('data') && !/(companies|movies|people)\.json$/.test(file)) return;
+    if (file.startsWith('data') && !/(companies|movies|people|tle)\.json$/.test(file)) return;
     if (/(~|\.swp|\.tmp)$/.test(file)) return;
     schedule(file.replace(/\\/g, '/'));
   });
@@ -135,7 +135,7 @@ server.on('error', (err) => {
   throw err;
 });
 server.on('listening', () => {
-  console.log(`\n  World maps dev server\n  ➜  Home       http://localhost:${port}\n  ➜  Companies  http://localhost:${port}/companies\n  ➜  Movies     http://localhost:${port}/movies\n  ➜  Billionaires http://localhost:${port}/people\n\n  Watching src/, assets/, data/*.json and the build scripts. Ctrl+C to stop.`);
+  console.log(`\n  World maps dev server\n  ➜  Home       http://localhost:${port}\n  ➜  Companies  http://localhost:${port}/companies\n  ➜  Movies     http://localhost:${port}/movies\n  ➜  Billionaires http://localhost:${port}/people\n  ➜  Day and night + ISS http://localhost:${port}/live-earth\n\n  Watching src/, assets/, data/*.json and the build scripts. Ctrl+C to stop.`);
   build('start');
 });
 server.listen(port, HOST);

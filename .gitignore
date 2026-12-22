@@ -11,3 +11,6 @@ data/people-raw.json
 
 # Text pages, sitemap.xml, robots.txt and llms.txt: made by npm run build (scripts/seo.mjs) on every deploy
 site/
+
+# Draft pages (maps with no data yet, e.g. the Moon and Mars): made by npm run build, not deployed
+drafts/

@@ -344,7 +344,7 @@ for (const [label, viewport] of [['desktop', { width: 1400, height: 900 }], ['ph
       pics: a.querySelectorAll('svg, img, canvas').length, w: a.getBoundingClientRect().width
     })));
     assert(!(await page.$('p.lead')), 'the intro text under the title is back');
-    assert(JSON.stringify(cards.map((c) => [c.href, c.h2])) === JSON.stringify([['companies.html', 'Companies'], ['movies.html', 'Movies'], ['people.html', 'Billionaires']]), JSON.stringify(cards));
+    assert(JSON.stringify(cards.map((c) => [c.href, c.h2])) === JSON.stringify([['companies.html', 'Companies'], ['movies.html', 'Movies'], ['people.html', 'Billionaires'], ['live-earth.html', 'Day and night + ISS']]), JSON.stringify(cards));
     for (const c of cards) {
       const n = pageData(c.href).rows.length;
       assert(c.count.startsWith(fmt.format(n) + ' '), `${c.href}: "${c.count}", ${n} in the data`);

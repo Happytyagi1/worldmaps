@@ -4,6 +4,8 @@ import { validateDataset } from './data-lib.mjs';
 import { SECTORS as COMPANY_TYPES } from '../src/kinds/companies.js';
 import { SECTORS as GENRES } from '../src/kinds/movies.js';
 import { SECTORS as WEALTH } from '../src/kinds/people.js';
+import { SECTORS as CAPITAL } from '../src/kinds/live.js';
+import { SITE_TYPES } from '../src/kinds/body-sites.js';
 
 // Checks shared by the movie and people data (the company data has its own, in data-lib.mjs).
 function validateItems(items, types, extra) {
@@ -27,6 +29,23 @@ function validateItems(items, types, extra) {
     extra(c, at, errors, warnings);
   });
   return { errors, warnings };
+}
+
+// The capitals on the "Day and night + ISS" map, from the Billionaires data: people with no city of
+// residence or birth on record are placed at the capital of their country, with the capital's
+// coordinates from Wikidata, and the capital's name is the city of another person placed at exactly
+// those coordinates. Capitals that cannot be named that way are left out (nothing is made up).
+export function liveCapitals(people) {
+  const named = new Map();
+  for (const p of people) if (p.city && p.placeKind !== 'citizenship') named.set(`${p.lat},${p.lon}`, p.city);
+  const out = new Map();
+  for (const p of people) {
+    if (p.placeKind !== 'citizenship') continue;
+    const city = named.get(`${p.lat},${p.lon}`);
+    if (!city || out.has(city)) continue;
+    out.set(city, { id: `capital-${city.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, name: city, sector: 'capital', country: p.country, lat: p.lat, lon: p.lon });
+  }
+  return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export const PAGES = [
@@ -96,5 +115,52 @@ export const PAGES = [
       TYPES_LABEL: 'Source of wealth', SPONSOR_LABEL: 'Sponsor of the day',
       CREDITS: 'Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth · Reported net worth, US$'
     }
+  },
+  {
+    // Day and night shading (KIND.daylight) and the International Space Station (KIND.satellites).
+    key: 'live-earth', out: 'live-earth.html', navName: 'Day and night + ISS', noun: 'capitals', types: CAPITAL, homeCenter: [10, 20], kind: 'src/kinds/live.js',
+    docText: [
+      '     DATA: capital cities (from data/people.json, see liveCapitals() in scripts/pages.mjs).',
+      '     Same format as the other maps: "fields" names the columns, "dicts" holds repeated values.',
+      '     The ISS orbit (two-line elements from CelesTrak, data/tle.json) is part of the app script.',
+      ''
+    ].join('\n'),
+    data: 'data/people.json', listKey: 'people', derive: liveCapitals, makeData: 'node scripts/process-people.mjs',
+    // The TLE is refreshed by the daily update (scripts/update.mjs runs scripts/fetch-tle.mjs).
+    extraData: ['data/tle.json'],
+    fields: ['id', 'name', 'sector', 'country', 'lat', 'lon'],
+    dictFields: ['sector', 'country'],
+    validate: (items) => validateItems(items, CAPITAL, () => {}),
+    text: {
+      HOME: 'Where it is day and night right now, and where the International Space Station is, worked out on your device.',
+      TITLE: 'Day and Night Map with the ISS', H1: 'Day and night + ISS',
+      DESCRIPTION: 'A 3D globe showing where it is day and night right now, the line between them, and the live position and ground track of the International Space Station.',
+      STAGE_LABEL: 'Globe with the night side shaded and the International Space Station.', OVERLAY_LABEL: 'Day and night and the International Space Station on a globe',
+      SEARCH_PLACEHOLDER: 'Capital city', SEARCH_LABEL: 'Find a capital city by name',
+      TYPES_LABEL: 'Places', SPONSOR_LABEL: 'Sponsor of the day',
+      CREDITS: 'Sun: computed on your device · ISS orbit: CelesTrak, SGP4 (satellite.js) · Capitals: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth'
+    }
   }
+];
+
+// Maps of other bodies (page.body: their texture, no Earth borders or country names). There is no
+// data for them yet, so they are built as drafts into drafts/ (not deployed, not on the home page,
+// not in the sitemap), with no points. Give one a data file and move it into PAGES to publish it.
+const bodyPage = (body, Name, credit) => ({
+  key: body, out: `drafts/${body}.html`, navName: Name, noun: 'sites', types: SITE_TYPES, homeCenter: [0, 0], kind: `src/kinds/${body}.js`,
+  body, draft: true, docText: `     DATA: none yet. Points use planetocentric latitude and east-positive longitude.\n`,
+  data: null, fields: ['id', 'name', 'sector', 'country', 'lat', 'lon', 'description', 'wiki'], dictFields: ['sector'],
+  validate: (items) => (items.length ? validateItems(items, SITE_TYPES, () => {}) : { errors: [], warnings: [] }),
+  text: {
+    HOME: `The ${Name}.`, TITLE: `${Name} Map`, H1: `The ${Name} map`,
+    DESCRIPTION: `A 3D globe of the ${Name} from NASA imagery.`,
+    STAGE_LABEL: `Globe of the ${Name}.`, OVERLAY_LABEL: `The ${Name} on a globe`,
+    SEARCH_PLACEHOLDER: 'Place name', SEARCH_LABEL: 'Find a place by name',
+    TYPES_LABEL: 'Type', SPONSOR_LABEL: 'Sponsor of the day',
+    CREDITS: credit
+  }
+});
+export const DRAFT_PAGES = [
+  bodyPage('moon', 'Moon', 'Moon: NASA LRO LROC WAC mosaic (NASA SVS CGI Moon Kit) · Planetocentric coordinates'),
+  bodyPage('mars', 'Mars', 'Mars: Viking MDIM 2.1 colour mosaic (NASA/JPL/USGS) · Planetocentric coordinates')
 ];
