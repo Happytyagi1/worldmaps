@@ -100,7 +100,9 @@ function factBranch(f) {
   const bind = `BIND("${f.key}" AS ?k)`;
   const good = '?s wikibase:rank ?rank . FILTER(?rank != wikibase:DeprecatedRank)';
   if (['len', 'area', 'speed', 'mass'].includes(f.kind)) return `{ ?item p:${f.prop} ?s . ${good} ?s psn:${f.prop}/wikibase:quantityAmount ?v . ${bind} }`;
-  if (f.kind === 'num') return `{ ?item p:${f.prop} ?s . ${good} ?s ps:${f.prop} ?v . FILTER(isNumeric(?v)) ${bind} }`;
+  // f.of: [qualifier, value], such as participants counted as athletes and not as nations.
+  const of = f.of ? `?s pq:${f.of[0]} wd:${f.of[1]} .` : '';
+  if (f.kind === 'num') return `{ ?item p:${f.prop} ?s . ${good} ${of} ?s ps:${f.prop} ?v . FILTER(isNumeric(?v)) ${bind} }`;
   if (f.kind === 'money') return `{ ?item p:${f.prop} ?s . ${good} ?s psv:${f.prop} ?q . ?q wikibase:quantityAmount ?v ; wikibase:quantityUnit ?u . OPTIONAL { ?u wdt:P498 ?code } ${bind} }`;
   if (f.kind === 'year' && f.qualifier) return `{ ?item p:${f.prop} ?s . ?s pq:${f.qualifier} ?v . ${bind} }`;
   if (f.kind === 'year') return `{ ?item wdt:${f.prop} ?v . ${bind} }`;
@@ -214,7 +216,10 @@ async function fetchCollection(def, CONT) {
     const guess = boxContinent(x.at.lat, x.at.lon);
     const continent = conts.length === 1 ? conts[0] : conts.includes(guess) ? guess : conts[0] || guess;
     const desc = notQid(x.desc) ? x.desc : null;
-    const info = { classes: x.classes, desc: desc || '', name, f, continent, country };
+    // The antipode: the opposite point through the Earth's centre, and the country there, if any.
+    const anti = def.antipode ? { lat: -x.at.lat, lon: x.at.lon > 0 ? x.at.lon - 180 : x.at.lon + 180 } : null;
+    const antiCountry = anti ? countryAt(anti.lon, anti.lat) : null;
+    const info = { classes: x.classes, desc: desc || '', name, f, continent, country, antipode: antiCountry };
     const text = `${x.classes.join(' | ')} | ${desc || ''} | ${name}`.toLowerCase();
     let sector = def.classify ? def.classify(info) : def.types.find((t) => t.re && t.re.test(text))?.key;
     if (!typeKeys.has(sector)) sector = def.types[def.types.length - 1].key;
@@ -229,6 +234,10 @@ async function fetchCollection(def, CONT) {
     }
     const facts = (def.facts || []).filter((fd) => f[fd.key] != null && f[fd.key] !== '').map((fd) => [fd.label, show(fd.kind, f[fd.key])]);
     if (def.count && f[def.count.key]) facts.unshift([def.count.label, show('num', f[def.count.key])]);
+    if (anti) {
+      const at = `${Math.abs(anti.lat).toFixed(2)}° ${anti.lat >= 0 ? 'N' : 'S'}, ${Math.abs(anti.lon).toFixed(2)}° ${anti.lon >= 0 ? 'E' : 'W'}`;
+      facts.push(['Antipode', `${antiCountry || 'Open ocean'} (${at})`]);
+    }
     const placeName = x.at.place && placeInfo?.name && notQid(placeInfo.name) ? placeInfo.name : null;
     out.push({
       id: x.id, name, sector, status, description: desc,

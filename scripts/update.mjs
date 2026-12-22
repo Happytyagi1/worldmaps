@@ -25,7 +25,10 @@ const STEPS = {
   ...Object.fromEntries(SIMPLE_KEYS.map((k) => [k, { fresh: [], run: [['scripts/fetch-simple.mjs', k]] }])),
   // The maps in scripts/collections.mjs: one Wikidata script for all, and one script per other source.
   ...Object.fromEntries(COLLECTIONS.map((d) => [d.key, { fresh: [], run: [['scripts/fetch-collection.mjs', d.key]] }])),
-  ...Object.fromEntries(EXTERNAL.map((d) => [d.key, { fresh: [], run: [[d.script, `data/${d.key}.json`]] }]))
+  ...Object.fromEntries(EXTERNAL.map((d) => [d.key, { fresh: [], run: [[d.script, `data/${d.key}.json`]] }])),
+  // The Moon and Mars globes: landing sites and named features from Wikidata.
+  moon: { fresh: [], run: [['scripts/fetch-body-sites.mjs', 'moon']] },
+  mars: { fresh: [], run: [['scripts/fetch-body-sites.mjs', 'mars']] }
 };
 
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));

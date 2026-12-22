@@ -46,14 +46,19 @@ export function collectionPages(validateItems) {
           sizeMode, sizeLabel: d.size?.label || null, placeKinds: PLACE_KINDS, credit: d.credit || null
         };
       },
-      validate: (items) => validateItems(items, types, (c, at, errors) => {
+      validate: (items) => {
+        const r = validateItems(items, types, (c, at, errors) => {
         if (!(c.value > 0)) errors.push(`${at}: missing size value`);
         if (!['measured', 'typical', 'coverage'].includes(c.valueKind)) errors.push(`${at}: bad valueKind`);
         if (!PLACE_KINDS[c.placeKind]) errors.push(`${at}: bad placeKind ${c.placeKind}`);
         if (status && !status.options.some((o) => o.key === c.status)) errors.push(`${at}: bad status ${c.status}`);
         if (d.external ? !(c.link == null || (typeof c.link.url === 'string' && /^https:\/\/[^\s]+$/.test(c.link.url) && typeof c.link.text === 'string')) : !/^Q\d+$/.test(c.id)) errors.push(`${at}: bad id or link`);
         if (c.facts != null && !(Array.isArray(c.facts) && c.facts.every((f) => Array.isArray(f) && f.length === 2 && f.every((s) => typeof s === 'string' && s.length <= 200)))) errors.push(`${at}: bad facts`);
-      }),
+        });
+        // A map whose entries all fall in one type has a broken classification (a filter that does nothing).
+        if (Array.isArray(items) && items.length >= 20 && types.length > 1 && items.every((c) => c.sector === items[0].sector)) r.errors.push(`every entry is of type ${items[0].sector}: the classification is broken`);
+        return r;
+      },
       text: {
         HOME: d.home, TITLE: `World ${d.name} Map`, H1: `The ${d.name} map`, DESCRIPTION: `${d.home} On a 3D globe, from Wikidata.`,
         STAGE_LABEL: `Globe of ${noun}.`, OVERLAY_LABEL: `${d.name} on a globe`,

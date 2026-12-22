@@ -35,7 +35,8 @@ export const PLACE_KINDS = {
   range: { label: 'Lives in', note: 'Placed at the place it is endemic to, or its range, as recorded on Wikidata.' },
   setting: { label: 'Story set in', note: 'Placed where the story is set.' },
   birth: { label: 'Born in', note: 'Placed at their place of birth.' },
-  host: { label: 'Host city', note: 'Placed at the host city.' }
+  host: { label: 'Host city', note: 'Placed at the host city.' },
+  designer: { label: 'Designer born in', note: 'Placed at the birthplace of its designer (where its developer is based is not on record).' }
 };
 
 // Continents, for maps coloured by region (from the country's continent on Wikidata).
@@ -48,7 +49,7 @@ const CONTINENTS = types([
   ['oceania', 'Oceania', 'Oceania', /oceania|australia/],
   ['other', 'Other or unknown', 'Other', null]
 ]);
-const byContinent = (x) => (CONTINENTS.find((t) => t.re && t.re.test(x.continent || ''))?.key || 'other');
+const byContinent = (x) => (CONTINENTS.find((t) => t.re && t.re.test((x.continent || '').toLowerCase()))?.key || 'other');
 
 // Eras, from a year (negative = BC).
 const eraTypes = types([
@@ -279,7 +280,7 @@ export const COLLECTIONS = [
   {
     key: 'superheroes', name: 'Superhero home towns', category: 'Entertainment', noun: ['superhero', 'superheroes'],
     home: 'Superheroes at the real places where they were born or live in their stories.',
-    where: `{ ?item wdt:P31 wd:Q188784 . } UNION { ?item wdt:P106 wd:Q188784 . }
+    where: `?item wdt:P106 wd:Q188784 .
       { ?item wdt:P19 ?place . BIND("birth" AS ?pk) } UNION { ?item wdt:P551 ?place . BIND("location" AS ?pk) } ?place wdt:P625 ?coord .`,
     minSl: 2, limit: 2000, typeProp: 'P1080',
     facts: [{ key: 'universe', label: 'Universe', prop: 'P1080', kind: 'item' }, { key: 'creator', label: 'Created by', prop: 'P170', kind: 'item' }, { key: 'first', label: 'First appeared in', prop: 'P4584', kind: 'item' }],
@@ -330,10 +331,10 @@ export const COLLECTIONS = [
   },
   {
     key: 'olympics', name: 'Olympic host cities', category: 'Sports', noun: ['Olympic Games', 'Olympic Games'],
-    home: 'Every Summer and Winter Olympics at its host city, sized by the number of athletes.',
-    where: `VALUES ?cls { wd:Q159821 wd:Q82414 } ?item wdt:P31 ?cls ; wdt:P276 ?place . ?place wdt:P625 ?coord . BIND("host" AS ?pk)`,
+    home: 'Summer and Winter Olympics at their host cities, sized by the number of athletes.',
+    where: `VALUES ?cls { wd:Q135976384 wd:Q137592217 } ?item wdt:P31 ?cls ; wdt:P276 ?place . ?place wdt:P625 ?coord . BIND("host" AS ?pk)`,
     minSl: 1, limit: 200, typeProp: 'P31',
-    facts: [{ key: 'start', label: 'Opened', prop: 'P580', kind: 'year' }, { key: 'athletes', label: 'Athletes', prop: 'P1132', kind: 'num' }, { key: 'events', label: 'Events', prop: 'P1350', kind: 'num' }, { key: 'nations', label: 'Nations', prop: 'P1867', kind: 'num' }],
+    facts: [{ key: 'start', label: 'Opened', prop: 'P580', kind: 'year' }, { key: 'athletes', label: 'Athletes', prop: 'P1132', kind: 'num', of: ['P11279', 'Q2066131'] }, { key: 'nations', label: 'Nations taking part', prop: 'P1132', kind: 'num', of: ['P11279', 'Q26213387'] }],
     size: { fact: 'athletes', label: 'number of athletes' },
     types: types([['summer', 'Summer Olympics', 'Summer', /summer/], ['winter', 'Winter Olympics', 'Winter', /winter/], ['other', 'Other', 'Other']]),
     status: { label: 'When', options: [{ key: 'past', name: 'Held', re: null }, { key: 'future', name: 'Upcoming', re: null }] },
@@ -341,10 +342,10 @@ export const COLLECTIONS = [
   },
   {
     key: 'f1-circuits', name: 'Formula 1 circuits', category: 'Sports', noun: ['circuit', 'circuits'],
-    home: 'Every circuit that has hosted a Formula One World Championship race, sized by races held.',
-    where: `?race wdt:P3450 ?season . ?season wdt:P3450 wd:Q1968 . ?race wdt:P276 ?item . ?item wdt:P625 ?coord . BIND("own" AS ?pk)`,
+    home: 'Circuits that have hosted a Formula One Grand Prix, sized by the races Wikidata records there.',
+    where: `?race wdt:P31 wd:Q11924610 ; wdt:P276 ?item . VALUES ?t { wd:Q2338524 wd:Q926439 } ?item wdt:P31 ?t ; wdt:P625 ?coord . BIND("own" AS ?pk)`,
     minSl: 1, limit: 200,
-    count: { key: 'races', label: 'Formula One races held', where: '?race wdt:P3450 ?season . ?season wdt:P3450 wd:Q1968 . ?race wdt:P276 ?item .' },
+    count: { key: 'races', label: 'Formula One races held', where: '?race wdt:P31 wd:Q11924610 ; wdt:P276 ?item . VALUES ?t { wd:Q2338524 wd:Q926439 } ?item wdt:P31 ?t .' },
     facts: [{ key: 'length', label: 'Lap length', prop: 'P2043', kind: 'len' }, { key: 'opened', label: 'Opened', prop: 'P1619', kind: 'year' }],
     size: { fact: 'races', label: 'number of Formula One races held' },
     types: CONTINENTS, classify: byContinent
@@ -416,12 +417,12 @@ export const COLLECTIONS = [
     statusOf: (x) => (x.f.ended ? 'defunct' : 'active')
   },
   {
-    key: 'luxury-brands', name: 'Luxury brands', category: 'Money and things', noun: ['brand', 'brands'],
-    home: 'Luxury brands and fashion houses at their headquarters.',
-    where: `VALUES ?cls { wd:Q135409642 wd:Q1941779 } ?item wdt:P31/wdt:P279* ?cls . ${hqPlace}`,
+    key: 'luxury-brands', name: 'Luxury fashion houses', category: 'Money and things', noun: ['brand', 'brands'],
+    home: 'Luxury brands and fashion houses at their headquarters, coloured by continent.',
+    where: `VALUES ?cls { wd:Q135409642 wd:Q1941779 } ?item wdt:P31 ?cls . ${hqPlace}`,
     minSl: 3, limit: 1500,
     facts: [{ key: 'founded', label: 'Founded', prop: 'P571', kind: 'year' }, { key: 'founder', label: 'Founded by', prop: 'P112', kind: 'item' }, { key: 'parent', label: 'Owned by', prop: 'P749', kind: 'item' }],
-    types: types([['fashion', 'Fashion houses', 'Fashion', /fashion|couture|clothing|apparel/], ['jewel', 'Jewellery and watches', 'Jewels & watches', /jewel|watch|horolog/], ['other', 'Other luxury brands', 'Other']])
+    types: CONTINENTS, classify: byContinent
   },
   {
     key: 'cheeses', name: 'Cheeses', category: 'Food and drink', noun: ['cheese', 'cheeses'],
@@ -440,7 +441,83 @@ export const COLLECTIONS = [
     facts: [{ key: 'origin', label: 'Country', prop: 'P17', kind: 'item' }],
     types: CONTINENTS, classify: byContinent
   },
+  // ------------------------------------------------------------------ More from the second list
+  {
+    key: 'national-parks', name: 'National parks', category: 'Nature', noun: ['national park', 'national parks'],
+    home: 'National parks of the world, sized by their area where it is known.',
+    where: `?item wdt:P31 wd:Q46169 . ${ownCoord}`,
+    minSl: 1, limit: 3000,
+    facts: [{ key: 'area', label: 'Area', prop: 'P2046', kind: 'area', max: true }, { key: 'founded', label: 'Established', prop: 'P571', kind: 'year' }, { key: 'visitors', label: 'Visitors a year', prop: 'P1174', kind: 'num' }],
+    size: { fact: 'area', label: 'area' },
+    types: CONTINENTS, classify: byContinent
+  },
+  {
+    key: 'metro-systems', name: 'Metro systems', category: 'Odd and amazing', noun: ['metro system', 'metro systems'],
+    home: 'Underground and metro railways of the world’s cities, sized by the length of their lines.',
+    where: `?item wdt:P31 wd:Q5503 . { ${ownCoord} } UNION { ?item wdt:P131 ?place . ?place wdt:P625 ?coord . BIND("location" AS ?pk) }`,
+    minSl: 1, limit: 1000,
+    facts: [{ key: 'length', label: 'Network length', prop: 'P2043', kind: 'len', max: true }, { key: 'stations', label: 'Stations', prop: 'P1192', kind: 'num' }, { key: 'opened', label: 'Opened', prop: 'P1619', kind: 'year' }, { key: 'riders', label: 'Passengers a year', prop: 'P3872', kind: 'num' }],
+    size: { fact: 'length', label: 'network length' },
+    types: CONTINENTS, classify: byContinent
+  },
+  {
+    key: 'oscar-winners', name: 'Oscar winners', category: 'Entertainment', noun: ['Oscar winner', 'Oscar winners'],
+    home: 'Everyone who has won an Academy Award, at their birthplace, sized by how many they won.',
+    where: `?item wdt:P166 ?aw . ?aw wdt:P31 wd:Q19020 . ?item wdt:P19 ?place . ?place wdt:P625 ?coord . BIND("birth" AS ?pk)`,
+    minSl: 1, limit: 3000,
+    count: { key: 'oscars', label: 'Academy Awards won', where: '?item p:P166 ?race . ?race ps:P166 ?aw . ?aw wdt:P31 wd:Q19020 .' },
+    facts: [{ key: 'born', label: 'Born', prop: 'P569', kind: 'year' }, { key: 'died', label: 'Died', prop: 'P570', kind: 'year' }, { key: 'job', label: 'Occupation', prop: 'P106', kind: 'item' }],
+    size: { fact: 'oscars', label: 'number of Academy Awards won' },
+    types: CONTINENTS, classify: byContinent,
+    status: { label: 'Living', options: [{ key: 'living', name: 'Living', re: null }, { key: 'dead', name: 'Died', re: null }] },
+    statusOf: (x) => (x.f.died ? 'dead' : 'living')
+  },
+  {
+    key: 'mma-fighters', name: 'MMA fighters', category: 'Sports', noun: ['fighter', 'fighters'],
+    home: 'Mixed martial arts fighters at their birthplaces, sized by how widely they are covered on Wikipedia.',
+    where: `?item wdt:P106 wd:Q11607585 ; wdt:P19 ?place . ?place wdt:P625 ?coord . BIND("birth" AS ?pk)`,
+    minSl: 3, limit: 3000,
+    facts: [{ key: 'born', label: 'Born', prop: 'P569', kind: 'year' }, { key: 'died', label: 'Died', prop: 'P570', kind: 'year' }, { key: 'nation', label: 'Country', prop: 'P1532', kind: 'item' }, { key: 'height', label: 'Height', prop: 'P2048', kind: 'len' }],
+    types: CONTINENTS, classify: byContinent,
+    status: { label: 'Living', options: [{ key: 'living', name: 'Living', re: null }, { key: 'dead', name: 'Died', re: null }] },
+    statusOf: (x) => (x.f.died ? 'dead' : 'living')
+  },
+  {
+    key: 'programming-languages', name: 'Programming languages', category: 'Science and tech', noun: ['language', 'languages'],
+    home: 'Programming languages where they were made: at their developer’s headquarters, or their designer’s birthplace.',
+    where: `?item wdt:P31 wd:Q9143 . { ?item wdt:P178 ?dev . ?dev wdt:P159 ?place . ?place wdt:P625 ?coord . BIND("hq" AS ?pk) } UNION { ?item wdt:P287 ?des . ?des wdt:P19 ?place . ?place wdt:P625 ?coord . BIND("designer" AS ?pk) }`,
+    minSl: 1, limit: 1500,
+    facts: [{ key: 'first', label: 'First appeared', prop: 'P571', kind: 'year' }, { key: 'designer', label: 'Designed by', prop: 'P287', kind: 'item' }, { key: 'developer', label: 'Developed by', prop: 'P178', kind: 'item' }, { key: 'paradigm', label: 'Paradigm', prop: 'P3966', kind: 'item' }],
+    types: types([['oop', 'Object-oriented', 'Object-oriented', null], ['functional', 'Functional', 'Functional', null], ['procedural', 'Procedural and imperative', 'Procedural', null], ['other', 'Other or not recorded', 'Other', null]]),
+    classify: (x) => { const p = String(x.f.paradigm || '').toLowerCase(); return /object/.test(p) ? 'oop' : /functional/.test(p) ? 'functional' : /procedural|imperative|structured/.test(p) ? 'procedural' : 'other'; }
+  },
+  {
+    key: 'memes', name: 'Internet memes', category: 'Entertainment', noun: ['meme', 'memes'],
+    home: 'Internet memes where they started, as far as Wikidata records it.',
+    where: `?item wdt:P31 wd:Q2927074 . { ?item wdt:P276 ?place . ?place wdt:P625 ?coord . BIND("location" AS ?pk) } UNION ${originPlace}`,
+    minSl: 1, limit: 1000,
+    facts: [{ key: 'started', label: 'Started', prop: 'P571', kind: 'year' }, { key: 'origin', label: 'Country of origin', prop: 'P495', kind: 'item' }],
+    types: CONTINENTS, classify: byContinent
+  },
+  {
+    key: 'fairy-tales', name: 'Fairy tales', category: 'Entertainment', noun: ['fairy tale', 'fairy tales'],
+    home: 'Fairy tales where they come from.',
+    where: `?item wdt:P31 wd:Q699 . ${originPlace}`,
+    minSl: 1, limit: 1500,
+    facts: [{ key: 'author', label: 'Written or collected by', prop: 'P50', kind: 'item' }, { key: 'published', label: 'Published', prop: 'P577', kind: 'year' }, { key: 'origin', label: 'Country of origin', prop: 'P495', kind: 'item' }],
+    types: CONTINENTS, classify: byContinent
+  },
   // ------------------------------------------------------------------ Odd and amazing
+  {
+    key: 'antipodes', name: 'Antipodes of big cities', category: 'Odd and amazing', noun: ['city', 'cities'],
+    home: 'Every city of a million people, with the point on the exact other side of the Earth: usually open ocean.',
+    where: `VALUES ?cls { wd:Q1637706 wd:Q1549591 wd:Q200250 wd:Q174844 wd:Q515 wd:Q5119 } ?item wdt:P31 ?cls ; wdt:P1082 ?pop . FILTER(?pop >= 1000000) ${ownCoord}`,
+    minSl: 1, limit: 2000, antipode: true,
+    facts: [{ key: 'population', label: 'Population', prop: 'P1082', kind: 'num' }],
+    size: { fact: 'population', label: 'population' },
+    types: types([['land', 'Antipode on land', 'On land', null], ['sea', 'Antipode at sea', 'At sea', null]]),
+    classify: (x) => (x.antipode ? 'land' : 'sea')
+  },
   {
     key: 'bridges', name: 'Longest bridges', category: 'Odd and amazing', noun: ['bridge', 'bridges'],
     home: 'Bridges 1 km long or more, sized by length.',
@@ -470,7 +547,7 @@ export const COLLECTIONS = [
 ];
 
 // Home page sections for these maps, in order (after the groups in scripts/pages.mjs; Nature is shared).
-export const CATEGORIES = ['Space', 'Nature', 'Extreme Earth', 'History', 'Entertainment', 'Sports', 'Money and things', 'Food and drink', 'Odd and amazing'];
+export const CATEGORIES = ['Space', 'Nature', 'Extreme Earth', 'History', 'Entertainment', 'Sports', 'Money and things', 'Food and drink', 'Science and tech', 'Odd and amazing'];
 
 // Maps from other open sources, each with its own download script. The script writes
 // data/<key>.json in the same shape as above, plus "types" (the colour groups) and a "link"

@@ -282,7 +282,8 @@ async function linksSafe(page, file, otherLinks = false) {
 /* ---------------- The maps defined in src/maps/*.js ---------------- */
 // The same checks as the movies and billionaires maps, plus: Find opens the card of the biggest
 // item, with its real value and safe links; the phone layout fits.
-for (const p of PAGES.filter((x) => x.listKey === 'items')) {
+// Maps of the Moon and Mars (page.body) have no countries and one size: tests/e2e-live.mjs checks them.
+for (const p of PAGES.filter((x) => x.listKey === 'items' && !x.body)) {
   const file = p.out, d = pageData(file);
   console.log(`${p.navName} (1440×900), ${fmt.format(d.rows.length)} ${p.noun}`);
   const s = await openPage(file, { width: 1440, height: 900 });

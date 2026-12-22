@@ -26,7 +26,23 @@ const executablePath = [
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'
 ].filter(Boolean).find((p) => existsSync(p));
 if (!executablePath) { console.error('No Chrome/Edge found; set CHROME_PATH.'); process.exit(1); }
-for (const f of ['live-earth.html', 'drafts/moon.html', 'drafts/mars.html']) {
+// A body page is published at the top level once it has data (data/moon.json), else built as a draft.
+const bodyFile = (k) => (existsSync(path.join(root, `data/${k}.json`)) ? `${k}.html` : `drafts/${k}.html`);
+const MOON = bodyFile('moon'), MARS = bodyFile('mars');
+// The point (on a 5° grid, away from the poles) farthest from every site in a body's data, if any.
+function emptySpot(file) {
+  const data = path.join(root, `data/${path.basename(file, '.html')}.json`);
+  const sites = existsSync(data) ? JSON.parse(readFileSync(data, 'utf8')).items : [];
+  if (!sites.length) return [20, 10];
+  const r = Math.PI / 180, dist = (a, b, c, d) => Math.acos(Math.min(1, Math.sin(a * r) * Math.sin(c * r) + Math.cos(a * r) * Math.cos(c * r) * Math.cos((b - d) * r)));
+  let best = [0, 0], far = -1;
+  for (let lat = -60; lat <= 60; lat += 5) for (let lon = -180; lon < 180; lon += 5) {
+    const m = Math.min(...sites.map((x) => dist(lat, lon, x.lat, x.lon)));
+    if (m > far) { far = m; best = [lat, lon]; }
+  }
+  return best;
+}
+for (const f of ['live-earth.html', MOON, MARS]) {
   if (!existsSync(path.join(root, f))) { console.error(`${f} is missing: run npm run build`); process.exit(1); }
 }
 
@@ -263,19 +279,22 @@ await test('performance: night shading, terminator and ISS track keep frames fas
 console.log('Other bodies');
 for (const [label, viewport] of [['desktop', DESKTOP], ['phone 390x844', PHONE]]) {
   await test(`${label}: the Moon page has the Moon texture and no borders, coastlines or country names`, async () => {
-    const html = readFileSync(path.join(root, 'drafts/moon.html'), 'utf8');
+    const html = readFileSync(path.join(root, MOON), 'utf8');
     const block = (id) => html.match(new RegExp(`<script type="application/json" id="${id}">([\\s\\S]*?)</script>`))[1];
     assert(block('world-shapes').trim() === '{}', 'the Moon page carries Earth shapes');
     const moonTex = `data:image/webp;base64,${readFileSync(path.join(root, 'assets/moon.webp')).toString('base64')}`;
     assert(JSON.parse(block('earth-texture')) === moonTex, 'the Moon page does not use assets/moon.webp');
-    const { page, problems } = await openPage('drafts/moon.html', viewport);
+    const { page, problems } = await openPage(MOON, viewport);
     const live = await app(page, () => ({ body: window.__companiesMap.live.body, daylight: window.__companiesMap.live.daylight, sats: window.__companiesMap.live.satellites().length }));
     assert(live.body === 'moon' && !live.daylight && !live.sats, JSON.stringify(live));
     assert(await app(page, () => window.__companiesMap.globe.earth.textured), 'Moon texture did not load');
     // Zoomed out and zoomed in (where the Earth maps draw detailed borders and coasts), the 2D
     // overlay stays empty: nothing but the photo.
+    // Facing the patch of the Moon farthest from any landing site or named feature, so only the
+    // site bubbles could be drawn there, and none are near.
+    const [qLat, qLon] = emptySpot(MOON);
     for (const k of [1, 2, 8]) {
-      await face(page, 20, 10, k);
+      await face(page, qLat, qLon, k);
       const drawn = await app(page, () => {
         const c = document.getElementById('overlay');
         const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
@@ -287,7 +306,7 @@ for (const [label, viewport] of [['desktop', DESKTOP], ['phone 390x844', PHONE]]
       assert((await app(page, () => window.__companiesMap.globe.labels().length)) === 0, 'labels drawn');
     }
     // The photo still shows when zoomed in (there is no vector map under it on other bodies).
-    const p = await screenOf(page, 20, 10);
+    const p = await screenOf(page, qLat, qLon);
     assert(await brightness(page, p.x, p.y, 10) > 15, 'the Moon photo fades out when zoomed in');
     await page.screenshot({ path: path.join(shots, `moon-${label.split(' ')[0]}.png`) });
     assert(!problems.length, problems.join('; '));
@@ -295,10 +314,10 @@ for (const [label, viewport] of [['desktop', DESKTOP], ['phone 390x844', PHONE]]
   });
 }
 await test('the Mars page uses assets/mars.webp and no Earth shapes', async () => {
-  const html = readFileSync(path.join(root, 'drafts/mars.html'), 'utf8');
+  const html = readFileSync(path.join(root, MARS), 'utf8');
   assert(html.includes(readFileSync(path.join(root, 'assets/mars.webp')).toString('base64').slice(0, 2000)), 'no Mars texture');
   assert(/id="world-shapes">\{\}<\/script>/.test(html), 'Earth shapes on the Mars page');
-  const { page, problems } = await openPage('drafts/mars.html', PHONE);
+  const { page, problems } = await openPage(MARS, PHONE);
   assert(await app(page, () => window.__companiesMap.live.body === 'mars' && window.__companiesMap.globe.earth.textured), 'Mars page did not start');
   assert(!problems.length, problems.join('; '));
   await page.close();
