@@ -61,6 +61,13 @@ npm run texture   # only to regenerate assets/earth.webp (needs .cache/bluemarbl
 
 ## Development
 
+**Live preview:** `npm run dev`, then open **http://localhost:5173**.
+
+- Every change to `src/`, `assets/`, `data/companies.json` or the build scripts rebuilds `index.html`, and open tabs reload by themselves (in about half a second).
+- If a build fails, the error shows in the terminal and in a red box on the page. The last good version stays up until you fix it.
+- The server listens on this computer only (127.0.0.1) and serves nothing but the page. Use `PORT=8080 npm run dev` for another port.
+- `npm run test:dev` checks a running dev server.
+
 ```bash
 npm ci              # install build/test tools
 npm run validate    # hand-checked rows (incl. HQ inside its country) + the full dataset

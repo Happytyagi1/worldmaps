@@ -3,13 +3,15 @@
   "version": "2.0.0",
   "description": "Interactive 3D Earth globe of thousands of companies by sector, size and location: a single self-contained HTML page.",
   "scripts": {
+    "dev": "node scripts/dev.mjs",
     "fetch": "node scripts/fetch-wikidata.mjs",
     "process": "node scripts/process-data.mjs",
     "texture": "node scripts/make-texture.mjs",
     "build": "node scripts/build.mjs",
     "validate": "node scripts/validate.mjs",
     "test:e2e": "node tests/e2e.mjs",
-    "test": "npm run validate && npm run build && npm run test:e2e"
+    "test": "npm run validate && npm run build && npm run test:e2e",
+    "test:dev": "node tests/dev-server.mjs"
   },
   "type": "module",
   "devDependencies": {
