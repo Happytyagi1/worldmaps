@@ -17,7 +17,8 @@ const read = (p) => readFileSync(path.join(root, p), 'utf8');
 
 // 1. Companies --------------------------------------------------------
 const FIELDS = ['id', 'name', 'sector', 'industry', 'employees', 'employeesYear', 'size', 'city', 'country', 'lat', 'lon',
-  'founded', 'ownership', 'website', 'parent', 'description', 'wikipedia', 'checked'];
+  'founded', 'ownership', 'website', 'parent', 'description', 'wikipedia', 'checked',
+  'value', 'valueYear', 'valueKind', 'revenue', 'revenueYear'];
 const dataFile = path.join(root, 'data/companies.json');
 if (!existsSync(dataFile)) { console.error('data/companies.json is missing: run node scripts/process-data.mjs'); process.exit(1); }
 const { companies } = JSON.parse(readFileSync(dataFile, 'utf8'));
@@ -27,7 +28,7 @@ if (warnings.length > 20) console.warn(`… ${warnings.length - 20} more warning
 if (errors.length) { errors.slice(0, 50).forEach((e) => console.error('error:', e)); process.exit(1); }
 // Repeated text fields are stored as indexes into lookup tables ("dicts"), and "https://" is
 // dropped from websites (the page adds it back). See the format notes in the page template.
-const DICT_FIELDS = ['sector', 'industry', 'size', 'city', 'country', 'ownership'];
+const DICT_FIELDS = ['sector', 'industry', 'size', 'city', 'country', 'ownership', 'valueKind'];
 const dicts = Object.fromEntries(DICT_FIELDS.map((f) => {
   const freq = new Map();
   for (const c of companies) if (c[f] != null) freq.set(c[f], (freq.get(c[f]) || 0) + 1);

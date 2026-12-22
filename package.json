@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "fetch": "node scripts/fetch-wikidata.mjs",
+    "finance": "node scripts/fetch-finance.mjs",
     "process": "node scripts/process-data.mjs",
     "texture": "node scripts/make-texture.mjs",
     "build": "node scripts/build.mjs",

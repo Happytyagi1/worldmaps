@@ -40,7 +40,7 @@
   </aside>
 
 
-  <p class="credits">Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth · Employee counts are approximate</p>
+  <p class="credits">Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth · Values in US$, many estimated</p>
   <p class="hint">Drag to rotate · scroll to zoom · names appear as you zoom in</p>
 </main>
 <div id="tooltip" role="tooltip" hidden></div>
@@ -67,7 +67,7 @@
 <!-- =====================================================================
      COMPANY DATA (replace this block to use your own data)
      "fields" names the columns; each line in "rows" is one company.
-     Columns listed in "dicts" (sector, industry, size, city, country, ownership)
+     Columns listed in "dicts" (sector, industry, size, city, country, ownership, valueKind)
      hold an index into that list, e.g. country 0 = dicts.country[0].
      Websites without a scheme get "https://". Plain text values also work:
      you may write "Japan" instead of an index, or leave "dicts" out entirely.
@@ -77,6 +77,9 @@
                        media, food, materials or other
        employees       approximate number, or null if unknown; employeesYear = its year
        size            Giant | Large | Medium | Small | Unknown (only used when employees is null)
+       value           US$, rough: market value, else net worth (total equity), else an estimate
+       valueKind       market | equity | est-revenue | est-employees | est-type; valueYear = its year
+       revenue         US$ revenue if known, or null; revenueYear = its year
        city, country, lat, lon   headquarters
        ownership       Public | Private | Unknown
        parent          id of the parent company in this list, or null

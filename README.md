@@ -1,6 +1,6 @@
 # World Companies Map
 
-An interactive 3D Earth showing thousands of companies from around the world. Each company is a dot at its headquarters, coloured by industry and sized by number of employees.
+An interactive 3D Earth showing thousands of companies from around the world. Each company is a dot at its headquarters, coloured by industry and sized by what it is worth: market value, else net worth, else an estimate.
 
 **Open [`index.html`](index.html) in any modern browser.** It is one self-contained file: no server, no internet connection and no external requests.
 
@@ -8,11 +8,11 @@ An interactive 3D Earth showing thousands of companies from around the world. Ea
 
 It's designed after [internet-map.net](https://internet-map.net/), but on a 3D Earth:
 
-- **One glowing bubble per company** at its headquarters, coloured by type and sized by number of employees (bigger company, bigger bubble).
+- **One glowing bubble per company** at its headquarters, coloured by type and sized by value (bigger company, bigger bubble). Value is the market value if known, else net worth (total equity), else an estimate.
 - Each bubble has a fixed real-world size. From far away it is a small dot; zoom in and it grows, with the **company name written inside** once it is big enough.
 - **Bubbles never overlap.** Companies that share one address are packed side by side around it, and the others are moved to the nearest free spot. On average a bubble sits about 30 km from its real address, at most about 140 km in the most crowded cities.
 - **Left:** title, a **Find** box (search by name, accents ignored), and the **company type filter**. Click one type to show only it, click more to add them, and click "All types" to reset. Each type shows its company count.
-- **Right:** the **company of the day** (sponsored, always visible). Clicking a bubble opens the **company card** just below it, with industry, employees and year, founded, listing, parent or subsidiaries, website, and source.
+- **Right:** the **company of the day** (sponsored, always visible). Clicking a bubble opens the **company card** just below it, with industry, employees, value (marked "estimate" when it is one), revenue, founded, listing, parent or subsidiaries, website, and source.
 - Drag to rotate; scroll, pinch or double-click to zoom. The globe turns slowly until you touch it.
 - On phones, the types scroll along the bottom and the card opens as a bottom sheet.
 
@@ -39,13 +39,18 @@ The banner shows one company per day. Edit `src/sponsors.json` and run `npm run 
 
 | Source | Used for | Licence |
 | --- | --- | --- |
-| [Wikidata](https://www.wikidata.org/) | Companies with an employee count, an industry and headquarters coordinates | CC0 |
+| [Wikidata](https://www.wikidata.org/) | Companies with an employee count, an industry and headquarters coordinates; market value (P2226), total equity (P2137) and revenue (P2139) | CC0 |
 | `src/companies.src.js` | 226 hand-checked well-known companies; these override Wikidata | — |
 | [Natural Earth](https://www.naturalearthdata.com/) via world-atlas | Borders and coastlines; the HQ country is taken from the polygon that contains the point | Public domain |
 | [NASA Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) (via Wikimedia Commons) | Earth texture | Public domain |
 
 - Each company's type is mapped from its Wikidata industry labels by `scripts/sectors.mjs`. Companies that fit no type are shown as "Other".
-- Employee counts are **approximate** and show the year they refer to. Wikidata figures can be out of date. If no count is known, the size is "Unknown" and the dot is hollow.
+- Employee counts are **approximate** and show the year they refer to. Wikidata figures can be out of date. If no count is known, the card says "Unknown".
+- **Values (bubble size).** Each company gets one US$ value, in this order:
+  1. its **market value** (market capitalisation) from Wikidata;
+  2. else its **net worth** (total equity);
+  3. else an **estimate**, shown in the card as "Value (estimate)" with its basis. The estimate is revenue × the median market-value-to-revenue ratio of companies of the same type (from those with a reported value); else employees × the median value per employee; else the median value of its type.
+  Amounts in other currencies are converted at approximate 2024 exchange rates. Reported values that are implausible next to revenue or headcount (often Wikidata entry errors) are dropped and estimated instead. The values are rough and of different years: they size the bubbles; they are not financial data. About 300 companies have a market value and about 1,000 a net worth; the rest are estimated.
 - Coordinates are those of the headquarters city or site from Wikidata. Each company panel links to its Wikidata entry.
 - The data sits in one JSON block in `index.html` (`id="company-data"`), as a list of field names followed by one row per company.
 
@@ -53,6 +58,7 @@ Refreshing the data:
 
 ```bash
 npm run fetch     # Wikidata → data/wikidata-raw.json (takes several minutes; not committed)
+npm run finance   # Wikidata market value, equity, revenue → data/finance-raw.json (committed)
 npm run process   # → data/companies.json (filters, maps types, merges the hand-checked list)
 npm run build     # → index.html
 npm run texture   # only to regenerate assets/earth.webp (needs .cache/bluemarble.jpg; see the script)

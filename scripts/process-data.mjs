@@ -1,7 +1,7 @@
 // Turns data/wikidata-raw.json + the hand-checked rows in src/companies.src.js
 // into data/companies.json (the dataset embedded in index.html).
 // Usage: node scripts/process-data.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -9,6 +9,7 @@ import { feature } from 'topojson-client';
 import { geoContains, geoBounds } from 'd3-geo';
 import { loadCompanies, sizeFromEmployees } from './data-lib.mjs';
 import { SECTOR_KEYS, sectorFor, prettyCountry } from './sectors.mjs';
+import { addValues } from './finance.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -159,8 +160,14 @@ for (const r of out) {
   delete r.parentName;
 }
 
-out.sort((a, b) => (b.employees ?? 0) - (a.employees ?? 0) || b.wikipedia - a.wikipedia || a.name.localeCompare(b.name));
+// Company value (market value, net worth, or a labelled estimate); see scripts/finance.mjs.
+const financeFile = path.join(root, 'data/finance-raw.json');
+const finance = existsSync(financeFile) ? JSON.parse(readFileSync(financeFile, 'utf8')).items : {};
+const valueStats = addValues(out, finance);
+
+out.sort((a, b) => (b.value ?? 0) - (a.value ?? 0) || b.wikipedia - a.wikipedia || a.name.localeCompare(b.name));
 const bySector = {};
 for (const r of out) bySector[r.sector] = (bySector[r.sector] || 0) + 1;
 writeFileSync(path.join(root, 'data/companies.json'), JSON.stringify({ fetched: raw.fetched, companies: out }));
+console.log(JSON.stringify({ values: valueStats }, null, 1));
 console.log({ ...stats, kept: out.length, curatedMatched: matched, curatedAdded: curated.length - matched, countries: new Set(out.map((r) => r.country)).size, bySector });

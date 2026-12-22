@@ -168,13 +168,39 @@ await test('no two bubbles overlap at their true size', async () => {
   assert(r.maxKm < 250, `a bubble was moved ${r.maxKm.toFixed(0)} km from its HQ`);
 });
 
-await test('bigger companies have bigger bubbles', async () => {
-  const pairs = await app(page, () => window.__companiesMap.companies.filter((c) => c.employees).map((c) => [c.employees, c.wr]));
-  pairs.sort((a, b) => a[0] - b[0]);
-  for (let i = 1; i < pairs.length; i++) assert(pairs[i][1] >= pairs[i - 1][1], `size not increasing at ${pairs[i][0]} employees`);
-  const walmart = await app(page, () => window.__companiesMap.companies.find((c) => c.name === 'Walmart').wr);
-  const small = await app(page, () => window.__companiesMap.companies.find((c) => c.employees && c.employees < 100).wr);
-  assert(walmart > small * 4, `Walmart ${walmart} vs small ${small}`);
+await test('bubble size follows market value / net worth (estimated when unknown)', async () => {
+  const r = await app(page, () => {
+    const cs = window.__companiesMap.companies;
+    const pairs = cs.map((c) => [c.value, c.wr]).sort((a, b) => a[0] - b[0]);
+    const by = (n) => { const c = cs.find((x) => x.name === n); return { value: c.value, valueKind: c.valueKind }; };
+    const kinds = {};
+    for (const c of cs) kinds[c.valueKind] = (kinds[c.valueKind] || 0) + 1;
+    return { pairs, missing: cs.filter((c) => !(c.value > 0)).length, kinds, ms: by('Microsoft'), apple: by('Apple'),
+      maxWr: Math.max(...cs.map((c) => c.wr)), minWr: Math.min(...cs.map((c) => c.wr)) };
+  });
+  assert(r.missing === 0, `${r.missing} companies without a value`);
+  for (let i = 1; i < r.pairs.length; i++) assert(r.pairs[i][1] >= r.pairs[i - 1][1], `size not increasing at $${r.pairs[i][0]}`);
+  assert(r.kinds.market > 100 && r.kinds.equity > 300, JSON.stringify(r.kinds));
+  assert(r.ms.valueKind === 'market' && r.ms.value > 5e11 && r.ms.value < 2e13, `Microsoft ${r.ms.value} ${r.ms.valueKind}`);
+  assert(r.apple.value > 5e11, `Apple ${r.apple.value}`);
+  assert(r.maxWr > r.minWr * 6, `sizes too similar: ${r.minWr}..${r.maxWr}`);
+});
+
+await test('card shows the value, and says "estimate" when it is one', async () => {
+  const pick = async (kind) => app(page, (k) => {
+    const m = window.__companiesMap, c = m.companies.find((x) => x.valueKind === k);
+    m.selectCompany(c);
+    return { kind: c.valueKind, text: document.querySelector('#card-body').textContent };
+  }, kind);
+  const market = await pick('market');
+  assert(/Value/.test(market.text) && /market value/.test(market.text) && !/estimate/i.test(market.text.split('Values in US$')[0]), market.text);
+  const equity = await pick('equity');
+  assert(/net worth/.test(equity.text), equity.text);
+  for (const k of ['est-revenue', 'est-employees', 'est-type']) {
+    const est = await pick(k);
+    assert(/Value \(estimate\)/.test(est.text) && /≈ US\$\d/.test(est.text) && /Estimates are not reported/.test(est.text), `${k}: ${est.text}`);
+  }
+  await page.click('#card-close');
 });
 
 await test('zoomed out: no names; zoomed in: names written inside bubbles', async () => {

@@ -34,10 +34,13 @@ const SIZE_LABEL = {
 // Like internet-map.net, every company is a circle of fixed size on the Earth (c.wr, degrees):
 // a small glowing dot from far away, a bubble with its name inside once you zoom in.
 // c.mr (CSS px) keeps far-away dots visible.
-// The bigger the company (employees), the bigger the bubble, on a smooth scale:
-// 10 staff ≈ 0.017°, 1,000 ≈ 0.036°, 100,000 ≈ 0.076°, 2 million ≈ 0.124° (radius).
-const worldRadius = (employees) => (employees ? 0.012 * Math.pow(Math.max(10, employees), 0.16) : 0.02);
-const minRadius = (employees) => (employees ? 1 + 0.62 * Math.log10(Math.max(10, employees)) : 2);
+// The more a company is worth, the bigger its bubble, on a smooth scale (radius in degrees):
+// $1 million ≈ 0.015°, $1 billion ≈ 0.04°, $100 billion ≈ 0.08°, $3.9 trillion ≈ 0.15°.
+// "value" is the market value, else net worth, else an estimate (see scripts/finance.mjs).
+// Data without values falls back to employees.
+const sizeBasis = (c) => (c.value > 0 ? Math.max(1e6, c.value) : c.employees ? c.employees * 1e5 : 5e6);
+const worldRadius = (v) => 0.001845 * Math.pow(v, 0.1517);
+const minRadius = (v) => Math.max(1.3, 1 + 0.55 * Math.log10(v / 1e5));
 const GAP = 0.004;         // space between neighbouring bubbles (degrees)
 const NAME_R = 12;         // names are written inside bubbles at least this big (px)
 
@@ -140,7 +143,7 @@ rawRows.forEach((c, i) => {
     city: c.city || 'Unknown',
     country: c.country || 'Unknown',
     url: safeUrl(c.website),
-    importance: employees ?? (c.wikipedia ? c.wikipedia * 300 : 30),
+    importance: c.value > 0 ? c.value : employees ? employees * 1e5 : (c.wikipedia ? c.wikipedia * 3e7 : 3e6),
     children: [],
     parentObj: null
   });
@@ -154,7 +157,7 @@ for (const c of companies) {
 }
 companies.forEach((c) => c.children.sort((a, b) => b.importance - a.importance));
 
-companies.forEach((c) => { c.wr = worldRadius(c.employees); c.mr = minRadius(c.employees); });
+companies.forEach((c) => { const v = sizeBasis(c); c.wr = worldRadius(v); c.mr = minRadius(v); });
 
 // Bubble layout, so that no two bubbles overlap (at their true size):
 // 1. Companies that share one HQ point (city-level coordinates) are packed side by side, largest
@@ -348,6 +351,12 @@ function applyFilters() {
 /* ================================================================== */
 const card = $('#card');
 const cardBody = $('#card-body');
+// US$ amounts, rounded: $3.9 trillion, $250 billion, $12 million.
+function money(v) {
+  const units = [[1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']];
+  for (const [u, w] of units) if (v >= u) { const x = v / u; return `US$${x >= 100 ? Math.round(x) : x.toPrecision(2).replace(/\.0$/, '')} ${w}`; }
+  return `US$${fmt.format(Math.round(v / 1000) * 1000)}`;
+}
 function companyLink(c) {
   const b = el('button', 'link-btn');
   b.type = 'button';
@@ -369,7 +378,18 @@ function renderCard(c) {
   const row = (k, v) => { dl.append(el('dt', null, k)); const dd = el('dd'); if (typeof v === 'string') dd.textContent = v; else dd.append(v); dl.append(dd); };
   row('Headquarters', c.city === 'Unknown' ? c.country : `${c.city}, ${c.country}`);
   row('Employees', c.employees == null ? 'Unknown' : `≈ ${fmt.format(c.employees)} (approximate${c.employeesYear ? `, ${c.employeesYear}` : ''})`);
-  row('Size', `${c.sizeGroup} · ${SIZE_LABEL[c.sizeGroup]}`);
+  if (c.value > 0) {
+    const how = {
+      market: 'market value', equity: 'net worth (total equity)',
+      'est-revenue': 'estimate from revenue', 'est-employees': 'estimate from employees', 'est-type': 'estimate: typical for its type'
+    }[c.valueKind] || 'value';
+    const v = el('span', null, `≈ ${money(c.value)}`);
+    const note = el('span', c.valueKind?.startsWith('est') ? 'est' : 'muted', ` ${how}${c.valueYear && !c.valueKind?.startsWith('est-type') ? `, ${c.valueYear}` : ''}`);
+    const box = el('span');
+    box.append(v, note);
+    row(c.valueKind?.startsWith('est') ? 'Value (estimate)' : 'Value', box);
+  }
+  if (c.revenue > 0) row('Revenue', `≈ ${money(c.revenue)}${c.revenueYear ? ` (${c.revenueYear})` : ''}`);
   row('Founded', c.founded ? String(c.founded) : 'Unknown');
   row('Listing', c.ownership === 'Public' ? 'Public (stock exchange)' : c.ownership === 'Private' ? 'Private' : 'Unknown');
   if (c.parentObj) row('Parent', companyLink(c.parentObj));
@@ -388,6 +408,7 @@ function renderCard(c) {
     cardBody.append(a);
   }
   const src = el('p', 'source');
+  if (c.value > 0) src.append('Values in US$ at approximate 2024 exchange rates. Estimates are not reported figures. ');
   if (/^Q\d+$/.test(c.id)) {
     const a = el('a', null, `Wikidata ${c.id}`);
     a.href = `https://www.wikidata.org/wiki/${c.id}`;
@@ -651,7 +672,7 @@ const globe = (() => {
   // UI that floats over the globe; labels keep out from under it.
   function uiBoxes() {
     const base = overlay.getBoundingClientRect();
-    return ['#topbar', '#sponsor', '#card'].map((q) => $(q))
+    return ['#topbar h1', '#search-form', '#search-results', '#filters', '#sponsor', '#card'].map((q) => $(q))
       .filter((n) => n && !n.hidden && n.offsetParent)
       .map((n) => { const b = n.getBoundingClientRect(); return { x: b.left - base.left, y: b.top - base.top, w: b.width, h: b.height }; });
   }

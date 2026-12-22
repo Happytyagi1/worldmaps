@@ -139,6 +139,8 @@ export function validateDataset(companies) {
       try { if (!/^https?:$/.test(new URL(c.website).protocol)) errors.push(`${at} website must be http(s)`); } catch { errors.push(`${at} invalid website`); }
     }
     if (c.founded != null && (!Number.isInteger(c.founded) || c.founded > 2026)) errors.push(`${at} bad founded year`);
+    if (!(c.value > 0) || !['market', 'equity', 'est-revenue', 'est-employees', 'est-type'].includes(c.valueKind)) errors.push(`${at} missing value or valueKind`);
+    if (c.revenue != null && !(c.revenue > 0)) errors.push(`${at} bad revenue`);
   }
   for (const c of companies) if (c.parent != null && !ids.has(c.parent)) errors.push(`${c.name}: parent ${c.parent} not in data`);
   return { errors, warnings };
