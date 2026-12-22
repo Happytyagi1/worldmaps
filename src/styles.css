@@ -132,7 +132,38 @@ body.touched .hint { opacity: 0; }
 }
 
 /* Phones: title + search on top, sponsor as one line, types scroll sideways at the bottom. */
+/* Zoom bar (right edge, lower half) */
+.zoombar {
+  position: absolute; right: 30px; bottom: 70px; z-index: 15; display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.zoombar[hidden] { display: none; }
+.card:not([hidden]) ~ .zoombar { right: 372px; }
+.zoombar button {
+  width: 30px; height: 30px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, .25);
+  background: rgba(255, 255, 255, .92); color: #334155; font: 600 21px/1 system-ui, sans-serif; cursor: pointer;
+  display: grid; place-items: center; padding: 0 0 2px; box-shadow: 0 2px 10px rgba(0, 0, 0, .5);
+}
+.zoombar button:hover:not(:disabled) { background: #fff; color: #0f172a; }
+.zoombar button:disabled { opacity: .45; cursor: default; }
+.zoom-track {
+  --fill: 0%; position: relative; width: 22px; height: 150px; cursor: pointer; touch-action: none;
+}
+.zoom-track::before, .zoom-track::after {
+  content: ''; position: absolute; left: 50%; width: 4px; margin-left: -2px; border-radius: 2px;
+}
+.zoom-track::before { top: 0; bottom: 0; background: rgba(255, 255, 255, .22); }
+.zoom-track::after { bottom: 0; height: var(--fill); background: rgba(255, 255, 255, .9); }
+.zoom-thumb {
+  position: absolute; left: 50%; width: 22px; height: 12px; margin: -6px 0 0 -11px; z-index: 1; border-radius: 4px;
+  background: #fff; border: 1px solid rgba(15, 23, 42, .35); box-shadow: 0 1px 6px rgba(0, 0, 0, .6);
+}
+.zoom-track:focus-visible { outline: 2px solid #38bdf8; outline-offset: 4px; border-radius: 6px; }
+
 @media (max-width: 640px) {
+  .zoombar { right: 12px; bottom: 96px; gap: 6px; }
+  .zoom-track { height: 96px; }
+  .card:not([hidden]) ~ .zoombar { display: none; }
+  .zoombar button { width: 34px; height: 34px; }
   #stage::before { width: auto; right: 0; bottom: auto; height: 150px; background: linear-gradient(rgba(0, 0, 0, .85), rgba(0, 0, 0, 0)); }
   #stage::after { display: none; }
   #topbar { left: 12px; top: 10px; width: calc(100% - 24px); max-height: none; overflow: visible; }

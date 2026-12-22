@@ -12,6 +12,7 @@ It's designed after [internet-map.net](https://internet-map.net/), but on a 3D E
 - Each bubble has a fixed real-world size. From far away it is a small dot; zoom in and it grows, with the **company name written inside** once it is big enough.
 - **Bubbles never overlap.** Companies that share one address are packed side by side around it, and the others are moved to the nearest free spot. On average a bubble sits about 30 km from its real address, at most about 140 km in the most crowded cities.
 - **Left:** title, a **Find** box (search by name, accents ignored), and the **company type filter**. Click one type to show only it, click more to add them, and click "All types" to reset. Each type shows its company count.
+- **Zoom bar** (bottom right): + and −, or drag the handle; it also works with the arrow keys. It moves beside the card when a card is open.
 - **Right:** the **company of the day** (sponsored, always visible). Clicking a bubble opens the **company card** just below it, with industry, employees, value (marked "estimate" when it is one), revenue, founded, listing, parent or subsidiaries, website, and source.
 - Drag to rotate; scroll, pinch or double-click to zoom. The globe turns slowly until you touch it.
 - On phones, the types scroll along the bottom and the card opens as a bottom sheet.

@@ -452,6 +452,54 @@ $('#card-close').addEventListener('click', closeCard);
 /* ================================================================== */
 /* Globe                                                               */
 /* ================================================================== */
+/* ---------- Zoom bar: + on top, − below, a track with a handle you can drag ---------- */
+const zoomBar = (() => {
+  const K_MIN = 0.8;
+  const bar = $('#zoombar'), track = $('#zoom-track'), thumb = $('#zoom-thumb');
+  const frac = (k) => Math.log(k / K_MIN) / Math.log(K_MAX / K_MIN);        // 0 = far, 1 = deepest
+  const kAt = (f) => K_MIN * Math.pow(K_MAX / K_MIN, Math.max(0, Math.min(1, f)));
+  let last = -1, api = null;
+  function update(k) {
+    const f = Math.round(frac(k) * 1000) / 1000;
+    if (f === last) return;
+    last = f;
+    thumb.style.top = `${(1 - f) * 100}%`;
+    track.style.setProperty('--fill', `${f * 100}%`);
+    track.setAttribute('aria-valuenow', String(Math.round(f * 100)));
+    $('#zoom-in').disabled = f >= 1;
+    $('#zoom-out').disabled = f <= 0;
+  }
+  function bind(g) {
+    api = g;
+    $('#zoom-in').addEventListener('click', () => api.zoomTo(api.getK() * 2));
+    $('#zoom-out').addEventListener('click', () => api.zoomTo(api.getK() / 2));
+    const fromPointer = (ev) => {
+      const r = track.getBoundingClientRect();
+      api.setK(kAt(1 - (ev.clientY - r.top) / r.height));
+    };
+    track.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      track.setPointerCapture(ev.pointerId);
+      fromPointer(ev);
+      const move = (e) => fromPointer(e);
+      const up = () => { track.removeEventListener('pointermove', move); track.removeEventListener('pointerup', up); track.removeEventListener('pointercancel', up); };
+      track.addEventListener('pointermove', move);
+      track.addEventListener('pointerup', up);
+      track.addEventListener('pointercancel', up);
+    });
+    track.addEventListener('keydown', (ev) => {
+      const step = { ArrowUp: 1.5, ArrowRight: 1.5, PageUp: 4, ArrowDown: 1 / 1.5, ArrowLeft: 1 / 1.5, PageDown: 1 / 4 }[ev.key];
+      if (ev.key === 'Home') api.zoomTo(K_MIN);
+      else if (ev.key === 'End') api.zoomTo(K_MAX);
+      else if (step) api.zoomTo(api.getK() * step, 200);
+      else return;
+      ev.preventDefault();
+    });
+    bar.hidden = false;
+  }
+  return { update, bind };
+})();
+
 const globe = (() => {
   const stage = $('#stage');
   const overlay = $('#overlay');
@@ -600,6 +648,7 @@ const globe = (() => {
   let labelled = [];
   function render() {
     if (!G.w) return;
+    zoomBar.update(G.k);
     const cx = G.w / 2, cy = G.h / 2 + (G.w < 700 ? -10 : 10), R = G.base * G.k;
     projection.translate([cx, cy]).scale(R).rotate(G.rot);
     setCamera(cx, cy, R);
@@ -672,7 +721,7 @@ const globe = (() => {
   // UI that floats over the globe; labels keep out from under it.
   function uiBoxes() {
     const base = overlay.getBoundingClientRect();
-    return ['#topbar h1', '#search-form', '#search-results', '#filters', '#sponsor', '#card'].map((q) => $(q))
+    return ['#topbar h1', '#search-form', '#search-results', '#filters', '#sponsor', '#card', '#zoombar'].map((q) => $(q))
       .filter((n) => n && !n.hidden && n.offsetParent)
       .map((n) => { const b = n.getBoundingClientRect(); return { x: b.left - base.left, y: b.top - base.top, w: b.width, h: b.height }; });
   }
@@ -802,6 +851,11 @@ const globe = (() => {
   function flyToPoint(lon, lat, k) { G.auto = false; animate([-lon, -lat], Math.min(K_MAX, k), 1300); }
   // Zoom in far enough for the company's name to show inside its bubble.
   const nameZoom = (c) => Math.min(K_MAX, Math.max(6, (NAME_R * 2.6) / (c.wr * DEG * G.base)));
+  // Zoom in or out around the centre of the screen, smoothly (zoom bar buttons and keys).
+  function zoomTo(k, duration = 380) {
+    G.auto = false;
+    animate(G.rot.slice(), Math.max(0.8, Math.min(K_MAX, k)), duration);
+  }
   function flyTo(c, k) { flyToPoint(c.dlon, c.dlat, k ?? Math.max(G.k, nameZoom(c))); }
 
   // Slow auto-rotation until the user interacts.
@@ -815,7 +869,8 @@ const globe = (() => {
   requestAnimationFrame(spin);
 
   new ResizeObserver(resize).observe(stage);
-  return { resize, render: schedule, renderNow: render, filtersChanged, flyTo, flyToPoint, project, hitTest, G, earth, gpuDots, labels: () => labelled, radiusPx, nameZoom };
+  zoomBar.bind({ zoomTo, setK: (k) => { G.auto = false; stopFly(); G.k = k; syncZoom(); render(); }, getK: () => G.k });
+  return { zoomTo, resize, render: schedule, renderNow: render, filtersChanged, flyTo, flyToPoint, project, hitTest, G, earth, gpuDots, labels: () => labelled, radiusPx, nameZoom };
 })();
 
 /* ================================================================== */
