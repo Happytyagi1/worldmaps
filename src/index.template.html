@@ -6,32 +6,34 @@
 <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Thousands of companies on a 3D globe: one glowing dot per company, coloured by type.">
-<title>World Companies Map</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<title>{{TITLE}}</title>
 <style>{{STYLE}}</style>
 </head>
 <body>
-<main id="stage" aria-label="Globe of companies. Drag to rotate, scroll or pinch to zoom, click a dot for details.">
+<main id="stage" aria-label="{{STAGE_LABEL}} Drag to rotate, scroll or pinch to zoom, click a dot for details.">
   <canvas id="land" aria-hidden="true"></canvas>
   <canvas id="earth" aria-hidden="true"></canvas>
-  <canvas id="overlay" role="img" aria-label="Company headquarters on a globe"></canvas>
+  <canvas id="overlay" role="img" aria-label="{{OVERLAY_LABEL}}"></canvas>
 
   <header id="topbar">
-    <h1>The Companies map</h1>
+    <nav class="maps" aria-label="Maps">{{NAV}}</nav>
+    <h1>{{H1}}</h1>
     <form id="search-form" class="search" role="search">
-      <input id="search" type="search" placeholder="Company name" autocomplete="off" spellcheck="false"
-        role="combobox" aria-label="Find a company by name" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+      <input id="search" type="search" placeholder="{{SEARCH_PLACEHOLDER}}" autocomplete="off" spellcheck="false"
+        role="combobox" aria-label="{{SEARCH_LABEL}}" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
       <button type="submit" id="find">Find</button>
       <ul id="search-results" role="listbox" hidden></ul>
     </form>
-    <nav id="filters" aria-label="Filter by company type">
-      <div class="filters-head"><span>Company type</span><span id="count" aria-live="polite"></span></div>
-      <div id="chips" class="types" role="group" aria-label="Show company types"></div>
+    <nav id="filters" aria-label="Filter by {{TYPES_LABEL_LC}}">
+      <div id="status" class="status" role="group" hidden></div>
+      <div class="filters-head"><span>{{TYPES_LABEL}}</span><span id="count" aria-live="polite"></span></div>
+      <div id="chips" class="types" role="group" aria-label="Show {{TYPES_LABEL_LC}}s"></div>
     </nav>
   </header>
 
-  <aside id="sponsor" class="sponsor" hidden aria-label="Company of the day (sponsored)">
-    <div class="sp-label">Company of the day <em>Sponsored</em></div>
+  <aside id="sponsor" class="sponsor" hidden aria-label="{{SPONSOR_LABEL}} (sponsored)">
+    <div class="sp-label">{{SPONSOR_LABEL}} <em>Sponsored</em></div>
     <div id="sponsor-body" class="sp-body"></div>
   </aside>
 
@@ -47,7 +49,7 @@
     <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
   </div>
   <a id="support" class="support" hidden><span class="support-text"></span></a>
-  <p class="credits">Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth · Values in US$, many estimated</p>
+  <p class="credits">{{CREDITS}}</p>
   <p class="hint">Drag to rotate · scroll to zoom · names appear as you zoom in</p>
 </main>
 <div id="tooltip" role="tooltip" hidden></div>
@@ -55,16 +57,19 @@
 <noscript><p class="noscript">This map needs JavaScript to run.</p></noscript>
 
 <!-- =====================================================================
-     COMPANY OF THE DAY (sponsored banner)
-     Add one entry per paid day. "date" is the viewer's local date (YYYY-MM-DD).
-       name      company name shown in the banner (required)
+     SPONSORED SPOT ("{{SPONSOR_LABEL}}"), from src/sponsors.json, shared by all three maps.
+     Add one entry per paid day to "schedule". "date" is the viewer's local date (YYYY-MM-DD).
+       map       which map it is for: "companies", "movies" or "people" (default "companies")
+       name      name shown in the banner (required)
        tagline   short line, up to 140 characters (optional)
        website   https link for the "Visit" button (optional)
-       companyId id of the company in the data below, e.g. "Q312" for Apple,
-                 so "Show on map" can fly to it (optional; matched by name otherwise)
-     "contact" is shown on days with no sponsor (put your own page or form in "url").
+       companyId id of the item in the data below (e.g. its Wikidata Q-id), so "Show on map"
+                 can fly to it (optional; matched by name otherwise)
+     "contact" is shown on days with no sponsor: its "url" is an https:// page or a mailto: address;
+     "text" (optional) replaces the wording on every map, "texts": {"movies": "…"} on one map.
+     "support" is the small "Buy me a coffee" link: its "url" must be https://.
      Example entry:
-       {"date": "2027-01-15", "name": "Example Co", "tagline": "We make things.",
+       {"date": "2027-01-15", "map": "movies", "name": "Example Film", "tagline": "In cinemas now.",
         "website": "https://example.com", "companyId": null}
      ===================================================================== -->
 <script type="application/json" id="sponsors">
@@ -72,32 +77,11 @@
 </script>
 
 <!-- =====================================================================
-     COMPANY DATA (replace this block to use your own data)
-     "fields" names the columns; each line in "rows" is one company.
-     Columns listed in "dicts" (sector, industry, size, city, country, ownership, valueKind)
-     hold an index into that list, e.g. country 0 = dicts.country[0].
-     Websites without a scheme get "https://". Plain text values also work:
-     you may write "Japan" instead of an index, or leave "dicts" out entirely.
-     A missing description is written by the page from industry and location.
-       id              Wikidata id (Q…) or any unique text
-       sector          tech, finance, health, energy, consumer, industrial, auto,
-                       media, food, materials or other
-       employees       approximate number, or null if unknown; employeesYear = its year
-       size            Giant | Large | Medium | Small | Unknown (only used when employees is null)
-       value           US$, rough: market value, else net worth (total equity), else an estimate
-       valueKind       market | equity | est-revenue | est-employees | est-type; valueYear = its year
-       revenue         US$ revenue if known, or null; revenueYear = its year
-       city, country, lat, lon   headquarters
-       ownership       Public | Private | Unknown
-       parent          id of the parent company in this list, or null
-       wikipedia       number of Wikipedia language editions (used to rank labels)
-       checked         1 if the facts were checked by hand
-     Keep it valid JSON (double quotes, no trailing commas, no comments).
-     ===================================================================== -->
-<script type="application/json" id="company-data">
+{{DATA_DOC}}     ===================================================================== -->
+<script type="application/json" id="map-data">
 {{DATA}}
 </script>
-<!-- ======================= END OF COMPANY DATA ======================= -->
+<!-- ========================== END OF DATA ============================ -->
 
 <!-- Borders and country labels: Natural Earth (public domain) via world-atlas -->
 <script type="application/json" id="world-shapes">{{WORLD}}</script>

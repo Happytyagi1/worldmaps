@@ -1,6 +1,6 @@
 // Local development server: http://localhost:5173
-// - serves the built index.html (only that page; nothing else on disk is reachable)
-// - watches src/, data/companies.json, assets/ and the build scripts, rebuilds on every change
+// - serves the built pages (index.html, movies.html, people.html; nothing else on disk is reachable)
+// - watches src/, the processed data in data/, assets/ and the build scripts, rebuilds on every change
 // - reloads open browser tabs after a successful build; build errors are shown in the terminal
 //   and in the page
 // Usage: npm run dev   (PORT=8080 npm run dev for another port)
@@ -24,8 +24,9 @@ const RELOAD_JS = `(()=>{const es=new EventSource('/__events');es.addEventListen
   `document.body.append(b)}b.textContent='Build failed (page not updated):\\n'+JSON.parse(e.data)});})();`;
 const RELOAD_HASH = `'sha256-${createHash('sha256').update(RELOAD_JS).digest('base64')}'`;
 
-function devPage() {
-  let html = readFileSync(path.join(root, 'index.html'), 'utf8');
+const PAGES = { '/': 'index.html', '/index.html': 'index.html', '/movies.html': 'movies.html', '/people.html': 'people.html' };
+function devPage(file) {
+  let html = readFileSync(path.join(root, file), 'utf8');
   // Allow the reload script and its connection back to this server; the rest of the policy is unchanged.
   html = html.replace(/(<meta http-equiv="Content-Security-Policy" content=")([^"]*)"/, (m, a, csp) =>
     `${a}${csp.replace(/script-src ([^;]*)/, `script-src $1 ${RELOAD_HASH}`).replace(/connect-src [^;]*/, "connect-src 'self'")}"`);
@@ -47,13 +48,14 @@ const server = createServer((req, res) => {
     req.on('close', () => clients.delete(res));
     return;
   }
-  if (url.pathname === '/' || url.pathname === '/index.html') {
-    if (!existsSync(path.join(root, 'index.html'))) { res.writeHead(503).end('index.html is not built yet'); return; }
+  const page = Object.hasOwn(PAGES, url.pathname) ? PAGES[url.pathname] : null;
+  if (page) {
+    if (!existsSync(path.join(root, page))) { res.writeHead(503).end(`${page} is not built yet`); return; }
     res.writeHead(200, {
       'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY'
     });
-    res.end(req.method === 'HEAD' ? undefined : devPage());
+    res.end(req.method === 'HEAD' ? undefined : devPage(page));
     return;
   }
   if (url.pathname === '/favicon.ico') { res.writeHead(204).end(); return; }
@@ -96,15 +98,15 @@ const schedule = (what) => {
 
 const targets = [
   ['src', true], ['assets', true], ['data', true],
-  ['scripts/build.mjs', false], ['scripts/data-lib.mjs', false], ['scripts/sectors.mjs', false]
+  ['scripts/build.mjs', false], ['scripts/pages.mjs', false], ['scripts/data-lib.mjs', false], ['scripts/sectors.mjs', false]
 ];
 for (const [rel, recursive] of targets) {
   const full = path.join(root, rel);
   if (!existsSync(full)) continue;
   watch(full, { recursive }, (_e, name) => {
     const file = recursive ? path.join(rel, String(name || '')) : rel;
-    // In data/ only the processed dataset is part of the page.
-    if (file.startsWith('data') && !file.endsWith('companies.json')) return;
+    // In data/ only the processed datasets are part of the pages.
+    if (file.startsWith('data') && !/(companies|movies|people)\.json$/.test(file)) return;
     if (/(~|\.swp|\.tmp)$/.test(file)) return;
     schedule(file.replace(/\\/g, '/'));
   });
@@ -115,7 +117,7 @@ server.on('error', (err) => {
   throw err;
 });
 server.on('listening', () => {
-  console.log(`\n  World Companies Map dev server\n  ➜  http://localhost:${port}\n\n  Watching src/, assets/, data/companies.json and the build scripts. Ctrl+C to stop.`);
+  console.log(`\n  World maps dev server\n  ➜  Companies  http://localhost:${port}\n  ➜  Movies     http://localhost:${port}/movies.html\n  ➜  Net worth  http://localhost:${port}/people.html\n\n  Watching src/, assets/, data/*.json and the build scripts. Ctrl+C to stop.`);
   build('start');
 });
 server.listen(port, HOST);

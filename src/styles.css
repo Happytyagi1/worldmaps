@@ -148,6 +148,25 @@ body.touched .hint { opacity: 0; }
 }
 
 /* Phones: title + search on top, sponsor as one line, types scroll sideways at the bottom. */
+/* Links between the three maps (above the title) */
+.maps { display: flex; gap: 4px; margin: 0 0 6px; }
+.maps a {
+  font-size: 12px; font-weight: 600; letter-spacing: .02em; color: rgba(203, 213, 225, .75); text-decoration: none;
+  padding: 4px 10px; border-radius: 999px; border: 1px solid transparent;
+}
+.maps a:hover { color: #fff; border-color: rgba(255, 255, 255, .2); }
+.maps a[aria-current="page"] { color: #0b1220; background: #e2e8f0; }
+/* Released / upcoming (movies) */
+.status { display: flex; gap: 6px; margin: 0 0 12px; }
+.status[hidden] { display: none; }
+.status .seg {
+  flex: 1; display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .04); color: #cbd5e1; font: 500 13px system-ui, sans-serif;
+}
+.status .seg .n { color: var(--muted); font-size: 12px; }
+.status .seg:hover { border-color: rgba(255, 255, 255, .3); }
+.status .seg.on { background: rgba(56, 189, 248, .18); border-color: rgba(56, 189, 248, .6); color: #fff; }
+
 /* Zoom bar (right edge, lower half) */
 .zoombar {
   position: absolute; right: 30px; bottom: 70px; z-index: 15; display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -184,6 +203,8 @@ body.touched .hint { opacity: 0; }
   #stage::after { display: none; }
   #topbar { left: 12px; top: 10px; width: calc(100% - 24px); max-height: none; overflow: visible; }
   #topbar h1 { font-size: 26px; margin-bottom: 8px; }
+  .maps { margin-bottom: 4px; }
+  .maps a { font-size: 11px; padding: 3px 9px; }
   #search, #find { height: 38px; }
   #filters { position: fixed; left: 0; right: 0; bottom: 26px; width: auto; margin: 0; overflow: visible; }
   .filters-head { display: none; }
@@ -192,7 +213,7 @@ body.touched .hint { opacity: 0; }
   .chip { width: auto; flex: none; padding: 5px 11px; border-radius: 999px; background: rgba(0, 0, 0, .7); border: 1px solid var(--line); font-size: 12.5px; gap: 7px; }
   .chip .n { display: none; }
   .chip.on { border-color: rgba(255, 255, 255, .55); }
-  .sponsor { left: 12px; right: 12px; top: 102px; width: auto; max-width: none; text-align: left; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: 999px; background: rgba(20, 16, 4, .8); border: 1px solid rgba(251, 191, 36, .4); }
+  .sponsor { left: 12px; right: 12px; top: 122px; width: auto; max-width: none; text-align: left; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: 999px; background: rgba(20, 16, 4, .8); border: 1px solid rgba(251, 191, 36, .4); }
   .sp-label { white-space: nowrap; font-size: 10px; }
   .sp-body { flex-direction: row; align-items: center; margin: 0; min-width: 0; }
   .sp-name { font-size: 14px; text-shadow: none; white-space: nowrap; }
@@ -202,6 +223,10 @@ body.touched .hint { opacity: 0; }
   .hint { display: none; }
   .support { left: 12px; bottom: 96px; padding: 7px 13px; font-size: 12.5px; }
   .card:not([hidden]) ~ .support { display: none; }
+  .status { margin: 0 12px 8px; gap: 8px; }
+  .status .seg { padding: 5px 10px; font-size: 12px; }
+  body.has-status .support { bottom: 140px; }
+  body.has-status .zoombar { bottom: 140px; }
   .credits { font-size: 9px; left: 8px; right: 8px; bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

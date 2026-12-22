@@ -23,7 +23,7 @@ if (!executablePath) { console.error('No Chrome/Edge found; set CHROME_PATH.'); 
 // Expected values are computed here from the embedded data, independently of the app code.
 const html = readFileSync(file, 'utf8');
 const block = (id) => html.match(new RegExp(`<script type="application/json" id="${id}">([\\s\\S]*?)</script>`))[1];
-const packed = JSON.parse(block('company-data'));
+const packed = JSON.parse(block('map-data'));
 const data = packed.rows.map((r) => Object.fromEntries(packed.fields.map((f, i) => {
   let v = r[i];
   if (typeof v === 'number' && packed.dicts?.[f]) v = packed.dicts[f][v];

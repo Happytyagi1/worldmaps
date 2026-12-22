@@ -1,0 +1,10 @@
+     PEOPLE DATA (made by scripts/fetch-people.mjs and scripts/process-people.mjs)
+     Living people with a net worth on Wikidata. Nothing is estimated.
+       id              Wikidata id (Q…)
+       sector          source of wealth: tech, finance, consumer, industry, media, sports,
+                       realestate, health, politics or other
+       value           reported net worth in US$ (approximate 2024 exchange rates); valueYear its year
+       city, country, lat, lon   city level only: residence, else place of birth, else the
+                       capital of their country (placeKind: residence | birthplace | citizenship)
+       occupations, sources   comma-separated text (sources: companies owned or founded)
+       wikipedia       number of Wikipedia language editions; wiki = English Wikipedia article name

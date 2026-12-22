@@ -8,43 +8,41 @@ import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { feature, merge, mesh } from 'topojson-client';
 import { geoArea, geoCentroid } from 'd3-geo';
-import { validateDataset } from './data-lib.mjs';
+import { PAGES } from './pages.mjs';
 import { prettyCountry } from './sectors.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(path.join(root, p), 'utf8');
 
-// 1. Companies --------------------------------------------------------
-const FIELDS = ['id', 'name', 'sector', 'industry', 'employees', 'employeesYear', 'size', 'city', 'country', 'lat', 'lon',
-  'founded', 'ownership', 'website', 'parent', 'description', 'wikipedia', 'checked',
-  'value', 'valueYear', 'valueKind', 'revenue', 'revenueYear'];
-const dataFile = path.join(root, 'data/companies.json');
-if (!existsSync(dataFile)) { console.error('data/companies.json is missing: run node scripts/process-data.mjs'); process.exit(1); }
-const { companies } = JSON.parse(readFileSync(dataFile, 'utf8'));
-const { errors, warnings } = validateDataset(companies);
-warnings.slice(0, 20).forEach((w) => console.warn('warning:', w));
-if (warnings.length > 20) console.warn(`… ${warnings.length - 20} more warnings`);
-if (errors.length) { errors.slice(0, 50).forEach((e) => console.error('error:', e)); process.exit(1); }
+// 1. Data for each page (see scripts/pages.mjs) ------------------------
 // Repeated text fields are stored as indexes into lookup tables ("dicts"), and "https://" is
-// dropped from websites (the page adds it back). See the format notes in the page template.
-const DICT_FIELDS = ['sector', 'industry', 'size', 'city', 'country', 'ownership', 'valueKind'];
-const dicts = Object.fromEntries(DICT_FIELDS.map((f) => {
-  const freq = new Map();
-  for (const c of companies) if (c[f] != null) freq.set(c[f], (freq.get(c[f]) || 0) + 1);
-  return [f, [...freq.keys()].sort((a, b) => freq.get(b) - freq.get(a))];
-}));
-const dictIndex = Object.fromEntries(DICT_FIELDS.map((f) => [f, new Map(dicts[f].map((v, i) => [v, i]))]));
-const cell = (c, f) => {
-  const v = c[f] ?? null;
-  if (f === 'checked') return c.checked ? 1 : 0;
-  if (v == null) return null;
-  if (dictIndex[f]) return dictIndex[f].get(v);
-  if (f === 'website') return v.replace(/^https:\/\//, '');
-  return v;
-};
-const rows = companies.map((c) => FIELDS.map((f) => cell(c, f)));
-const dataJson = `{"fields":${JSON.stringify(FIELDS)},\n"dicts":${JSON.stringify(dicts)},\n"rows":[\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n]}`;
+// dropped from websites (the page adds it back). See the format notes in each page.
+function packData(page) {
+  const file = path.join(root, page.data);
+  if (!existsSync(file)) { console.error(`${page.data} is missing: run ${page.makeData}`); process.exit(1); }
+  const items = JSON.parse(readFileSync(file, 'utf8'))[page.listKey];
+  const { errors, warnings } = page.validate(items);
+  warnings.slice(0, 10).forEach((w) => console.warn(`warning (${page.out}):`, w));
+  if (warnings.length > 10) console.warn(`… ${warnings.length - 10} more warnings`);
+  if (errors.length) { errors.slice(0, 50).forEach((e) => console.error(`error (${page.out}):`, e)); process.exit(1); }
+  const dicts = Object.fromEntries(page.dictFields.map((f) => {
+    const freq = new Map();
+    for (const c of items) if (c[f] != null) freq.set(c[f], (freq.get(c[f]) || 0) + 1);
+    return [f, [...freq.keys()].sort((a, b) => freq.get(b) - freq.get(a))];
+  }));
+  const dictIndex = Object.fromEntries(page.dictFields.map((f) => [f, new Map(dicts[f].map((v, i) => [v, i]))]));
+  const cell = (c, f) => {
+    const v = c[f] ?? null;
+    if (f === 'checked') return c.checked ? 1 : 0;
+    if (v == null) return null;
+    if (dictIndex[f]) return dictIndex[f].get(v);
+    if (f === 'website') return v.replace(/^https:\/\//, '');
+    return v;
+  };
+  const rows = items.map((c) => page.fields.map((f) => cell(c, f)));
+  return { items, json: `{"fields":${JSON.stringify(page.fields)},\n"dicts":${JSON.stringify(dicts)},\n"rows":[\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n]}` };
+}
 
 // 2. World shapes -----------------------------------------------------
 const round = (d) => (v) => (Array.isArray(v) ? v.map(round(d)) : Math.round(v * 10 ** d) / 10 ** d);
@@ -94,43 +92,52 @@ const texture = `data:image/webp;base64,${readFileSync(path.join(root, 'assets/e
 // 4. Sponsors ---------------------------------------------------------
 const sponsors = JSON.parse(read('src/sponsors.json'));
 for (const s of sponsors.schedule || []) {
+  if (s.map && !PAGES.some((p) => p.key === s.map)) throw new Error(`Sponsor entry has an unknown map "${s.map}": ${JSON.stringify(s)}`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s.date || '')) throw new Error(`Sponsor entry needs a YYYY-MM-DD date: ${JSON.stringify(s)}`);
   if (s.website && !/^https:\/\//.test(s.website)) throw new Error(`Sponsor website must use https: ${s.website}`);
 }
 
-// 5. App bundle and CSS -----------------------------------------------
-const js = await esbuild.build({
-  entryPoints: [path.join(root, 'src/app.js')],
-  bundle: true, minify: true, format: 'iife', target: ['es2020'], write: false, legalComments: 'none'
-});
-const app = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script').trim();
+// 5. Each page: app bundle (with its kind module), CSS, data, strict CSP --------------
 const css = (await esbuild.transform(read('src/styles.css'), { loader: 'css', minify: true })).code.trim();
-
-// 6. Assemble with a strict Content-Security-Policy -------------------
+const template = read('src/index.template.html');
 const safeJson = (s) => s.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 const sha = (s) => `'sha256-${createHash('sha256').update(s, 'utf8').digest('base64')}'`;
-const csp = [
-  "default-src 'none'",
-  `script-src ${sha(app)}`,
-  `style-src ${sha(css)}`,
-  'img-src data:',
-  "connect-src 'none'",
-  "font-src 'none'",
-  "base-uri 'none'",
-  "form-action 'none'",
-  "object-src 'none'"
-].join('; ');
-
-const fill = {
-  CSP: csp, STYLE: css, DATA: safeJson(dataJson), WORLD: safeJson(JSON.stringify(world)),
-  TEXTURE: JSON.stringify(texture), SPONSORS: safeJson(JSON.stringify(sponsors, null, 2)), APP: app
-};
-const html = read('src/index.template.html').replace(/\{\{(\w+)\}\}/g, (m, k) => {
-  if (!(k in fill)) throw new Error(`Unknown placeholder ${m}`);
-  return fill[k];
-});
-writeFileSync(path.join(root, 'index.html'), html);
-
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const kb = (s) => `${(Buffer.byteLength(s) / 1024).toFixed(0)} KB`;
-console.log(`Built index.html: ${kb(html)} (data ${kb(dataJson)}, texture ${kb(texture)}, world ${kb(JSON.stringify(world))}, app ${kb(app)}, css ${kb(css)})`);
-console.log(`${companies.length} companies, ${new Set(companies.map((c) => c.country)).size} countries`);
+const worldJson = safeJson(JSON.stringify(world));
+const sponsorsJson = safeJson(JSON.stringify(sponsors, null, 2));
+for (const page of PAGES) {
+  const { items, json: dataJson } = packData(page);
+  const js = await esbuild.build({
+    entryPoints: [path.join(root, 'src/app.js')],
+    alias: { 'map-kind': path.join(root, page.kind) },
+    bundle: true, minify: true, format: 'iife', target: ['es2020'], write: false, legalComments: 'none'
+  });
+  const app = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script').trim();
+  const csp = [
+    "default-src 'none'",
+    `script-src ${sha(app)}`,
+    `style-src ${sha(css)}`,
+    'img-src data:',
+    "connect-src 'none'",
+    "font-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "object-src 'none'"
+  ].join('; ');
+  const nav = PAGES.map((p) => `<a href="${p.out}"${p === page ? ' aria-current="page"' : ''}>${esc(p.navName)}</a>`).join('');
+  const text = Object.fromEntries(Object.entries(page.text).map(([key, v]) => [key, esc(v)]));
+  const fill = {
+    ...text, TYPES_LABEL_LC: esc(page.text.TYPES_LABEL.toLowerCase()), NAV: nav,
+    DATA_DOC: read(page.doc).replace(/--/g, '- -'),
+    CSP: csp, STYLE: css, DATA: safeJson(dataJson), WORLD: worldJson,
+    TEXTURE: JSON.stringify(texture), SPONSORS: sponsorsJson, APP: app
+  };
+  const html = template.replace(/\{\{(\w+)\}\}/g, (m, key) => {
+    if (!(key in fill)) throw new Error(`Unknown placeholder ${m}`);
+    return fill[key];
+  });
+  writeFileSync(path.join(root, page.out), html);
+  console.log(`Built ${page.out}: ${kb(html)} (data ${kb(dataJson)}, app ${kb(app)}) · ${items.length} ${page.navName.toLowerCase()}, ${new Set(items.map((c) => c.country)).size} countries`);
+}
+console.log(`Shared: texture ${kb(texture)}, world ${kb(JSON.stringify(world))}, css ${kb(css)}`);

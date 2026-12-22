@@ -32,9 +32,10 @@ try {
 await new Promise((r) => setTimeout(r, 1500));
 const status = async (p) => (await fetch(base + p)).status;
 const blocked = [await status('/package.json'), await status('/src/app.js'), await status('/%2e%2e/package.json')];
+const pages = [await status('/movies.html'), await status('/people.html')];
 await browser.close();
 
-const ok = reloaded && errors.length === 0 && blocked.every((s) => s === 404);
+const ok = reloaded && errors.length === 0 && blocked.every((s) => s === 404) && pages.every((s) => s === 200);
 console.log(JSON.stringify({ reloaded, errors, blocked }, null, 1));
 console.log(ok ? 'Dev server OK' : 'Dev server check FAILED');
 process.exit(ok ? 0 : 1);

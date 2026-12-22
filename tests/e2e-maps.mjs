@@ -1,0 +1,268 @@
+// End-to-end tests for movies.html and people.html in headless Chrome (puppeteer-core).
+// The shared globe, zoom bar, search and sponsor code is tested in depth by tests/e2e.mjs on
+// index.html; this checks what differs on these pages, and that each one works on its own.
+// Usage: node tests/e2e-maps.mjs
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+import puppeteer from 'puppeteer-core';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const shots = path.join(root, 'tests', 'screenshots');
+mkdirSync(shots, { recursive: true });
+const executablePath = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'
+].filter(Boolean).find((p) => existsSync(p));
+if (!executablePath) { console.error('No Chrome/Edge found; set CHROME_PATH.'); process.exit(1); }
+
+// The embedded data, decoded here independently of the app code.
+function pageData(file) {
+  const html = readFileSync(path.join(root, file), 'utf8');
+  const block = (id) => html.match(new RegExp(`<script type="application/json" id="${id}">([\\s\\S]*?)</script>`))[1];
+  const packed = JSON.parse(block('map-data'));
+  const rows = packed.rows.map((r) => Object.fromEntries(packed.fields.map((f, i) => {
+    let v = r[i];
+    if (typeof v === 'number' && packed.dicts?.[f]) v = packed.dicts[f][v];
+    return [f, v];
+  })));
+  return { html, rows, sponsors: JSON.parse(block('sponsors')) };
+}
+
+let passed = 0;
+const failures = [];
+async function test(name, fn) {
+  try { await fn(); passed++; console.log(`  ✓ ${name}`); }
+  catch (err) { failures.push(name); console.log(`  ✗ ${name}\n      ${err.message}`); }
+}
+function assert(cond, msg) { if (!cond) throw new Error(msg); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const fmt = new Intl.NumberFormat('en-US');
+
+const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+async function openPage(file, viewport) {
+  const page = await browser.newPage();
+  await page.setViewport(viewport);
+  const problems = [];
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  page.on('console', (m) => {
+    if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall|GL Driver Message|swiftshader/i.test(m.text())) problems.push(`console.${m.type()}: ${m.text()}`);
+  });
+  page.on('request', (r) => { if (!r.url().startsWith('file:') && !r.url().startsWith('data:')) problems.push(`network request: ${r.url()}`); });
+  await page.evaluateOnNewDocument(() => {
+    window.__csp = [];
+    document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
+  await page.goto(pathToFileURL(path.join(root, file)).href, { waitUntil: 'load' });
+  await page.waitForFunction(() => document.body.classList.contains('ready'), { timeout: 30000 });
+  await page.waitForFunction(() => window.__companiesMap.globe.earth.textured, { timeout: 15000 }).catch(() => {});
+  return { page, problems };
+}
+const app = (page, fn, ...args) => page.evaluate(fn, ...args);
+async function waitStill(page, timeout = 8000) {
+  const snap = () => app(page, () => { const g = window.__companiesMap.globe.G; return JSON.stringify([g.rot.map((v) => v.toFixed(4)), g.k.toFixed(3)]); });
+  const end = Date.now() + timeout;
+  let prev = await snap();
+  while (Date.now() < end) { await sleep(250); const cur = await snap(); if (cur === prev) return; prev = cur; }
+}
+async function find(page, q) {
+  await page.$eval('#search', (n) => { n.value = ''; n.focus(); });
+  await page.type('#search', q);
+  await page.waitForSelector('#search-results li[role=option]', { timeout: 3000 });
+  await page.keyboard.press('Enter');
+  await sleep(300);
+  await waitStill(page);
+  return page.$eval('#card-body', (n) => n.textContent).catch(() => '');
+}
+const overlaps = (page) => app(page, () => {
+  const D = Math.PI / 180;
+  const cs = window.__companiesMap.companies.map((c) => {
+    const la = c.dlat * D, lo = c.dlon * D;
+    return { c, v: [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)], r: c.wr * D };
+  }).sort((a, b) => a.v[0] - b.v[0]);
+  const maxR = Math.max(...cs.map((x) => x.r));
+  let n = 0;
+  for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length && cs[j].v[0] - cs[i].v[0] < 2 * maxR; j++) {
+    const a = cs[i], b = cs[j];
+    if (Math.hypot(a.v[0] - b.v[0], a.v[1] - b.v[1], a.v[2] - b.v[2]) < (a.r + b.r) * 0.995) n++;
+  }
+  return n;
+});
+
+// Checks every page gets.
+async function common(file, { page, problems }, d, expect) {
+  await test(`${file}: loads without errors, CSP violations or network requests`, async () => {
+    const csp = await app(page, () => window.__csp);
+    assert(!csp.length, `CSP: ${csp.join('; ')}`);
+    assert(!problems.length, problems.join('; '));
+    const meta = await page.$eval('meta[http-equiv="Content-Security-Policy"]', (n) => n.content);
+    assert(/default-src 'none'/.test(meta) && /connect-src 'none'/.test(meta) && !/unsafe/.test(meta), meta);
+    assert(await app(page, () => window.__companiesMap.globe.gpuDots), 'no GPU dots');
+  });
+  await test(`${file}: title, links to the other maps, and every item on the globe`, async () => {
+    const r = await app(page, () => ({
+      h1: document.querySelector('h1').textContent, title: document.title,
+      nav: [...document.querySelectorAll('.maps a')].map((a) => [a.getAttribute('href'), a.textContent, a.getAttribute('aria-current')]),
+      n: window.__companiesMap.companies.length, count: document.querySelector('#count').textContent
+    }));
+    assert(r.h1 === expect.h1 && r.title === expect.title, `${r.h1} / ${r.title}`);
+    assert(JSON.stringify(r.nav.map((x) => x[0])) === JSON.stringify(['index.html', 'movies.html', 'people.html']), JSON.stringify(r.nav));
+    assert(r.nav.filter((x) => x[2] === 'page').length === 1 && r.nav.find((x) => x[2] === 'page')[0] === file, 'current page not marked');
+    assert(r.n === d.rows.length && r.n >= expect.min, `${r.n} items on the globe, ${d.rows.length} in the data`);
+    assert(r.count === `${fmt.format(d.rows.length)} shown`, r.count);
+  });
+  await test(`${file}: no two bubbles overlap; bigger value, bigger bubble`, async () => {
+    assert((await overlaps(page)) === 0, 'bubbles overlap');
+    const pairs = await app(page, () => window.__companiesMap.companies.map((c) => [c.value, c.wr]).sort((a, b) => a[0] - b[0]));
+    for (let i = 1; i < pairs.length; i++) assert(pairs[i][1] >= pairs[i - 1][1], `size not increasing at ${pairs[i][0]}`);
+    assert(pairs.at(-1)[1] > pairs[0][1] * 3, 'sizes barely differ');
+  });
+  await test(`${file}: type filter shows only that type, then all`, async () => {
+    const key = await page.$eval('#chips .chip[data-sector]', (b) => b.dataset.sector);
+    await page.click(`#chips .chip[data-sector="${key}"]`);
+    const r = await app(page, (k) => ({ ok: window.__companiesMap.visible().every((c) => c.sector === k), n: window.__companiesMap.visible().length }), key);
+    assert(r.ok && r.n === d.rows.filter((c) => c.sector === key).length, JSON.stringify(r));
+    await page.click('#chips .chip.all');
+    assert((await app(page, () => window.__companiesMap.visible().length)) === d.rows.length, 'All did not reset');
+  });
+  await test(`${file}: sponsored spot, Contact us and coffee link`, async () => {
+    const r = await app(page, () => ({
+      label: document.querySelector('.sp-label').textContent,
+      contact: document.querySelector('#sponsor a.sp-btn')?.getAttribute('href'),
+      coffee: document.querySelector('#support').textContent
+    }));
+    assert(r.label.includes(expect.sponsor) && r.label.includes('Sponsored'), r.label);
+    assert(r.contact === d.sponsors.contact.url, `contact ${r.contact}`);
+    assert(/Buy me a coffee/.test(r.coffee), r.coffee);
+  });
+  await test(`${file}: fast: ready quickly, frames render fast far away and zoomed in`, async () => {
+    const ready = await app(page, () => performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd);
+    const ms = await app(page, async () => {
+      const g = window.__companiesMap.globe, out = [];
+      for (const k of [1, 20, 200]) {
+        g.G.auto = false; g.G.k = k; g.renderNow();
+        const t0 = performance.now();
+        for (let i = 0; i < 10; i++) { g.G.rot[0] += 0.3; g.renderNow(); }
+        out.push((performance.now() - t0) / 10);
+      }
+      g.G.k = 1; g.renderNow();
+      return out;
+    });
+    console.log(`      (ready in ${Math.round(ready)} ms; ms per frame at zoom 1, 20, 200: ${ms.map((x) => x.toFixed(1)).join(', ')})`);
+    assert(ready < 15000, `slow to start: ${ready} ms`);
+    assert(ms.every((x) => x < 40), `slow frames: ${ms}`);
+  });
+  await test(`${file}: zoomed in, names are written inside bubbles`, async () => {
+    await app(page, (p) => { window.__companiesMap.globe.G.auto = false; window.__companiesMap.globe.flyToPoint(p[0], p[1], p[2]); }, expect.zoomAt);
+    await sleep(300);
+    await waitStill(page);
+    const n = await app(page, () => window.__companiesMap.globe.labels().length);
+    assert(n >= 10, `only ${n} names`);
+    await page.screenshot({ path: path.join(shots, `${file.replace('.html', '')}-zoomed.png`) });
+  });
+}
+async function linksSafe(page, file) {
+  await test(`${file}: card links are https Wikipedia/Wikidata links in a new tab, no opener`, async () => {
+    const links = await page.$$eval('#card a', (as) => as.map((a) => ({ href: a.href, target: a.target, rel: a.rel })));
+    assert(links.length >= 1, 'no links');
+    for (const a of links) assert(/^https:\/\/(en\.wikipedia\.org|www\.wikidata\.org)\//.test(a.href) && a.target === '_blank' && /noopener/.test(a.rel) && /noreferrer/.test(a.rel), JSON.stringify(a));
+  });
+}
+
+/* ---------------- Movies ---------------- */
+{
+  const file = 'movies.html', d = pageData(file);
+  console.log(`Movies (1440×900), ${fmt.format(d.rows.length)} films`);
+  const s = await openPage(file, { width: 1440, height: 900 });
+  await common(file, s, d, { h1: 'The Movies map', title: 'World Movies Map', min: 5000, sponsor: 'Movie of the day', zoomAt: [-118.24, 34.05, 160] });
+  const { page } = s;
+  await test('movies: Released / Upcoming filter', async () => {
+    const up = d.rows.filter((c) => c.status === 'upcoming').length;
+    assert(up >= 20, `only ${up} upcoming films`);
+    await page.click('#status .seg[data-status="upcoming"]');
+    let r = await app(page, () => ({ n: window.__companiesMap.visible().length, all: window.__companiesMap.visible().every((c) => c.status === 'upcoming') }));
+    assert(r.all && r.n === up, JSON.stringify(r));
+    await page.click('#status .seg[data-status="released"]');
+    r = await app(page, () => window.__companiesMap.visible().every((c) => c.status === 'released'));
+    assert(r, 'released filter');
+    await page.click('#status .seg[data-status="released"]');
+    assert((await app(page, () => window.__companiesMap.visible().length)) === d.rows.length, 'second click did not show both');
+  });
+  await test('movies: data is consistent (upcoming have no box office, estimates labelled)', async () => {
+    for (const m of d.rows) {
+      if (m.status === 'upcoming') assert(m.valueKind !== 'box-office', `${m.name} upcoming with box office`);
+      if (m.valueKind === 'box-office') assert(m.value >= 1e3 && m.value <= 3.2e9, `${m.name} box office ${m.value}`);
+    }
+    const kinds = new Set(d.rows.map((m) => m.valueKind));
+    assert(kinds.has('box-office') && kinds.has('est-coverage'), [...kinds].join());
+  });
+  await test('movies: Find "Titanic" opens its card with box office', async () => {
+    const text = await find(page, 'Titanic');
+    assert(/Titanic/.test(text) && /Box office≈ US\$/.test(text) && /United States/.test(text), text.slice(0, 300));
+  });
+  await linksSafe(page, file);
+  await test('movies: an estimated size says "estimate"; an upcoming film says when', async () => {
+    const t = await app(page, () => {
+      const m = window.__companiesMap;
+      m.selectCompany(m.companies.find((c) => c.valueKind === 'est-coverage'));
+      const a = document.querySelector('#card-body').textContent;
+      m.selectCompany(m.companies.find((c) => c.status === 'upcoming'));
+      return [a, document.querySelector('#card-body').textContent];
+    });
+    assert(/Size \(estimate\)/.test(t[0]) && /box office not known/.test(t[0]), t[0]);
+    assert(/Upcoming/.test(t[1]) && /Not released yet/.test(t[1]), t[1]);
+  });
+  await test('movies: no runtime errors', async () => assert(!s.problems.length, s.problems.join('; ')));
+  await page.close();
+}
+
+/* ---------------- People ---------------- */
+{
+  const file = 'people.html', d = pageData(file);
+  console.log(`Net worth (1440×900), ${fmt.format(d.rows.length)} people`);
+  const s = await openPage(file, { width: 1440, height: 900 });
+  await common(file, s, d, { h1: 'The Net Worth map', title: 'World Net Worth Map', min: 800, sponsor: 'Featured today', zoomAt: [-74, 40.72, 60] });
+  const { page } = s;
+  await test('people: every net worth is a reported figure (nothing estimated)', async () => {
+    for (const p of d.rows) {
+      assert(p.value > 0 && !('valueKind' in p && /est/.test(p.valueKind)), `${p.name}: ${p.value} ${p.valueKind}`);
+      assert(['residence', 'birthplace', 'citizenship'].includes(p.placeKind), `${p.name}: ${p.placeKind}`);
+    }
+    assert(!(await page.$eval('#card-body', (n) => /estimate/i.test(n.textContent)).catch(() => false)), 'estimate shown');
+  });
+  await test('people: Find "Elon Musk" opens a card with his reported net worth', async () => {
+    const text = await find(page, 'Elon Musk');
+    assert(/Elon Musk/.test(text) && /Net worth≈ US\$[\d.]+ billion as reported/.test(text) && !/estimate/i.test(text), text.slice(0, 300));
+  });
+  await linksSafe(page, file);
+  await test('people: places are city level (no street addresses)', async () => {
+    for (const p of d.rows) assert(!/\d{2,}\s+\w+\s+(street|st\.|road|avenue|ave)/i.test(p.city || ''), `${p.name}: ${p.city}`);
+  });
+  await test('people: no runtime errors', async () => assert(!s.problems.length, s.problems.join('; ')));
+  await page.close();
+}
+
+/* ---------------- Phone ---------------- */
+console.log('Phone (390×844)');
+for (const file of ['movies.html', 'people.html']) {
+  const s = await openPage(file, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await test(`${file}: phone layout fits, nothing overlaps the sponsor or search`, async () => {
+    const r = await app(s.page, () => {
+      const b = (q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r && { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; };
+      return { over: document.documentElement.scrollWidth > innerWidth, nav: b('.maps'), search: b('#search-form'), sponsor: b('#sponsor'), chips: b('#chips') };
+    });
+    assert(!r.over, 'page overflows horizontally');
+    assert(r.nav.bottom <= r.search.top + 1 && r.search.bottom <= r.sponsor.top + 1, `stacking ${JSON.stringify(r)}`);
+    assert(r.chips.top > 600, `chips at ${r.chips.top}`);
+    await s.page.screenshot({ path: path.join(shots, `${file.replace('.html', '')}-phone.png`) });
+  });
+  await test(`${file}: phone, no runtime errors`, async () => assert(!s.problems.length, s.problems.join('; ')));
+  await s.page.close();
+}
+
+await browser.close();
+console.log(`\n${passed} passed, ${failures.length} failed`);
+if (failures.length) process.exit(1);

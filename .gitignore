@@ -6,3 +6,5 @@ Thumbs.db
 .env*
 .cache/
 data/wikidata-raw.json
+data/movies-raw.json
+data/people-raw.json

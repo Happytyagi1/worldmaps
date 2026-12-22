@@ -1,46 +1,26 @@
-// World Companies Map: application code.
-// Bundled with only the d3 modules it needs into index.html by scripts/build.mjs.
+// Globe map application code, shared by the companies, movies and people pages.
+// Bundled with only the d3 modules it needs by scripts/build.mjs; "map-kind" is the module for
+// the page being built (src/kinds/*.js): its types, bubble sizes, card and wording.
 //
-// One glowing dot per company on a WebGL Earth (see earth-gl.js), coloured by type and sized by
-// employees. Names appear only once you zoom in. A 2D canvas on top draws borders and labels.
+// One glowing bubble per item on a WebGL Earth (see earth-gl.js), coloured by type and sized by
+// value. Names appear inside the bubbles once you zoom in. A 2D canvas on top draws labels.
+// (Items are called "companies" in the code, which started as the companies map.)
 import { select } from 'd3-selection';
 import { zoom as d3zoom, zoomIdentity } from 'd3-zoom';
 import { geoOrthographic, geoPath } from 'd3-geo';
 import { packSiblings, packEnclose } from 'd3-hierarchy';
 import { createEarthRenderer } from './earth-gl.js';
+import KIND from 'map-kind';
 
 /* ================================================================== */
 /* Constants                                                           */
 /* ================================================================== */
-const SECTORS = [
-  { key: 'tech', name: 'Technology', short: 'Tech', color: '#22d3ee' },
-  { key: 'finance', name: 'Finance', short: 'Finance', color: '#facc15' },
-  { key: 'health', name: 'Healthcare', short: 'Health', color: '#f43f5e' },
-  { key: 'energy', name: 'Energy, oil and utilities', short: 'Energy & oil', color: '#f97316' },
-  { key: 'consumer', name: 'Consumer goods and retail', short: 'Retail & consumer', color: '#d946ef' },
-  { key: 'industrial', name: 'Industrial and manufacturing', short: 'Industrial', color: '#2dd4bf' },
-  { key: 'auto', name: 'Automotive and transport', short: 'Auto & transport', color: '#e2e8f0' },
-  { key: 'media', name: 'Media and telecom', short: 'Media & telecom', color: '#6366f1' },
-  { key: 'food', name: 'Food and agriculture', short: 'Food & agri', color: '#84cc16' },
-  { key: 'materials', name: 'Materials and construction', short: 'Materials', color: '#c08457' },
-  { key: 'other', name: 'Other', short: 'Other', color: '#94a3b8' }
-];
+const SECTORS = KIND.SECTORS;
 const SECTOR_BY_KEY = new Map(SECTORS.map((s) => [s.key, s]));
 const SECTOR_BY_NAME = new Map(SECTORS.map((s) => [s.name, s]));
-const SIZE_LABEL = {
-  Giant: '100,000 or more employees', Large: '10,000 to 99,999 employees', Medium: '1,000 to 9,999 employees',
-  Small: 'under 1,000 employees', Unknown: 'employee count not known'
-};
-// Like internet-map.net, every company is a circle of fixed size on the Earth (c.wr, degrees):
+// Like internet-map.net, every item is a circle of fixed size on the Earth (c.wr, degrees):
 // a small glowing dot from far away, a bubble with its name inside once you zoom in.
-// c.mr (CSS px) keeps far-away dots visible.
-// The more a company is worth, the bigger its bubble, on a smooth scale (radius in degrees):
-// $1 million ≈ 0.015°, $1 billion ≈ 0.04°, $100 billion ≈ 0.08°, $3.9 trillion ≈ 0.15°.
-// "value" is the market value, else net worth, else an estimate (see scripts/finance.mjs).
-// Data without values falls back to employees.
-const sizeBasis = (c) => (c.value > 0 ? Math.max(1e6, c.value) : c.employees ? c.employees * 1e5 : 5e6);
-const worldRadius = (v) => 0.001845 * Math.pow(v, 0.1517);
-const minRadius = (v) => Math.max(1.3, 1 + 0.55 * Math.log10(v / 1e5));
+// c.mr (CSS px) keeps far-away dots visible. KIND.size turns the item's value into both.
 const GAP = 0.004;         // space between neighbouring bubbles (degrees)
 const NAME_R = 12;         // names are written inside bubbles at least this big (px)
 
@@ -62,12 +42,6 @@ function readJson(id) {
     if (box) { box.textContent = `Could not read the ${id} block: ${err.message}`; box.hidden = false; }
     throw err;
   }
-}
-function sizeFromEmployees(n) {
-  if (n >= 100000) return 'Giant';
-  if (n >= 10000) return 'Large';
-  if (n >= 1000) return 'Medium';
-  return 'Small';
 }
 function safeUrl(url, httpsOnly) {
   if (typeof url !== 'string') return null;
@@ -142,8 +116,8 @@ function ringXYZ(ring) {
 const DETAIL = { borders50: chunkLines(WORLD.borders50), coast50: chunkLines(WORLD.coast50), land50: capPolygons(WORLD.land50) };
 const SPONSORS = (() => { try { return readJson('sponsors'); } catch { return {}; } })();
 
-// Company rows: {fields, dicts, rows} (compact; see scripts/build.mjs) or an array of objects.
-const RAW = readJson('company-data');
+// Rows: {fields, dicts, rows} (compact; see scripts/build.mjs) or an array of objects.
+const RAW = readJson('map-data');
 function unpackRow(r) {
   const o = {};
   RAW.fields.forEach((f, i) => {
@@ -159,34 +133,25 @@ const companies = [];
 rawRows.forEach((c, i) => {
   const sector = SECTOR_BY_KEY.get(c.sector) || SECTOR_BY_NAME.get(c.sector);
   if (!sector || !Number.isFinite(c.lat) || !Number.isFinite(c.lon) || !c.name) return;
-  const employees = typeof c.employees === 'number' && c.employees > 0 ? c.employees : null;
-  const sizeGroup = employees != null ? sizeFromEmployees(employees) : SIZE_LABEL[c.size] ? c.size : 'Unknown';
+  const extra = KIND.prepare(c, { safeUrl });
+  if (!extra) return;
   companies.push({
     ...c,
     idx: companies.length,
     id: String(c.id ?? `row${i}`),
     sector: sector.key,
     sectorInfo: sector,
-    employees,
-    sizeGroup,
-    city: c.city || 'Unknown',
-    country: c.country || 'Unknown',
-    url: safeUrl(c.website),
-    importance: c.value > 0 ? c.value : employees ? employees * 1e5 : (c.wikipedia ? c.wikipedia * 3e7 : 3e6),
     children: [],
-    parentObj: null
+    parentObj: null,
+    ...extra
   });
 });
 const byId = new Map(companies.map((c) => [c.id, c]));
 const byName = new Map();
 companies.forEach((c) => { if (!byName.has(c.name)) byName.set(c.name, c); });
-for (const c of companies) {
-  const p = c.parent != null ? byId.get(String(c.parent)) || byName.get(c.parent) : null;
-  if (p && p !== c) { c.parentObj = p; p.children.push(c); }
-}
-companies.forEach((c) => c.children.sort((a, b) => b.importance - a.importance));
+KIND.link?.(companies, byId, byName);
 
-companies.forEach((c) => { const v = sizeBasis(c); c.wr = worldRadius(v); c.mr = minRadius(v); });
+companies.forEach((c) => { const v = KIND.size.basis(c); c.wr = KIND.size.wr(v); c.mr = KIND.size.mr(v); });
 
 // Bubble layout, so that no two bubbles overlap (at their true size):
 // 1. Companies that share one HQ point (city-level coordinates) are packed side by side, largest
@@ -271,7 +236,8 @@ function todayKey() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 const sponsor = (() => {
-  const list = Array.isArray(SPONSORS.schedule) ? SPONSORS.schedule : [];
+  // Each schedule entry is for one map ("map": "companies" | "movies" | "people"; default companies).
+  const list = (Array.isArray(SPONSORS.schedule) ? SPONSORS.schedule : []).filter((x) => x && (x.map || 'companies') === KIND.key);
   const s = list.find((x) => x && x.date === todayKey() && typeof x.name === 'string' && x.name.trim());
   if (!s) return null;
   const company = (s.companyId && byId.get(String(s.companyId))) || byName.get(s.name) || null;
@@ -287,9 +253,12 @@ const sponsor = (() => {
 /* State                                                               */
 /* ================================================================== */
 const ALL = SECTORS.map((s) => s.key);
-const state = { sectors: new Set(ALL), selected: null };
+// KIND.status (optional): a second filter, e.g. movies released / upcoming.
+const STATUS = KIND.status || null;
+const ALL_STATUS = STATUS ? STATUS.options.map((o) => o.key) : [];
+const state = { sectors: new Set(ALL), status: new Set(ALL_STATUS), selected: null };
 let visible = companies.slice();
-const matches = (c) => state.sectors.has(c.sector);
+const matches = (c) => state.sectors.has(c.sector) && (!STATUS || state.status.has(c.status));
 
 /* ================================================================== */
 /* DOM helpers                                                         */
@@ -311,7 +280,7 @@ const tip = $('#tooltip');
 function showTip(clientX, clientY, c) {
   tip.replaceChildren(el('strong', null, c.name));
   const row = el('span', 'tip-meta');
-  row.append(dot(c.sectorInfo.color), document.createTextNode(`${c.sectorInfo.short} · ${c.country}`));
+  row.append(dot(c.sectorInfo.color), document.createTextNode(KIND.tip(c)));
   tip.append(row);
   tip.hidden = false;
   const w = tip.offsetWidth, h = tip.offsetHeight;
@@ -347,7 +316,7 @@ function buildChips() {
     const b = el('button', 'chip');
     b.type = 'button';
     b.dataset.sector = s.key;
-    b.title = `${s.name}: ${fmt.format(n)} companies`;
+    b.title = `${s.name}: ${fmt.format(n)} ${KIND.noun.many}`;
     b.append(dot(s.color), el('span', 'lab', s.short), el('span', 'n', fmt.format(n)));
     b.addEventListener('click', () => {
       // From "all types" a click shows only this type; after that, clicks add or remove types.
@@ -362,15 +331,41 @@ function buildChips() {
     chipButtons.set(s.key, b);
   }
 }
+function setStatus(keys) {
+  state.status = new Set(keys.length ? keys : ALL_STATUS);
+  applyFilters();
+}
+function buildStatus() {
+  if (!STATUS) return;
+  const box = $('#status');
+  box.hidden = false;
+  document.body.classList.add('has-status');
+  box.setAttribute('aria-label', STATUS.label);
+  for (const o of STATUS.options) {
+    const n = companies.filter((c) => c.status === o.key).length;
+    const b = el('button', 'seg');
+    b.type = 'button';
+    b.dataset.status = o.key;
+    b.append(el('span', 'lab', o.name), el('span', 'n', fmt.format(n)));
+    // Both shown at first; a click shows only this one; clicking it again shows both.
+    b.addEventListener('click', () => setStatus(state.status.size === 1 && state.status.has(o.key) ? ALL_STATUS : [o.key]));
+    box.append(b);
+  }
+}
 function applyFilters() {
   visible = companies.filter(matches);
   const all = state.sectors.size === ALL.length;
+  if (STATUS) for (const b of $('#status').children) {
+    const on = state.status.size < ALL_STATUS.length && state.status.has(b.dataset.status);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  }
   for (const [k, b] of chipButtons) {
     const on = k === '*' ? all : !all && state.sectors.has(k);
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', String(on));
   }
-  countEl.textContent = all ? `${fmt.format(companies.length)} shown` : `${fmt.format(visible.length)} shown`;
+  countEl.textContent = `${fmt.format(visible.length)} shown`;
   if (state.selected && !matches(state.selected)) closeCard();
   globe.filtersChanged();
 }
@@ -395,49 +390,30 @@ function companyLink(c) {
 }
 function renderCard(c) {
   cardBody.replaceChildren();
-  if (sponsor?.company === c) cardBody.append(el('div', 'sponsor-tag', '★ Company of the day · Sponsored'));
+  if (sponsor?.company === c) cardBody.append(el('div', 'sponsor-tag', KIND.sponsorTag));
   const type = el('div', 'type');
   type.append(dot(c.sectorInfo.color), document.createTextNode(c.sectorInfo.name));
   const h = el('h2', null, c.name);
   h.id = 'card-title';
   cardBody.append(type, h);
-  if (c.industry) cardBody.append(el('p', 'industry', c.industry));
-  cardBody.append(el('p', 'desc', c.description || `${c.industry ? `${c.industry} company` : 'Company'} based in ${c.city === 'Unknown' ? c.country : `${c.city}, ${c.country}`}.`));
   const dl = el('dl', 'facts');
   const row = (k, v) => { dl.append(el('dt', null, k)); const dd = el('dd'); if (typeof v === 'string') dd.textContent = v; else dd.append(v); dl.append(dd); };
-  row('Headquarters', c.city === 'Unknown' ? c.country : `${c.city}, ${c.country}`);
-  row('Employees', c.employees == null ? 'Unknown' : `≈ ${fmt.format(c.employees)} (approximate${c.employeesYear ? `, ${c.employeesYear}` : ''})`);
-  if (c.value > 0) {
-    const how = {
-      market: 'market value', equity: 'net worth (total equity)',
-      'est-revenue': 'estimate from revenue', 'est-employees': 'estimate from employees', 'est-type': 'estimate: typical for its type'
-    }[c.valueKind] || 'value';
-    const v = el('span', null, `≈ ${money(c.value)}`);
-    const note = el('span', c.valueKind?.startsWith('est') ? 'est' : 'muted', ` ${how}${c.valueYear && !c.valueKind?.startsWith('est-type') ? `, ${c.valueYear}` : ''}`);
-    const box = el('span');
-    box.append(v, note);
-    row(c.valueKind?.startsWith('est') ? 'Value (estimate)' : 'Value', box);
-  }
-  if (c.revenue > 0) row('Revenue', `≈ ${money(c.revenue)}${c.revenueYear ? ` (${c.revenueYear})` : ''}`);
-  row('Founded', c.founded ? String(c.founded) : 'Unknown');
-  row('Listing', c.ownership === 'Public' ? 'Public (stock exchange)' : c.ownership === 'Private' ? 'Private' : 'Unknown');
-  if (c.parentObj) row('Parent', companyLink(c.parentObj));
-  if (c.children.length) {
-    const box = el('div', 'related');
-    c.children.slice(0, 6).forEach((x) => box.append(companyLink(x)));
-    if (c.children.length > 6) box.append(el('span', 'muted', `and ${c.children.length - 6} more`));
-    row(`Subsidiaries (${c.children.length})`, box);
-  }
-  cardBody.append(dl);
-  if (c.url) {
-    const a = el('a', 'site-link', `${new URL(c.url).hostname.replace(/^www\./, '')} ↗`);
-    a.href = c.url;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    cardBody.append(a);
-  }
+  const notes = [];
+  KIND.card(c, {
+    body: cardBody, el, dot, row, money, fmt, itemLink: companyLink,
+    done: () => cardBody.append(dl),
+    siteLink: (url, text) => {
+      const a = el('a', 'site-link', text);
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      cardBody.append(a);
+    },
+    note: (t) => notes.push(t)
+  });
+  if (!dl.isConnected) cardBody.append(dl);
   const src = el('p', 'source');
-  if (c.value > 0) src.append('Values in US$ at approximate 2024 exchange rates. Estimates are not reported figures. ');
+  src.append(...notes);
   if (/^Q\d+$/.test(c.id)) {
     const a = el('a', null, `Wikidata ${c.id}`);
     a.href = `https://www.wikidata.org/wiki/${c.id}`;
@@ -472,7 +448,7 @@ function closeCard() {
   globe.render();
 }
 function focusCompany(c) {
-  if (!matches(c)) setSectors(ALL);
+  if (!matches(c)) { state.status = new Set(ALL_STATUS); setSectors(ALL); }
   selectCompany(c);
   globe.flyTo(c);
 }
@@ -816,7 +792,9 @@ const globe = (() => {
 
   // Country names first, then the bubbles too big for the GPU (or all of them without WebGL),
   // then company names written inside every bubble that is big enough to hold one.
-  const LIGHT = new Set(['finance', 'auto', 'food', 'tech', 'industrial']);
+  // Dark text on light bubble colours, white on dark ones.
+  const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+  const LIGHT = new Set(SECTORS.filter((s) => lum(s.color) > 0.6).map((s) => s.key));
   function drawLabels(R, V, bigFrom) {
     const placed = uiBoxes();
     const fits = (r) => {
@@ -991,7 +969,9 @@ function buildSponsorBanner() {
   } else {
     box.classList.add('vacant');
     const contact = SPONSORS.contact || {};
-    const text = typeof contact.text === 'string' && contact.text.trim() ? contact.text.trim().slice(0, 140) : 'This spot is available: feature your company';
+    // contact.text (optional) replaces each map's own wording; contact.texts.movies etc. for one map.
+    const own = contact.texts?.[KIND.key] ?? contact.text;
+    const text = typeof own === 'string' && own.trim() ? own.trim().slice(0, 140) : KIND.vacant;
     body.append(el('span', 'sp-tag', text));
     // contact.url: an https:// page or a mailto: address (see src/sponsors.json).
     const url = contactUrl(contact.url);
@@ -1054,12 +1034,12 @@ function runSearch() {
   }
   const byImp = (a, b) => b.importance - a.importance;
   hits = [...starts.sort(byImp), ...contains.sort(byImp)].slice(0, 8);
-  if (!hits.length) results.append(el('li', 'none', 'No company found'));
+  if (!hits.length) results.append(el('li', 'none', `No ${KIND.noun.one} found`));
   hits.forEach((c, i) => {
     const li = el('li');
     li.id = `result-${i}`;
     li.setAttribute('role', 'option');
-    li.append(dot(c.sectorInfo.color), el('span', 'r-name', c.name), el('span', 'r-meta', c.country));
+    li.append(dot(c.sectorInfo.color), el('span', 'r-name', c.name), el('span', 'r-meta', KIND.searchMeta(c)));
     li.addEventListener('mousedown', (ev) => { ev.preventDefault(); choose(c); });
     results.append(li);
   });
@@ -1103,6 +1083,7 @@ document.addEventListener('keydown', (ev) => {
 /* Start                                                               */
 /* ================================================================== */
 buildChips();
+buildStatus();
 buildSponsorBanner();
 applyFilters();
 globe.resize();
@@ -1110,5 +1091,5 @@ document.body.classList.add('ready');
 
 // Hooks for automated tests and debugging (read-only).
 window.__companiesMap = Object.freeze({
-  state, companies, visible: () => visible, globe, focusCompany, selectCompany, setSectors, sponsor
+  kind: KIND.key, state, companies, visible: () => visible, globe, focusCompany, selectCompany, setSectors, setStatus, sponsor
 });

@@ -1,0 +1,14 @@
+     MOVIE DATA (made by scripts/fetch-movies.mjs and scripts/process-movies.mjs)
+     "fields" names the columns; each line in "rows" is one film. Columns listed in "dicts"
+     hold an index into that list. Lists (genres, countries, directors) are comma-separated text.
+       id              Wikidata id (Q…)
+       sector          main genre: action, comedy, drama, crime, horror, scifi, animation,
+                       romance, war, music, documentary or other
+       status          released | upcoming (release date after the data was fetched)
+       date            first release date (YYYY-MM-DD; YYYY-01-01 may mean only the year is known)
+       country, city, lat, lon   main country of origin (for co-productions the one with
+                       the most films here) and its film centre (or capital)
+       value           bubble size in US$: box office, else budget (upcoming), else an estimate
+       valueKind       box-office | budget | est-coverage (estimate from Wikipedia coverage)
+       budget          US$; the box office is "value" when valueKind is box-office (boxOfficeYear its year) at approximate 2024 exchange rates, or null
+       wikipedia       number of Wikipedia language editions; wiki = English Wikipedia article name
