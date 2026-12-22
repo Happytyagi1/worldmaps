@@ -72,7 +72,7 @@ npm ci              # install build/test tools
 npm run validate    # hand-checked rows (incl. HQ inside its country) + the full dataset
 npm run build       # writes index.html
 npm run test:e2e    # headless Chrome tests: globe, no overlaps, sizes, names, clicks, filter,
-                    # groups, search, sponsor banner, phone layout, frame-time budget
+                    # search, sponsor, phone layout, frame-time budget
 npm test            # all of the above
 ```
 
