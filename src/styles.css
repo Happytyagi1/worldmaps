@@ -149,9 +149,12 @@ body.touched .hint { opacity: 0; }
 @media (max-width: 1100px) {
   #topbar { left: 22px; top: 20px; width: 330px; }
   #topbar h1 { font-size: 36px; }
-  .sponsor { right: 34px; top: 26px; width: 230px; }
+  /* Wide enough for "This spot is available: sponsor World Maps" on one line, clear of the title. */
+  .sponsor { right: 28px; top: 26px; width: 310px; max-width: calc(100% - 392px); }
+  .sponsor.vacant .sp-tag { font-size: 13.5px; }
   .sp-name { font-size: 26px; }
 }
+
 
 /* Phones: title + search on top, sponsor as one line, types scroll sideways at the bottom. */
 /* Links between the three maps (above the title) */
@@ -202,6 +205,13 @@ body.touched .hint { opacity: 0; }
 }
 .zoom-track:focus-visible { outline: 2px solid #38bdf8; outline-offset: 4px; border-radius: 6px; }
 
+/* Tablets: a narrower card at the right edge; the zoom bar stays at the edge under it (app.js
+   shortens the card to make room, or hides the bar while the card is open if the screen is short). */
+@media (max-width: 1100px) and (min-width: 641px) {
+  .card { right: 16px; width: min(320px, calc(100% - 380px)); min-width: 280px; }
+  .card:not([hidden]) ~ .zoombar { right: 30px; }
+  body.card-hides-zoom .card:not([hidden]) ~ .zoombar { display: none; }
+}
 @media (max-width: 640px) {
   .zoombar { right: 12px; bottom: 96px; gap: 6px; }
   .zoom-track { height: 96px; }
