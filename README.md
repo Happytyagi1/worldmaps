@@ -14,9 +14,9 @@ Three interactive 3D Earth maps built from the same code, in the style of intern
 
 It's designed after [internet-map.net](https://internet-map.net/), but on a 3D Earth:
 
-- **One glowing bubble per company** at its headquarters, coloured by type and sized by value (bigger company, bigger bubble). Value is the market value if known, else net worth (total equity), else an estimate.
+- **One glowing bubble per company** at its headquarters, coloured by type and sized by value (bigger company, bigger bubble: the largest companies are drawn about 75 times as wide as the smallest). Value is the market value if known, else net worth (total equity), else an estimate.
 - Each bubble has a fixed real-world size. From far away it is a small dot; zoom in and it grows, with the **company name written inside** once it is big enough.
-- **Bubbles never overlap.** Companies that share one address are packed side by side around it, and the others are moved to the nearest free spot. On average a bubble sits about 30 km from its real address, at most about 140 km in the most crowded cities.
+- **Bubbles never overlap.** Companies that share one address are packed side by side around it, and the others are moved to the nearest free spot. On average a bubble sits about 20 km from its real address, at most about 115 km in the most crowded cities.
 - **Left:** title, a **Find** box (search by name, accents ignored), and the **company type filter**. Click one type to show only it, click more to add them, and click "All types" to reset. Each type shows its company count.
 - **Zoom bar** (bottom right): + and −, or drag the handle; it also works with the arrow keys. It moves beside the card when a card is open.
 - **Right:** the **company of the day** (on the other maps: movie of the day, featured today; sponsored, always visible). Clicking a bubble opens the **company card** just below it, with industry, employees, value (marked "estimate" when it is one), revenue, founded, listing, parent or subsidiaries, website, and source.

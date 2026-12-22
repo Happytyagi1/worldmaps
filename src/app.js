@@ -805,6 +805,16 @@ const globe = (() => {
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     ctx.textAlign = 'center';
+    // Bubbles big enough for a name keep country names off them.
+    const named = [];
+    for (const c of drawOrder) {
+      if (!vis[c.slot]) continue;
+      const r = radiusPx(c);
+      if (r < NAME_R) continue;
+      const p = project(c);
+      if (p && p.x > -r && p.y > -r && p.x < G.w + r && p.y < G.h + r) named.push({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r });
+    }
+    const clearOfBubbles = (b) => !named.some((q) => b.x < q.x + q.w && b.x + b.w > q.x && b.y < q.y + q.h && b.y + b.h > q.y);
     // Country names.
     let nCountries = 0;
     for (const [name, lon, lat, area] of WORLD.labels) {
@@ -819,7 +829,7 @@ const globe = (() => {
       const font = `600 ${fs.toFixed(1)}px system-ui, sans-serif`;
       const w = measure(text, font) + text.length * 0.12 * fs;
       const box = { x: p[0] - w / 2, y: p[1] - fs / 2, w, h: fs };
-      if (!fits(box)) continue;
+      if (!fits(box) || !clearOfBubbles(box)) continue;
       placed.push(box);
       ctx.font = font;
       ctx.lineWidth = 3;

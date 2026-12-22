@@ -30,11 +30,13 @@ export default {
   SECTORS,
   status: { label: 'Release', options: [{ key: 'released', name: 'Released' }, { key: 'upcoming', name: 'Upcoming' }] },
   // Wikipedia links are stored as article names (see scripts/pages.mjs) and checked to stay https.
-  // Radius in degrees: $1 million ≈ 0.010°, $100 million ≈ 0.025°, $2.9 billion ≈ 0.050°.
+  // The bigger the box office, the bigger the bubble: area grows with box office^0.7, so the
+  // biggest hits stand out. Radius in degrees: $1 million ≈ 0.007°, $100 million ≈ 0.037°,
+  // $1 billion ≈ 0.083°, $2.9 billion ≈ 0.12°. mr: minimum size in px when zoomed out.
   size: {
     basis: (c) => Math.max(1e5, c.value || 1e6),
-    wr: (v) => 0.00063 * Math.pow(v, 0.2),
-    mr: (v) => Math.max(1.6, 1 + 0.5 * Math.log10(v / 1e5))
+    wr: (v) => 0.12 * Math.pow(v / 2.9e9, 0.35),
+    mr: (v) => Math.max(1.2, 1 + 1.1 * Math.log10(v / 1e6))
   },
   prepare(c, h) {
     return {

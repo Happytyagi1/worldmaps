@@ -21,13 +21,14 @@ export default {
   sponsorTag: '★ Company of the day · Sponsored',
   vacant: 'This spot is available: feature your company',
   SECTORS,
-  // The more a company is worth, the bigger its bubble (radius in degrees):
-  // $1 million ≈ 0.015°, $1 billion ≈ 0.04°, $100 billion ≈ 0.08°, $3.9 trillion ≈ 0.15°.
+  // The more a company is worth, the bigger its bubble: area grows with value^0.56, so the giants
+  // stand out. Radius in degrees: $1 million ≈ 0.004°, $1 billion ≈ 0.029°, $100 billion ≈ 0.11°,
+  // $3.9 trillion ≈ 0.30°. mr: minimum size in px when zoomed out.
   // "value" is the market value, else net worth, else an estimate (see scripts/finance.mjs).
   size: {
     basis: (c) => (c.value > 0 ? Math.max(1e6, c.value) : c.employees ? c.employees * 1e5 : 5e6),
-    wr: (v) => 0.001845 * Math.pow(v, 0.1517),
-    mr: (v) => Math.max(1.3, 1 + 0.55 * Math.log10(v / 1e5))
+    wr: (v) => 0.3 * Math.pow(v / 3.9e12, 0.28),
+    mr: (v) => Math.max(1.2, 1 + 0.9 * Math.log10(v / 1e6))
   },
   prepare(c, h) {
     const employees = typeof c.employees === 'number' && c.employees > 0 ? c.employees : null;

@@ -24,11 +24,13 @@ export default {
   sponsorTag: '★ Featured today · Sponsored',
   vacant: 'This spot is available: get featured here',
   SECTORS,
-  // Radius in degrees: $10 million ≈ 0.021°, $1 billion ≈ 0.044°, $400 billion ≈ 0.115°.
+  // The bigger the net worth, the bigger the bubble: area grows with net worth^0.66. Radius in
+  // degrees: $10 million ≈ 0.007°, $1 billion ≈ 0.033°, $100 billion ≈ 0.15°, $790 billion ≈ 0.30°.
+  // mr: minimum size in px when zoomed out.
   size: {
     basis: (c) => Math.max(1e6, c.value),
-    wr: (v) => 0.0016 * Math.pow(v, 0.16),
-    mr: (v) => Math.max(1.5, 1 + 0.6 * Math.log10(v / 1e7))
+    wr: (v) => 0.3 * Math.pow(v / 7.9e11, 0.33),
+    mr: (v) => Math.max(1.3, 1 + 1.3 * Math.log10(v / 1e7))
   },
   prepare(c, h) {
     if (!(c.value > 0)) return null;
