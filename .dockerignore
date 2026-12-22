@@ -1,6 +1,4 @@
 *
-!index.html
-!companies.html
-!movies.html
-!people.html
+!*.html
+!site/
 !deploy/nginx.conf

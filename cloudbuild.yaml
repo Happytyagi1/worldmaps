@@ -13,7 +13,8 @@ options:
 timeout: 1800s
 
 steps:
-  # 1. Data checks, a rebuild that must match the committed pages, and the browser tests
+  # 1. Data checks, a rebuild that must match the committed pages, and the browser tests.
+  #    The rebuild also writes site/ (text pages, sitemap.xml, robots.txt, llms.txt) for the image.
   - id: tests
     name: node:22-bookworm
     entrypoint: bash
@@ -26,16 +27,17 @@ steps:
         DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends chromium fonts-liberation fonts-noto-cjk >/dev/null
         npm ci --no-audit --no-fund
         npm run validate
-        mkdir -p /tmp/committed && cp index.html companies.html movies.html people.html /tmp/committed/
+        mkdir -p /tmp/committed && cp *.html /tmp/committed/
         npm run build
-        for f in index.html companies.html movies.html people.html; do
+        for f in *.html; do
           cmp -s "$$f" "/tmp/committed/$$f" || { echo "$$f is out of date: run npm run build and commit it"; exit 1; }
         done
         npm run test:e2e
         npm run test:maps
         npm run test:screens
+        npm run test:seo
 
-  # 2. Build and push the image (nginx + the home page and the three maps)
+  # 2. Build and push the image (nginx + the home page, the maps and site/)
   - id: build
     name: gcr.io/cloud-builders/docker
     args:

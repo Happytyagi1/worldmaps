@@ -1,5 +1,5 @@
 // Local development server: http://localhost:5173
-// - serves the built pages (index.html home page, companies.html, movies.html, people.html; nothing else on disk is reachable)
+// - serves the built pages (index.html home page and each map) and the text pages in site/; nothing else on disk is reachable
 // - watches src/, the processed data in data/, assets/ and the build scripts, rebuilds on every change
 // - reloads open browser tabs after a successful build; build errors are shown in the terminal
 //   and in the page
@@ -7,7 +7,7 @@
 // Listens on 127.0.0.1 only, so other devices on your network cannot reach it.
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
-import { readFileSync, watch, existsSync } from 'node:fs';
+import { readFileSync, watch, existsSync, statSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -24,13 +24,20 @@ const RELOAD_JS = `(()=>{const es=new EventSource('/__events');es.addEventListen
   `document.body.append(b)}b.textContent='Build failed (page not updated):\\n'+JSON.parse(e.data)});})();`;
 const RELOAD_HASH = `'sha256-${createHash('sha256').update(RELOAD_JS).digest('base64')}'`;
 
-// The same addresses as the live site (deploy/nginx.conf), and the file names.
-const PAGES = {
-  '/': 'index.html', '/index.html': 'index.html',
-  '/companies': 'companies.html', '/companies.html': 'companies.html',
-  '/movies': 'movies.html', '/movies.html': 'movies.html',
-  '/people': 'people.html', '/people.html': 'people.html'
-};
+// The same addresses as the live site (deploy/nginx.conf), and the file names: / and /<map> for the
+// built pages, and the files in site/ (scripts/seo.mjs): /<map>/list, /sitemap.xml, … Nothing else.
+const SAFE = /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:\.(?:html|xml|txt|png))?$/;
+const TYPES = { '.html': 'text/html; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png' };
+function resolve(p) {
+  if (p === '/' || p === '/index.html') return { file: 'index.html', page: true };
+  if (!SAFE.test(p)) return null;
+  const bare = p.replace(/\.html$/, '').slice(1);
+  if (!bare.includes('/') && existsSync(path.join(root, `${bare}.html`))) return { file: `${bare}.html`, page: true };
+  for (const f of [path.join('site', `${bare}.html`), path.join('site', p.slice(1))]) {
+    if (existsSync(path.join(root, f)) && statSync(path.join(root, f)).isFile()) return { file: f, page: false };
+  }
+  return null;
+}
 function devPage(file) {
   let html = readFileSync(path.join(root, file), 'utf8');
   // Allow the reload script and its connection back to this server; the rest of the policy is unchanged.
@@ -54,17 +61,22 @@ const server = createServer((req, res) => {
     req.on('close', () => clients.delete(res));
     return;
   }
-  const page = Object.hasOwn(PAGES, url.pathname) ? PAGES[url.pathname] : null;
-  if (page) {
-    if (!existsSync(path.join(root, page))) { res.writeHead(503).end(`${page} is not built yet`); return; }
-    res.writeHead(200, {
-      'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
-      'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY'
-    });
-    res.end(req.method === 'HEAD' ? undefined : devPage(page));
+  const found = resolve(url.pathname);
+  const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' };
+  if (found?.page) {
+    if (!existsSync(path.join(root, found.file))) { res.writeHead(503).end(`${found.file} is not built yet`); return; }
+    res.writeHead(200, { ...headers, 'Content-Type': TYPES['.html'] });
+    res.end(req.method === 'HEAD' ? undefined : devPage(found.file));
+    return;
+  }
+  if (found) {
+    res.writeHead(200, { ...headers, 'Content-Type': TYPES[path.extname(found.file)] || 'application/octet-stream' });
+    res.end(req.method === 'HEAD' ? undefined : readFileSync(path.join(root, found.file)));
     return;
   }
   if (url.pathname === '/favicon.ico') { res.writeHead(204).end(); return; }
+  const notFound = path.join(root, 'site', '404.html');
+  if (existsSync(notFound)) { res.writeHead(404, { ...headers, 'Content-Type': TYPES['.html'] }).end(readFileSync(notFound)); return; }
   res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
 });
 // Keep-alive pings so the browser's event stream never times out.

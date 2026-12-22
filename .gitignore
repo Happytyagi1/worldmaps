@@ -8,3 +8,6 @@ Thumbs.db
 data/wikidata-raw.json
 data/movies-raw.json
 data/people-raw.json
+
+# Text pages, sitemap.xml, robots.txt and llms.txt: made by npm run build (scripts/seo.mjs) on every deploy
+site/

@@ -11,6 +11,7 @@ import { feature, merge, mesh } from 'topojson-client';
 import { geoArea, geoCentroid } from 'd3-geo';
 import { PAGES } from './pages.mjs';
 import { prettyCountry } from './sectors.mjs';
+import { headForHome, headForMap, listLinks, writeSite, OUT_DIR } from './seo.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -136,6 +137,7 @@ for (const page of PAGES) {
     ...text, TYPES_LABEL_LC: esc(page.text.TYPES_LABEL.toLowerCase()), NAV: nav,
     DATA_DOC: (page.docText ?? read(page.doc)).replace(/--/g, '- -'),
     CSP: csp, STYLE: css, DATA: safeJson(dataJson), WORLD: worldJson,
+    SEO_HEAD: headForMap({ page, items, root }),
     TEXTURE: JSON.stringify(texture), SPONSORS: sponsorsJson, APP: app
   };
   const html = template.replace(/\{\{(\w+)\}\}/g, (m, key) => {
@@ -178,6 +180,8 @@ const homeFill = {
   CREDITS: esc('Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth'),
   SPONSORS: sponsorsJson, HOME_DATA: homeData, APP: homeJs
 };
+homeFill.SEO_HEAD = headForHome({ built, root, description: homeFill.DESCRIPTION });
+homeFill.LISTS = listLinks(built);
 const homeHtml = read('src/home.template.html').replace(/\{\{(\w+)\}\}/g, (m, key) => {
   if (!(key in homeFill)) throw new Error(`Unknown placeholder ${m}`);
   return homeFill[key];
@@ -185,3 +189,5 @@ const homeHtml = read('src/home.template.html').replace(/\{\{(\w+)\}\}/g, (m, ke
 writeFileSync(path.join(root, HOME.out), homeHtml);
 console.log(`Built ${HOME.out}: ${kb(homeHtml)} (home page)`);
 console.log(`Shared: texture ${kb(texture)}, world ${kb(JSON.stringify(world))}, css ${kb(css)}`);
+// 7. For search engines and AI assistants: text list pages, sitemap.xml, robots.txt, llms.txt (scripts/seo.mjs).
+console.log(`Built ${OUT_DIR}/: ${writeSite({ built, root })} list pages, sitemap.xml, robots.txt, llms.txt, 404.html`);

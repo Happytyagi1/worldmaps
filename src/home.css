@@ -82,6 +82,9 @@ button.sp-btn { font: inherit; font-size: 12.5px; }
 
 footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 footer p { margin: 0; }
+footer p + p { margin-top: 6px; }
+footer a { color: #cbd5e1; }
+footer a:hover { color: #fff; }
 
 /* Buy me a coffee (bottom left, as on the maps) */
 .support {
