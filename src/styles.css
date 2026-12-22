@@ -32,6 +32,8 @@ button { cursor: pointer; }
 #overlay:active { cursor: grabbing; }
 
 /* Left column: title, search, filter ---------------------------------- */
+/* While the search is in use, its results sit above the sponsor bar and the card. */
+#topbar:focus-within { z-index: 25; }
 #topbar { position: absolute; left: 38px; top: 34px; z-index: 10; width: 400px; max-height: calc(100% - 60px); display: flex; flex-direction: column; }
 #topbar h1 { margin: 0 0 18px; font-weight: 300; font-size: 46px; line-height: 1.05; letter-spacing: .01em; color: #fff; white-space: nowrap; }
 .search { position: relative; display: flex; flex: none; }

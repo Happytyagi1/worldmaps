@@ -328,6 +328,8 @@ for (const [label, viewport] of [['desktop', { width: 1400, height: 900 }], ['ph
   await page.goto(pathToFileURL(path.join(root, 'index.html')).href, { waitUntil: 'load' });
   const d = { sponsors: JSON.parse(await page.$eval('#sponsors', (n) => n.textContent)) };
   await test(`index.html (${label}): loads without errors, CSP violations or network requests`, async () => {
+    const fits = await page.$eval('#search', (n) => { const c = document.createElement('canvas').getContext('2d'); const cs = getComputedStyle(n); c.font = `${cs.fontSize} ${cs.fontFamily}`; return c.measureText(n.placeholder).width <= n.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); });
+    assert(fits, 'search hint text is cut off');
     const r = await page.evaluate(() => ({ csp: window.__csp, over: document.documentElement.scrollWidth > innerWidth, ready: document.body.classList.contains('ready') }));
     assert(!r.csp.length, `CSP: ${r.csp.join('; ')}`);
     assert(!problems.length, problems.join('; '));
@@ -361,6 +363,9 @@ for (const [label, viewport] of [['desktop', { width: 1400, height: 900 }], ['ph
     await page.type('#search', 'tech');
     const r = await page.$$eval('#search-results li', (l) => l.map((x) => x.textContent));
     assert(r.some((x) => x.startsWith('Tech') && x.includes('Companies')) && r.some((x) => x.startsWith('Find “tech” in Billionaires')), JSON.stringify(r));
+    // Every result row is on top (not under the sponsor bar), and the hint text fits the box.
+    const covered = await page.evaluate(() => [...document.querySelectorAll('#search-results li')].filter((li) => { const b = li.getBoundingClientRect(); const n = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !n || !li.contains(n); }).map((li) => li.textContent));
+    assert(!covered.length, `results covered: ${covered.join(' | ')}`);
     await page.$eval('#search', (n) => { n.value = ''; });
     await page.keyboard.press('Escape');
     assert(await page.$eval('#search-results', (n) => n.hidden), 'results still open');
