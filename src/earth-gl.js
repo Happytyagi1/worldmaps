@@ -30,7 +30,8 @@ const BODY = `
     float rim = pow(1.0 - z, 3.0);
     c = mix(c, vec3(0.30, 0.55, 1.0), rim * 0.45);
     float a = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, d);
-    col = vec4(c * a, a);
+    // uPhoto < 1 when zoomed in: the photo fades out and the sharp vector map below shows through.
+    col = vec4(c * a, a) * uPhoto;
   }
   float h = (d - 1.0) / 0.11;
   if (h > -0.1 && h < 1.0) {
@@ -40,7 +41,7 @@ const BODY = `
   }
 `;
 const UNIFORMS = `
-  uniform vec2 uCenter; uniform float uR; uniform vec2 uRot; uniform float uDim; uniform float uHasTex;
+  uniform vec2 uCenter; uniform float uR; uniform vec2 uRot; uniform float uDim; uniform float uHasTex; uniform float uPhoto;
   uniform sampler2D uTex;
   const float PI = 3.141592653589793;
 `;
@@ -137,7 +138,7 @@ export function createEarthRenderer(canvas, textureUrl, onReady) {
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  for (const n of ['uCenter', 'uR', 'uRot', 'uDim', 'uHasTex', 'uTex']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uCenter', 'uR', 'uRot', 'uDim', 'uHasTex', 'uTex', 'uPhoto']) U[n] = gl.getUniformLocation(prog, n);
   gl.uniform1i(U.uTex, 0);
   gl.uniform1f(U.uHasTex, 0);
 
@@ -229,7 +230,8 @@ export function createEarthRenderer(canvas, textureUrl, onReady) {
     },
     // scale: multiplier for the minimum radii. Returns the radius (CSS px) from which bubbles are
     // left to the caller to draw, because they are too big for a point sprite.
-    draw(cx, cy, R, rot, k, scale = 1) {
+    // photo: opacity of the photographic Earth (0..1).
+    draw(cx, cy, R, rot, k, scale = 1, photo = 1) {
       const spriteMax = Math.min(maxPoint, 480);
       gl.useProgram(prog);
       for (const loc of Object.values(PA)) if (loc >= 0) gl.disableVertexAttribArray(loc);
@@ -243,6 +245,7 @@ export function createEarthRenderer(canvas, textureUrl, onReady) {
       // A dark Earth, like night from space, so the coloured dots glow (darker still when zoomed in).
       gl.uniform1f(U.uDim, 0.52 - 0.14 * Math.min(1, Math.max(0, (k - 3) / 15)));
       gl.uniform1f(U.uHasTex, hasTex ? 1 : 0);
+      gl.uniform1f(U.uPhoto, photo);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

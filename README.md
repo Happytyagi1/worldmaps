@@ -42,8 +42,8 @@ The banner shows one company per day. Edit `src/sponsors.json` and run `npm run 
 | --- | --- | --- |
 | [Wikidata](https://www.wikidata.org/) | Companies with an employee count, an industry and headquarters coordinates; market value (P2226), total equity (P2137) and revenue (P2139) | CC0 |
 | `src/companies.src.js` | 226 hand-checked well-known companies; these override Wikidata | — |
-| [Natural Earth](https://www.naturalearthdata.com/) via world-atlas | Borders and coastlines; the HQ country is taken from the polygon that contains the point | Public domain |
-| [NASA Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) (via Wikimedia Commons) | Earth texture | Public domain |
+| [Natural Earth](https://www.naturalearthdata.com/) via world-atlas | Land, borders and coastlines (the sharp map shown when zoomed in, where the photo would be blurry); the HQ country is taken from the polygon that contains the point | Public domain |
+| [NASA Blue Marble](https://visibleearth.nasa.gov/collection/1484/blue-marble) (via Wikimedia Commons) | Earth photo, seen from far away; it fades into the vector map from zoom 4 to 9 | Public domain |
 
 - Each company's type is mapped from its Wikidata industry labels by `scripts/sectors.mjs`. Companies that fit no type are shown as "Other".
 - Employee counts are **approximate** and show the year they refer to. Wikidata figures can be out of date. If no count is known, the card says "Unknown".

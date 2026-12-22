@@ -88,7 +88,7 @@ const decodeLine = (s) => {
 const unpack = (v) => (typeof v === 'string' ? decodeLine(v) : v.map(unpack));
 const WORLD_RAW = readJson('world-shapes');
 const WORLD = { ...WORLD_RAW };
-for (const k of ['land110', 'borders110', 'borders50', 'coast50']) {
+for (const k of ['land110', 'land50', 'borders110', 'borders50', 'coast50']) {
   if (WORLD_RAW[k]) WORLD[k] = { type: WORLD_RAW[k].type, coordinates: unpack(WORLD_RAW[k].coordinates) };
 }
 // Detailed (1:50m) lines are cut into short pieces with a bounding cap (centre vector + angular
@@ -110,7 +110,30 @@ function chunkLines(geo) {
   }
   return out;
 }
-const DETAIL = { borders50: chunkLines(WORLD.borders50), coast50: chunkLines(WORLD.coast50) };
+// Land polygons get the same kind of cap, from their outer ring, to skip those off screen.
+function capPolygons(geo) {
+  return (geo?.coordinates || []).map((poly) => {
+    const v = poly[0].map(([lon, lat]) => [Math.cos(lat * DEG) * Math.cos(lon * DEG), Math.cos(lat * DEG) * Math.sin(lon * DEG), Math.sin(lat * DEG)]);
+    let x = 0, y = 0, z = 0;
+    for (const p of v) { x += p[0]; y += p[1]; z += p[2]; }
+    const n = Math.hypot(x, y, z);
+    // Rings around a pole (Antarctica) average to almost nothing: always draw those.
+    if (n < 1e-3 * v.length) return { poly, x: 0, y: 0, z: 1, rad: Math.PI, rings: poly.map(ringXYZ) };
+    x /= n; y /= n; z /= n;
+    let minDot = 1;
+    for (const p of v) minDot = Math.min(minDot, p[0] * x + p[1] * y + p[2] * z);
+    return { poly, x, y, z, rad: Math.acos(Math.max(-1, Math.min(1, minDot))), rings: poly.map(ringXYZ) };
+  });
+}
+function ringXYZ(ring) {
+  const a = new Float32Array(ring.length * 3);
+  ring.forEach(([lon, lat], i) => {
+    const cl = Math.cos(lat * DEG);
+    a[i * 3] = cl * Math.cos(lon * DEG); a[i * 3 + 1] = cl * Math.sin(lon * DEG); a[i * 3 + 2] = Math.sin(lat * DEG);
+  });
+  return a;
+}
+const DETAIL = { borders50: chunkLines(WORLD.borders50), coast50: chunkLines(WORLD.coast50), land50: capPolygons(WORLD.land50) };
 const SPONSORS = (() => { try { return readJson('sponsors'); } catch { return {}; } })();
 
 // Company rows: {fields, dicts, rows} (compact; see scripts/build.mjs) or an array of objects.
@@ -506,6 +529,10 @@ const globe = (() => {
   const ctx = overlay.getContext('2d');
   const projection = geoOrthographic().clipAngle(90).precision(0.4);
   const path = geoPath(projection, ctx);
+  // Sharp vector map under the WebGL canvas, shown when zoomed in (the photo is too coarse there).
+  const landCanvas = $('#land'), lctx = landCanvas.getContext('2d');
+  const PHOTO_FROM = 4, PHOTO_TO = 9; // zoom range over which the photo fades into the vector map
+  let landShown = false;
   const G = { w: 0, h: 0, dpr: 1, base: 200, k: 1, rot: [-10, -25, 0], auto: !reducedMotion, prevT: null };
   const earth = createEarthRenderer($('#earth'), readJson('earth-texture'), () => schedule());
   const gpuDots = earth.ok && earth.points;
@@ -628,6 +655,9 @@ const globe = (() => {
     G.base = Math.max(120, Math.min(G.w, G.h) * 0.42);
     overlay.width = Math.round(G.w * G.dpr);
     overlay.height = Math.round(G.h * G.dpr);
+    landCanvas.width = overlay.width;
+    landCanvas.height = overlay.height;
+    landShown = true;
     earth.resize(G.w, G.h, G.dpr);
     measureCache.clear();
     render();
@@ -652,7 +682,12 @@ const globe = (() => {
     const cx = G.w / 2, cy = G.h / 2 + (G.w < 700 ? -10 : 10), R = G.base * G.k;
     projection.translate([cx, cy]).scale(R).rotate(G.rot);
     setCamera(cx, cy, R);
-    const bigFrom = earth.draw(cx, cy, R, G.rot, G.k, screenFactor()) ?? Infinity;
+    const t = Math.min(1, Math.max(0, (Math.log(G.k) - Math.log(PHOTO_FROM)) / (Math.log(PHOTO_TO) - Math.log(PHOTO_FROM))));
+    const photo = earth.ok ? 1 - t * t * (3 - 2 * t) : 1;
+    projection.clipExtent([[-2, -2], [G.w + 2, G.h + 2]]);
+    const bigFrom = earth.draw(cx, cy, R, G.rot, G.k, screenFactor(), photo) ?? Infinity;
+    const vl0 = -G.rot[0] * DEG, vp0 = -G.rot[1] * DEG;
+    drawLand(photo, [Math.cos(vp0) * Math.cos(vl0), Math.cos(vp0) * Math.sin(vl0), Math.sin(vp0)], cx, cy, R);
 
     ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
     ctx.clearRect(0, 0, G.w, G.h);
@@ -683,6 +718,48 @@ const globe = (() => {
 
     labelled = drawLabels(R, V, gpuDots ? bigFrom : 0);
     drawRings();
+  }
+
+  // The vector map: dark ocean disc and land, only drawn while the photo is not fully opaque.
+  // Points are projected directly, like the bubbles (see project()), instead of through d3's
+  // clipping, which is far too slow for the large polygons. This is drawn only from zoom 4 on, when
+  // the edge of the globe is off screen, so points on the far side are simply pushed onto the edge.
+  function drawLand(photo, V, cx, cy, R) {
+    if (photo >= 0.999) {
+      if (landShown) { lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, landCanvas.width, landCanvas.height); landShown = false; }
+      return;
+    }
+    landShown = true;
+    lctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+    lctx.clearRect(0, 0, G.w, G.h);
+    lctx.beginPath();
+    lctx.arc(cx, cy, R, 0, Math.PI * 2);
+    lctx.fillStyle = '#060b16';
+    lctx.fill();
+    const reach = Math.max(Math.hypot(cx, cy), Math.hypot(G.w - cx, cy), Math.hypot(cx, G.h - cy), Math.hypot(G.w - cx, G.h - cy));
+    const cone = reach >= R ? Math.PI / 2 : Math.asin(reach / R);
+    const cl = Math.cos(cam.l), sl = Math.sin(cam.l), cp = cam.cp, sp = cam.sp;
+    lctx.beginPath();
+    for (const p of DETAIL.land50) {
+      if (Math.acos(Math.max(-1, Math.min(1, p.x * V[0] + p.y * V[1] + p.z * V[2]))) > cone + p.rad + 0.01) continue;
+      for (const ring of p.rings) {
+        let lx = 1e9, ly = 1e9;
+        for (let i = 0; i < ring.length; i += 3) {
+          const x0 = ring[i], y0 = ring[i + 1], z = ring[i + 2];
+          const x = x0 * cl - y0 * sl, y = x0 * sl + y0 * cl;
+          let sx = y, sy = z * cp + x * sp;
+          if (x * cp - z * sp < 0) { const n = Math.hypot(sx, sy) || 1; sx /= n; sy /= n; }
+          sx = cx + R * sx; sy = cy - R * sy;
+          if (i === 0) lctx.moveTo(sx, sy);
+          else if (Math.abs(sx - lx) + Math.abs(sy - ly) < 0.5) continue; // same pixel
+          else lctx.lineTo(sx, sy);
+          lx = sx; ly = sy;
+        }
+        lctx.closePath();
+      }
+    }
+    lctx.fillStyle = '#1a1f27';
+    lctx.fill();
   }
 
   // Without WebGL: a flat dark disc and canvas dots (slower, same look).

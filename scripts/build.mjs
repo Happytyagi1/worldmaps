@@ -83,6 +83,7 @@ const world = {
   land110: packed(geom(merge(t110, t110.objects.countries.geometries), 2)),
   borders110: packed(dedupe(geom(mesh(t110, t110.objects.countries, (a, b) => a !== b), 2))),
   borders50: packed(dedupe(geom(mesh(t50, t50.objects.countries, (a, b) => a !== b), 2))),
+  land50: packed(geom(merge(t50, t50.objects.countries.geometries), 2)),
   coast50: packed(dedupe(geom(mesh(t50, t50.objects.countries, (a, b) => a === b), 2))),
   labels
 };
