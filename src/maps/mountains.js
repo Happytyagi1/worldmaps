@@ -14,8 +14,6 @@ export const SECTORS = [
   { key: 'other', name: 'Other ranges', short: 'Other ranges', color: '#94a3b8', match: 'other' }
 ];
 export const meta = {
-  // Search-result title ({N}: how many are on the map) and the page's heading.
-  title: 'Mountain Map of the World: {N} Peaks over 2,000 m', h1: 'Mountain map',
   navName: 'Mountains', noun: 'mountains', group: 'Nature', homeCenter: [80, 32],
   text: {
     HOME: 'Mountains of 2,000 m or more, sized by height and coloured by range.',
@@ -30,8 +28,6 @@ export const source = {
   list: 'hint:Query hint:optimizer "None" . VALUES ?c { wd:Q8502 wd:Q8072 wd:Q169358 } ?x wdt:P31 ?c . ?x p:P2044/psn:P2044/wikibase:quantityAmount ?h . FILTER(?h >= 2000 && ?h < 9000) ?x wdt:P625 ?co .',
   place: 'self',
   natural: true,
-  // A lake or peak on a border is listed under every country it is in.
-  allCountries: true,
   value: { prop: 'P2044', kind: 'si', min: 2000 },
   types: { by: 'path', path: 'wdt:P4552/wdt:P4552*' },
   extra: { path: 'wdt:P4552', label: 'Range' },

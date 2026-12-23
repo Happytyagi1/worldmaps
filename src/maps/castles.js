@@ -14,8 +14,6 @@ export const SECTORS = [
   { key: 'c19', name: '19th century or later', short: '1800 or later', color: '#d946ef', from: 1800, to: 3000 }
 ];
 export const meta = {
-  // Search-result title ({N}: how many are on the map) and the page's heading.
-  title: 'Castle Map of the World: {N} Castles and Palaces', h1: 'Castle map of the world',
   navName: 'Castles & palaces', noun: 'castles and palaces', group: 'Places', homeCenter: [12, 46],
   text: {
     HOME: 'Castles, palaces and châteaux, coloured by the century they were built.',

@@ -15,8 +15,6 @@ export const SECTORS = [
   { key: 'other', name: 'Other or not recorded', short: 'Other', color: '#94a3b8', match: 'other' }
 ];
 export const meta = {
-  // Search-result title ({N}: how many are on the map) and the page's heading.
-  title: 'Stadium Map of the World: {N} Stadiums', h1: 'Stadium map',
   navName: 'Stadiums', noun: 'stadiums', group: 'Places', homeCenter: [10, 35],
   text: {
     HOME: 'Stadiums of 5,000 seats or more, sized by capacity and coloured by sport.',
