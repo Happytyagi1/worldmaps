@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 import { PAGES } from '../scripts/pages.mjs';
-import { SITE, OUT_DIR, pathOf } from '../scripts/seo.mjs';
+import { SITE, OUT_DIR, pathOf, freshYear } from '../scripts/seo.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const site = path.join(root, OUT_DIR);
@@ -87,12 +87,57 @@ await test('every map has a list page, and its type and country pages link from 
 await test('companies: every estimated value in a table is marked as an estimate', async () => {
   const page = PAGES.find((p) => p.key === 'companies');
   if (!page || !built.includes(page)) return;
-  const items = JSON.parse(readFileSync(path.join(root, page.data), 'utf8'))[page.listKey];
-  const top = [...items].sort((a, b) => (b.value || 0) - (a.value || 0) || String(a.name).localeCompare(String(b.name))).slice(0, 100);
+  const data = JSON.parse(readFileSync(path.join(root, page.data), 'utf8'));
+  const year = freshYear(data.generated || data.fetched);
+  const top = data[page.listKey].filter((c) => c.valueYear >= year).sort((a, b) => (b.value || 0) - (a.value || 0) || String(a.name).localeCompare(String(b.name))).slice(0, 100);
   const est = top.filter((c) => String(c.valueKind || '').startsWith('est')).length;
   const html = readFileSync(path.join(site, 'companies/list.html'), 'utf8');
   const marked = (html.match(/<small class="est">estimate<\/small>/g) || []).length;
   assert(marked === est, `${est} estimates in the top 100, ${marked} marked`);
+});
+
+await test('net worth and company values: no figure older than 18 months is ranked', async () => {
+  for (const key of ['people', 'companies']) {
+    const page = PAGES.find((p) => p.key === key);
+    if (!page || !built.includes(page)) continue;
+    const html = readFileSync(path.join(site, `${key}/list.html`), 'utf8');
+    const year = freshYear(JSON.parse(readFileSync(path.join(root, page.data), 'utf8')).generated);
+    const years = [...html.matchAll(/<small>(?:reported|market value|net worth), (\d{4})<\/small>/g)].map((m) => Number(m[1]));
+    assert(years.length >= 50, `${key}: only ${years.length} dated figures in the table`);
+    const old = years.filter((y) => y < year);
+    assert(!old.length, `${key}: ranked figures from ${[...new Set(old)].join(', ')}`);
+    assert(/not ranked here/.test(html), `${key}: no note about the figures left out`);
+  }
+});
+
+await test('lakes on a border are listed under every country they are in; list pages show the area', async () => {
+  const page = PAGES.find((p) => p.key === 'lakes');
+  if (!page || !built.includes(page)) return;
+  const items = JSON.parse(readFileSync(path.join(root, page.data), 'utf8')).items;
+  const shared = items.filter((c) => c.countries?.length > 1);
+  assert(shared.length >= 20, `only ${shared.length} lakes in more than one country`);
+  const canada = readFileSync(path.join(site, 'lakes/country/canada.html'), 'utf8');
+  for (const n of ['Lake Superior', 'Lake Huron', 'Lake Erie', 'Lake Ontario']) assert(canada.includes(`>${n}</a>`), `${n} missing from Lakes in Canada`);
+  const list = readFileSync(path.join(site, 'lakes/list.html'), 'utf8');
+  assert(/<th scope="col">Area<\/th>/.test(list) && /\d km²/.test(list), 'no area column on the lakes list');
+});
+
+await test('list pages: key facts, questions, source and update date; a method page', async () => {
+  const bad = [];
+  for (const page of built) {
+    const html = readFileSync(path.join(site, `${pathOf(page).slice(1)}/list.html`), 'utf8');
+    if (!/<h2>Key facts<\/h2>/.test(html) || (html.match(/<dt>/g) || []).length < 2) bad.push(`${pathOf(page)}/list: facts or questions`);
+    if (!/Data updated \d{1,2} [A-Z][a-z]+ 20\d\d/.test(html)) bad.push(`${pathOf(page)}/list: no update date`);
+    if (!html.includes('"@type":"FAQPage"')) bad.push(`${pathOf(page)}/list: no FAQPage`);
+  }
+  const method = readFileSync(path.join(site, 'method.html'), 'utf8');
+  if ((method.match(/<tr><td class="name">/g) || []).length !== built.length) bad.push('/method: not one row per map');
+  assert(!bad.length, bad.slice(0, 12).join('\n      '));
+});
+
+await test('no thin pages: every type and country page ranks at least 10', async () => {
+  const bad = htmlFiles.filter((f) => /[\\/](type|country)[\\/]/.test(f)).filter((f) => (readFileSync(f, 'utf8').match(/<td class="n">/g) || []).length < 10);
+  assert(!bad.length, bad.slice(0, 8).map(urlOf).join(', '));
 });
 
 await test('sitemap.xml lists exactly the pages that exist; robots.txt and llms.txt', async () => {

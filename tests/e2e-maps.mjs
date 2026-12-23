@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
-import { PAGES, GROUPS } from '../scripts/pages.mjs';
+import { PAGES, GROUPS, fillCount } from '../scripts/pages.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const shots = path.join(root, 'tests', 'screenshots');
@@ -100,7 +100,8 @@ async function common(file, { page, problems }, d, expect) {
     assert(!csp.length, `CSP: ${csp.join('; ')}`);
     assert(!problems.length, problems.join('; '));
     const meta = await page.$eval('meta[http-equiv="Content-Security-Policy"]', (n) => n.content);
-    assert(/default-src 'none'/.test(meta) && /connect-src ('none'|https:\/\/cloudflareinsights\.com)(;|$)/.test(meta) && !/unsafe/.test(meta), meta);
+    // connect-src: nothing, or only Cloudflare Web Analytics' report address when visitor counts are on.
+    assert(/default-src 'none'/.test(meta) && /connect-src ('none'|https:\/\/cloudflareinsights\.com);/.test(meta) && !/unsafe/.test(meta), meta);
     assert(await app(page, () => window.__companiesMap.globe.gpuDots), 'no GPU dots');
   });
   await test(`${file}: title, a link home, and every item on the globe`, async () => {
@@ -183,7 +184,7 @@ async function linksSafe(page, file, otherLinks = false) {
   const file = 'movies.html', d = pageData(file);
   console.log(`Movies (1440×900), ${fmt.format(d.rows.length)} films`);
   const s = await openPage(file, { width: 1440, height: 900 });
-  await common(file, s, d, { h1: 'The Movies map', title: 'World Movies Map', min: 5000, sponsor: 'Sponsor of the day', zoomAt: [-118.24, 34.05, 160] });
+  await common(file, s, d, { h1: 'Movie map', title: fillCount(PAGES.find((x) => x.key === 'movies').text.TITLE, d.rows.length), min: 5000, sponsor: 'Sponsor of the day', zoomAt: [-118.24, 34.05, 160] });
   const { page } = s;
   await test('movies: Released / Upcoming filter', async () => {
     const up = d.rows.filter((c) => c.status === 'upcoming').length;
@@ -257,7 +258,7 @@ async function linksSafe(page, file, otherLinks = false) {
   const file = 'people.html', d = pageData(file);
   console.log(`Billionaires (1440×900), ${fmt.format(d.rows.length)} people`);
   const s = await openPage(file, { width: 1440, height: 900 });
-  await common(file, s, d, { h1: 'The Billionaires map', title: 'World Billionaires Map', min: 700, sponsor: 'Sponsor of the day', zoomAt: [-74, 40.72, 60] });
+  await common(file, s, d, { h1: 'Billionaires map', title: fillCount(PAGES.find((x) => x.key === 'people').text.TITLE, d.rows.length), min: 700, sponsor: 'Sponsor of the day', zoomAt: [-74, 40.72, 60] });
   const { page } = s;
   await test('people: only billionaires, each with a reported figure (nothing estimated)', async () => {
     for (const p of d.rows) {
@@ -297,7 +298,7 @@ for (const p of PAGES.filter((x) => x.listKey === 'items' && !x.body)) {
   // Collection maps (scripts/collections.mjs) can be small (17 empires) and sparse; maps from
   // other sources link to their own records (GBIF, The Economist, a station's website).
   const small = p.makeKind && d.rows.length < 500;
-  await common(file, s, d, { h1: p.text.H1, title: p.text.TITLE, min: p.makeKind ? 10 : 100, sponsor: 'Sponsor of the day', zoomAt: [dense[1], dense[0], 40], minNames: small ? 1 : 3, otherLinks: d.rows.some((c) => c.link) });
+  await common(file, s, d, { h1: p.text.H1, title: fillCount(p.text.TITLE, d.rows.length), min: p.makeKind ? 10 : 100, sponsor: 'Sponsor of the day', zoomAt: [dense[1], dense[0], 40], minNames: small ? 1 : 3, otherLinks: d.rows.some((c) => c.link) });
   const top = d.rows.slice().sort((a, b) => b.value - a.value)[0];
   await test(`${file}: Find "${top.name}" opens its card with its value`, async () => {
     const page = s.page;

@@ -8,6 +8,8 @@ export const SECTORS = [
   { key: 'other', name: 'Observatories', short: 'Observatories', color: '#a78bfa', match: 'other' }
 ];
 export const meta = {
+  // Search-result title ({N}: how many are on the map) and the page's heading.
+  title: 'Observatory Map: {N} Observatories and Telescopes', h1: 'Observatory map',
   navName: 'Observatories', noun: 'observatories and telescopes', group: 'Science', homeCenter: [-70, 0],
   text: {
     HOME: 'Observatories and telescopes, coloured by type.',

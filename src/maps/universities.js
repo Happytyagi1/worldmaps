@@ -7,6 +7,8 @@ export const SECTORS = [
   { key: 'other', name: 'Not recorded', short: 'Not recorded', color: '#94a3b8', match: 'other' }
 ];
 export const meta = {
+  // Search-result title ({N}: how many are on the map) and the page's heading.
+  title: 'University Map of the World: {N} Universities', h1: 'University map',
   navName: 'Universities', noun: 'universities', group: 'Science', homeCenter: [0, 30],
   text: {
     HOME: 'Universities sized by number of students, public or private.',

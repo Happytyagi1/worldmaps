@@ -1,7 +1,8 @@
 // Downloads living people with a reported net worth from Wikidata (CC0) into data/people-raw.json.
 // Usage: node scripts/fetch-people.mjs   (then node scripts/process-people.mjs)
 // Selection: humans with a net worth (P2218) and no date of death. Nobody's net worth is estimated.
-// Location, city level only: residence (P551) when it is a town, city or country; otherwise the
+// Location, city level only (a neighbourhood or district is replaced by its town or city):
+// residence (P551) when it is a town, city or country; otherwise the
 // place of birth (P19); otherwise the capital of their country of citizenship (P27).
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -118,6 +119,60 @@ for (const p of Object.values(people)) {
   droppedResidences += before - p.residence.length;
 }
 console.log(`\n  residences kept as places: ${Object.values(people).filter((p) => p.residence.length).length} people; ${droppedResidences} non-settlement residences ignored`);
+
+// City level at most, for their safety: a neighbourhood, district, borough or suburb (Bel Air,
+// Manhattan) is replaced by the town or city it is in (P131, up to four steps up). A place is a
+// town or city when one of its types is, by the type's head word ("borough of New York City" is
+// a borough, "city in the United States" a city).
+const CITY_HEAD = /^(city|town|village|municipality|commune|capital|metropolis|megacity|big city|million city|largest city|global city|county seat|national capital|state capital|provincial capital|prefecture-level city|county-level city|sub-provincial city|urban municipality|municipality of|independent city|consolidated city|charter city|home rule|city with|city-state|comune|gemeinde|kommune|ciudad|cidade|town of|city of)/i;
+const SUB_CITY = /neighbo|suburb|district|ward|borough|quarter|hamlet|locality|census-designated|unincorporated|subdivision|frazione|barrio|arrondissement|urban area/i;
+const head = (label) => label.toLowerCase().split(/ (?:of|in|on) /)[0];
+const typesOf = async (ids) => {
+  const out = {};
+  for (let i = 0; i < ids.length; i += 300) {
+    const rows = await sparql(`SELECT ?x ?tLabel WHERE { VALUES ?x { ${ids.slice(i, i + 300).map((id) => `wd:${id}`).join(' ')} } ?x wdt:P31 ?t . SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }`);
+    for (const b of rows) (out[qid(b.x.value)] ??= []).push(b.tLabel?.value || '');
+    await sleep(500);
+  }
+  return out;
+};
+const isCity = (types) => types.some((t) => CITY_HEAD.test(head(t)) || CITY_HEAD.test(t));
+// Part of a city whatever else it is ("borough of New York City" and "consolidated city-county").
+// (A "borough of Pennsylvania" is a town of its own, so only a city's boroughs count.)
+const PART_OF_CITY = /^(neighbo|suburb|ward of|quarter of|hamlet|city district|urban district|borough of .*city$|london borough|borough of london|special ward)/i;
+const isSubCity = (types) => types.some((t) => PART_OF_CITY.test(t)) || (!isCity(types) && types.some((t) => SUB_CITY.test(head(t))));
+const allPlaces = () => Object.values(people).flatMap((p) => [...p.residence, p.birthplace].filter(Boolean));
+const types = { ...resTypes, ...(await typesOf([...new Set(allPlaces().map((x) => x.id))].filter((id) => !resTypes[id]))) };
+let lifted = 0;
+for (let step = 0; step < 4; step++) {
+  const low = [...new Set(allPlaces().filter((x) => isSubCity(types[x.id] || [])).map((x) => x.id))];
+  if (!low.length) break;
+  const parent = {};
+  for (let i = 0; i < low.length; i += 300) {
+    const rows = await sparql(`SELECT ?x ?up ?upLabel ?coord WHERE { VALUES ?x { ${low.slice(i, i + 300).map((id) => `wd:${id}`).join(' ')} }
+      ?x wdt:P131 ?up . ?up wdt:P625 ?coord . SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". } }`);
+    for (const b of rows) { const pt = point(b.coord.value); if (pt) parent[qid(b.x.value)] ??= { id: qid(b.up.value), name: b.upLabel?.value, ...pt }; }
+    await sleep(500);
+  }
+  Object.assign(types, await typesOf([...new Set(Object.values(parent).map((x) => x.id))].filter((id) => !types[id])));
+  for (const p of Object.values(people)) {
+    const lift = (x) => {
+      const up = x && parent[x.id];
+      if (!up) return x;
+      lifted++;
+      const t = (types[up.id] || []).join(' | ');
+      return { ...x, ...up, level: isCity(types[up.id] || []) || isSubCity(types[up.id] || []) ? 2 : /\bcountry\b|sovereign state/i.test(t) ? 0 : 1 };
+    };
+    p.residence = p.residence.map(lift).filter((r, i, a) => a.findIndex((s) => s.id === r.id) === i);
+    p.birthplace = lift(p.birthplace);
+  }
+}
+// Still below city level (nothing above it on record): not used.
+for (const p of Object.values(people)) {
+  p.residence = p.residence.filter((r) => !isSubCity(types[r.id] || []));
+  if (p.birthplace && isSubCity(types[p.birthplace.id] || [])) p.birthplace = null;
+}
+console.log(`  ${lifted} neighbourhoods and districts replaced by their town or city`);
 
 // Country of each place, for "City, Country" on the card.
 const placeIds = [...new Set(Object.values(people).flatMap((p) => [...p.residence, p.birthplace].filter(Boolean).map((x) => x.id)))];

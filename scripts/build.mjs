@@ -9,7 +9,7 @@ import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { feature, merge, mesh } from 'topojson-client';
 import { geoArea, geoCentroid } from 'd3-geo';
-import { PAGES, GROUPS, DRAFT_PAGES } from './pages.mjs';
+import { PAGES, GROUPS, DRAFT_PAGES, fillCount } from './pages.mjs';
 import { prettyCountry } from './sectors.mjs';
 import { headForHome, headForMap, listLinks, writeSite, OUT_DIR } from './seo.mjs';
 import { adsConfig, pageCsp } from './ads.mjs';
@@ -137,6 +137,8 @@ const HOME = { out: 'index.html', navName: 'Home' };
 const built = [];
 for (const page of [...PAGES, ...DRAFT_PAGES]) {
   const { items, json: dataJson } = packData(page);
+  // The title can say how many are on the map ("Castle Map of the World: 7,482 Castles and Palaces").
+  page.text = { ...page.text, TITLE: fillCount(page.text.TITLE, items.length) };
   if (!page.draft) built.push({ page, items });
   const body = BODIES[page.body || 'earth'];
   if (!body) throw new Error(`${page.out}: unknown body "${page.body}"`);
