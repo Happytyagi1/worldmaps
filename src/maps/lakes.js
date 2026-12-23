@@ -4,6 +4,8 @@ import { CONTINENTS } from './common.js';
 
 export const SECTORS = CONTINENTS;
 export const meta = {
+  // Search-result title ({N}: how many are on the map) and the page's heading.
+  title: 'Lake Map of the World: {N} Lakes by Size', h1: 'Lake map',
   navName: 'Lakes', noun: 'lakes', group: 'Nature', homeCenter: [-95, 50],
   text: {
     HOME: 'The world’s lakes, sized by surface area.',
@@ -20,6 +22,8 @@ export const source = {
     + ' FILTER NOT EXISTS { ?x wdt:P31 wd:Q55965244 }',
   place: 'self',
   natural: true,
+  // A lake or peak on a border is listed under every country it is in.
+  allCountries: true,
   // A lake with no Wikipedia article at all is where area mistakes hide (Huuhtijärvi at 2,416 km²).
   minSitelinks: 1,
   // No lake is larger than the Caspian Sea (about 371,000 km²): a bigger area is a mistake.

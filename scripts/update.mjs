@@ -73,6 +73,16 @@ if (!only.length || only.includes('live-earth')) {
   summary.push(`live-earth: ${r.status === 0 ? 'new ISS TLE' : 'KEPT previous ISS TLE (download failed)'}`);
 }
 
+// Country populations (data/countries.json, for the per-person facts on the list pages): else keep the old file.
+if (!only.length) {
+  console.log('\n--- node scripts/fetch-countries.mjs');
+  const f = path.join(root, 'data/countries.json');
+  const before = existsSync(f) ? readFileSync(f) : null;
+  const r = spawnSync(process.execPath, ['scripts/fetch-countries.mjs'], { cwd: root, stdio: 'inherit', timeout: 10 * 60e3 });
+  if (r.status !== 0 && before) writeFileSync(f, before);
+  summary.push(`countries: ${r.status === 0 ? 'new populations' : 'KEPT previous populations (download failed)'}`);
+}
+
 console.log('\n--- build');
 const b = spawnSync(process.execPath, ['scripts/build.mjs'], { cwd: root, stdio: 'inherit' });
 console.log(`\n${summary.join('\n')}`);

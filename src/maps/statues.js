@@ -4,6 +4,8 @@ import { CONTINENTS } from './common.js';
 
 export const SECTORS = CONTINENTS;
 export const meta = {
+  // Search-result title ({N}: how many are on the map) and the page's heading.
+  title: 'Statue Map: {N} of the World’s Tallest Statues', h1: 'Statue map',
   navName: 'Statues', noun: 'statues', group: 'Places', homeCenter: [90, 25],
   text: {
     HOME: 'Statues of 5 m or more, sized by height.',

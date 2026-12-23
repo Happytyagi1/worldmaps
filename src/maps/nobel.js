@@ -11,6 +11,8 @@ export const SECTORS = [
   { key: 'economics', name: 'Economic Sciences', short: 'Economics', color: '#f97316', match: ['Q47170'] }
 ];
 export const meta = {
+  // Search-result title ({N}: how many are on the map) and the page's heading.
+  title: 'Nobel Prize Map: Birthplaces of {N} Nobel Laureates', h1: 'Nobel laureates map',
   navName: 'Nobel laureates', noun: 'laureates', group: 'People & business', homeCenter: [5, 45],
   text: {
     HOME: 'Nobel Prize winners where they were born, coloured by prize.',

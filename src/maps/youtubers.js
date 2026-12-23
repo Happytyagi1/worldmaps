@@ -4,6 +4,8 @@ import { CONTINENTS } from './common.js';
 
 export const SECTORS = CONTINENTS;
 export const meta = {
+  // Search-result title ({N}: how many are on the map) and the page's heading.
+  title: 'YouTuber Map: Where {N} Top YouTubers Were Born', h1: 'YouTuber map',
   navName: 'YouTubers', noun: 'YouTubers', group: 'People & business', homeCenter: [-40, 25],
   text: {
     HOME: 'YouTubers where they were born, sized by subscribers.',

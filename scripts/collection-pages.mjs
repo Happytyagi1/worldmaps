@@ -6,6 +6,10 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { COLLECTIONS, EXTERNAL, PLACE_KINDS } from './collections.mjs';
 
+// "castles and palaces" → "Castles and Palaces" (search-result titles).
+const SMALL = new Set(['a', 'an', 'and', 'or', 'of', 'the', 'in', 'on', 'to', 'for', 'by', 'at']);
+export const titleCase = (s) => s.replace(/&/g, 'and').split(' ').map((w, i) => (i && SMALL.has(w) ? w : w.replace(/^./, (x) => x.toUpperCase()))).join(' ');
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FIELDS = ['id', 'name', 'sector', 'status', 'description', 'country', 'place', 'placeKind', 'lat', 'lon', 'value', 'valueKind', 'facts', 'wikipedia', 'wiki', 'link'];
 
@@ -60,7 +64,7 @@ export function collectionPages(validateItems) {
         return r;
       },
       text: {
-        HOME: d.home, TITLE: `World ${d.name} Map`, H1: `The ${d.name} map`, DESCRIPTION: `${d.home} On a 3D globe, from Wikidata.`,
+        HOME: d.home, TITLE: d.title || `Map of {N} ${titleCase(d.name)} Around the World`, H1: `${d.name} map`, DESCRIPTION: `${d.home} On a 3D globe, from Wikidata.`,
         STAGE_LABEL: `Globe of ${noun}.`, OVERLAY_LABEL: `${d.name} on a globe`,
         SEARCH_PLACEHOLDER: `Find ${d.noun[0] === d.noun[1] ? 'a name' : `a ${d.noun[0]}`}`.replace(/^Find a ([aeiou])/i, 'Find an $1'), SEARCH_LABEL: `Find ${noun} by name`,
         TYPES_LABEL: d.typesLabel || 'Type', SPONSOR_LABEL: 'Sponsor of the day',

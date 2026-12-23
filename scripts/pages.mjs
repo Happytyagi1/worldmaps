@@ -8,7 +8,10 @@ import { SECTORS as WEALTH } from '../src/kinds/people.js';
 import { SECTORS as CAPITAL } from '../src/kinds/live.js';
 import { SITE_TYPES } from '../src/kinds/body-sites.js';
 import { SIMPLE_MAPS } from './simple-maps.mjs';
-import { collectionPages } from './collection-pages.mjs';
+import { collectionPages, titleCase } from './collection-pages.mjs';
+import { formatValue } from '../src/kinds/simple.js';
+
+const EN = new Intl.NumberFormat('en-US');
 import { CATEGORIES } from './collections.mjs';
 
 // Checks shared by the movie and people data (the company data has its own, in data-lib.mjs).
@@ -63,7 +66,7 @@ export const PAGES = [
     validate: (items) => validateDataset(items),
     text: {
       HOME: 'Companies at their headquarters, coloured by industry and sized by market value.',
-      TITLE: 'World Companies Map', H1: 'The Companies map',
+      TITLE: 'Map of the World’s Biggest Companies by Headquarters', H1: 'World’s biggest companies',
       DESCRIPTION: 'Thousands of companies on a 3D globe: one glowing bubble per company, coloured by type and sized by value.',
       STAGE_LABEL: 'Globe of companies.', OVERLAY_LABEL: 'Company headquarters on a globe',
       SEARCH_PLACEHOLDER: 'Company name', SEARCH_LABEL: 'Find a company by name',
@@ -92,7 +95,7 @@ export const PAGES = [
     }),
     text: {
       HOME: 'Films where their story is set or where they were filmed, coloured by genre and sized by box office.',
-      TITLE: 'World Movies Map', H1: 'The Movies map',
+      TITLE: 'Movie Map: Where {N} Films Are Set or Filmed', H1: 'Movie map',
       DESCRIPTION: 'Thousands of films, released and upcoming, on a 3D globe where their story is set or where they were filmed, coloured by genre and sized by box office.',
       STAGE_LABEL: 'Globe of films by where they are set or filmed.', OVERLAY_LABEL: 'Films by where they are set or filmed on a globe',
       SEARCH_PLACEHOLDER: 'Movie title', SEARCH_LABEL: 'Find a movie by title',
@@ -112,7 +115,7 @@ export const PAGES = [
     }),
     text: {
       HOME: 'The world’s billionaires, coloured by source of wealth and sized by reported net worth.',
-      TITLE: 'World Billionaires Map', H1: 'The Billionaires map',
+      TITLE: 'Billionaires Map: Where {N} of the World’s Richest People Live', H1: 'Billionaires map',
       DESCRIPTION: 'The world’s billionaires on a 3D globe: one bubble per person, sized by reported net worth.',
       STAGE_LABEL: 'Globe of billionaires by reported net worth.', OVERLAY_LABEL: 'Billionaires by net worth on a globe',
       SEARCH_PLACEHOLDER: 'Billionaire’s name', SEARCH_LABEL: 'Find a billionaire by name',
@@ -151,6 +154,9 @@ export const PAGES = [
   ...collectionPages(validateItems)
 ];
 
+// A map's <title> may hold {N}, the number of items on it (filled in by scripts/build.mjs).
+export const fillCount = (s, n) => s.replace('{N}', n.toLocaleString('en-US'));
+
 // Groups on the home page, in order.
 export const GROUPS = [...new Set(['People & business', 'Culture', 'Places', 'Science', 'Nature', ...CATEGORIES])];
 
@@ -160,7 +166,9 @@ function simplePage(m) {
   return {
     key, out: `${key}.html`, navName: title, noun: meta.noun, group: meta.group, types: SECTORS, homeCenter: meta.homeCenter,
     kind: m.kindFile, data: `data/${key}.json`, listKey: 'items', makeData: `node scripts/fetch-simple.mjs ${key}`,
-    fields: ['id', 'name', 'sector', 'value', 'valueYear', 'year', 'extra', 'description', 'city', 'country', 'placeKind', 'lat', 'lon', 'wikipedia', 'wiki'],
+    fields: ['id', 'name', 'sector', 'value', 'valueYear', 'year', 'extra', 'description', 'city', 'country', 'countries', 'placeKind', 'lat', 'lon', 'wikipedia', 'wiki'],
+    // The list pages show the value the map is sized by (a lake's area, a tower's height).
+    seo: m.valueDef ? { valueLabel: m.valueDef.label, rank: m.valueDef.unit === 'langs' ? 'Ranked as on the map: by how many Wikipedia languages have an article about it, a measure of how widely known it is.' : undefined, value: (c) => [formatValue(m.valueDef.unit, c.value, EN), c.valueYear ? String(c.valueYear) : null] } : undefined,
     dictFields: ['sector', 'country', 'city', 'placeKind', 'extra'],
     docText: [
       `     ${title.toUpperCase()} DATA (made by scripts/fetch-simple.mjs from src/maps/${key}.js)`,
@@ -170,6 +178,7 @@ function simplePage(m) {
       `       value           the size value (${source.value.kind === 'sitelinks' ? 'number of Wikipedia languages' : source.value.kind === 'awards' ? 'number of Nobel Prizes' : `Wikidata ${source.value.prop}`}); valueYear its year when recorded`,
       '       year, extra     a year and one more fact, where the map uses them',
       '       city, country, lat, lon   where it is (placeKind: place, or country = their country’s capital)',
+      '       countries       every country it is in, when more than one (a lake on a border)',
       '       wikipedia       number of Wikipedia language editions; wiki = English Wikipedia article name',
       ''
     ].join('\n'),
@@ -179,7 +188,7 @@ function simplePage(m) {
       if (!['place', 'country'].includes(c.placeKind)) errors.push(`${at}: bad placeKind`);
     }),
     text: {
-      HOME: meta.text.HOME, TITLE: `World ${title} Map`, H1: `The ${title} map`, DESCRIPTION: meta.text.DESCRIPTION,
+      HOME: meta.text.HOME, TITLE: meta.title || `Map of {N} ${titleCase(meta.noun)} Around the World`, H1: meta.h1 || `${title} map`, DESCRIPTION: meta.text.DESCRIPTION,
       STAGE_LABEL: `Globe of ${meta.noun}.`, OVERLAY_LABEL: `${title} on a globe`,
       SEARCH_PLACEHOLDER: meta.text.SEARCH_PLACEHOLDER, SEARCH_LABEL: `Find ${meta.noun} by name`,
       TYPES_LABEL: meta.text.TYPES_LABEL, SPONSOR_LABEL: 'Sponsor of the day', CREDITS: meta.text.CREDITS

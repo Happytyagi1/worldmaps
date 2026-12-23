@@ -18,6 +18,10 @@ const PLACE_NOTE = {
   citizenship: 'No city of residence or birth on record: placed at the capital of their country.'
 };
 
+// A figure older than about 18 months (dated by year: as of that year's end) is out of date: the
+// list pages leave it out of the rankings (scripts/seo.mjs).
+const oldFigure = (year) => { if (!year) return true; const d = new Date(); d.setUTCMonth(d.getUTCMonth() - 18); return year < d.getUTCFullYear(); };
+
 export default {
   key: 'people',
   noun: { one: 'billionaire', many: 'billionaires' },
@@ -40,7 +44,7 @@ export default {
     const { el, row, money } = h;
     if (c.description) h.body.append(el('p', 'desc', c.description.replace(/^./, (x) => x.toUpperCase())));
     const box = el('span');
-    box.append(el('span', null, `≈ ${money(c.value)}`), el('span', 'muted', ` as reported${c.valueYear ? `, ${c.valueYear}` : ''}`));
+    box.append(el('span', null, `≈ ${money(c.value)}`), el('span', 'muted', ` as reported${c.valueYear ? `, ${c.valueYear}` : ''}${oldFigure(c.valueYear) ? ' · out of date, not ranked' : ''}`));
     row('Net worth', box);
     if (c.born) row('Born', String(c.born));
     row(PLACE[c.placeKind] || 'Place', !c.city || c.city === c.country ? c.country : `${c.city}, ${c.country}`);

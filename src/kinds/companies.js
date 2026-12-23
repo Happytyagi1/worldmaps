@@ -15,6 +15,10 @@ export const SECTORS = [
 const SIZE_LABEL = { Giant: 1, Large: 1, Medium: 1, Small: 1, Unknown: 1 };
 const sizeFromEmployees = (n) => (n >= 100000 ? 'Giant' : n >= 10000 ? 'Large' : n >= 1000 ? 'Medium' : 'Small');
 
+// A figure older than about 18 months (dated by year: as of that year's end) is out of date: the
+// list pages leave it out of the rankings (scripts/seo.mjs).
+const oldFigure = (year) => { if (!year) return true; const d = new Date(); d.setUTCMonth(d.getUTCMonth() - 18); return year < d.getUTCFullYear(); };
+
 export default {
   key: 'companies',
   noun: { one: 'company', many: 'companies' },
@@ -63,7 +67,7 @@ export default {
       }[c.valueKind] || 'value';
       const est = c.valueKind?.startsWith('est');
       const box = el('span');
-      box.append(el('span', null, `≈ ${money(c.value)}`), el('span', est ? 'est' : 'muted', ` ${how}${c.valueYear && c.valueKind !== 'est-type' ? `, ${c.valueYear}` : ''}`));
+      box.append(el('span', null, `≈ ${money(c.value)}`), el('span', est ? 'est' : 'muted', ` ${how}${c.valueYear && c.valueKind !== 'est-type' ? `, ${c.valueYear}` : ''}${!est && oldFigure(c.valueYear) ? ' · out of date, not ranked' : ''}`));
       row(est ? 'Value (estimate)' : 'Value', box);
     }
     if (c.revenue > 0) row('Revenue', `≈ ${money(c.revenue)}${c.revenueYear ? ` (${c.revenueYear})` : ''}`);
