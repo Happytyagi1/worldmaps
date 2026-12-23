@@ -15,13 +15,9 @@ export const SITE = 'https://worldmaps.site';
 export const SITE_NAME = 'World Maps';
 export const OUT_DIR = 'site';
 const TOP = 100; // rows on a list page
-// A country or type gets its own page from this many (ranked) items: fewer is a thin page.
+// A country or type gets its own page from this many items: fewer is a thin page.
 const MIN_COUNTRY = 10;
 const MIN_TYPE = 10;
-// Money figures (net worth, market value) are ranked only when they are recent: older figures
-// are not put beside new ones. A figure dated only by its year counts as of the end of that year.
-export const FRESH_MONTHS = 18;
-export const freshYear = (date) => { const d = new Date(`${date || new Date().toISOString().slice(0, 10)}T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() - FRESH_MONTHS); return d.getUTCFullYear(); };
 const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
 const CREDITS = 'Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth';
 
@@ -88,8 +84,7 @@ const KINDS = {
     countryTitle: (c) => `Companies headquartered in ${theCountry(c)}`,
     allTitle: 'The world’s largest companies',
     countryVerb: 'are headquartered in',
-    rank: 'Ranked by value: market value for listed companies, otherwise net worth (total equity), otherwise an estimate, which is marked as one. Only figures from the last 18 months are ranked.',
-    ranked: (c, year) => c.valueYear != null && c.valueYear >= year,
+    rank: 'Ranked by value: market value for listed companies, otherwise net worth (total equity), otherwise an estimate, which is marked as one.',
     columns: [
       ['Industry', (c) => [c.industry || '']],
       ['Headquarters', (c) => [place(c)]],
@@ -120,8 +115,7 @@ const KINDS = {
     countryTitle: (c) => `Billionaires in ${theCountry(c)}`,
     allTitle: 'The world’s richest people',
     countryVerb: 'are placed in',
-    rank: 'Ranked by net worth as reported on Wikidata (often from published rich lists). Only figures from the last 18 months are ranked. Placed where they live, else where they were born, at city level.',
-    ranked: (c, year) => c.valueYear != null && c.valueYear >= year,
+    rank: 'Ranked by net worth as reported on Wikidata (often from published rich lists); it may be out of date. Placed where they live, else where they were born, at city level.',
     columns: [
       ['Wealth from', (c) => [(c.sources || '').split(', ').slice(0, 3).join(', ')]],
       ['Place', (c) => [place(c), { birthplace: 'birthplace', citizenship: 'country' }[c.placeKind] || null]],
@@ -192,7 +186,7 @@ export function headForMap({ page, items, root, ads }) {
     '@graph': [
       {
         '@type': 'Dataset', name: page.text.TITLE, url,
-        description: `${page.text.DESCRIPTION} ${fmt.format(items.length)} ${page.noun}${countries ? ` in ${countries} countries` : ''}, from Wikidata. ${findings(page, items, rankedOf(page, items, root), root).summary}`.trim(),
+        description: `${page.text.DESCRIPTION} ${fmt.format(items.length)} ${page.noun}${countries ? ` in ${countries} countries` : ''}, from Wikidata. ${findings(page, items, rankedOf(items), root).summary}`.trim(),
         license: CC0, isAccessibleForFree: true, isBasedOn: 'https://www.wikidata.org/',
         creator: { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` },
         spatialCoverage: { '@type': 'Place', name: 'World' },
@@ -352,24 +346,16 @@ export function findings(page, items, ranked, root) {
   return { facts, faq, summary: facts.slice(0, 2).join(' ') };
 }
 
-// The items in ranking order: by value, and (net worth, market value) only recent figures.
-function rankedOf(page, items, root) {
-  const kind = kindOf(page), year = freshYear(dataDate(page, root));
-  return items.filter((c) => !kind.ranked || kind.ranked(c, year)).sort((a, b) => (b.value || 0) - (a.value || 0) || String(a.name).localeCompare(String(b.name)));
+// The items in ranking order: by value.
+function rankedOf(items) {
+  return [...items].sort((a, b) => (b.value || 0) - (a.value || 0) || String(a.name).localeCompare(String(b.name)));
 }
 
 function mapPages(page, items, root) {
   const kind = kindOf(page);
   const mapPath = pathOf(page);
   const date = dataDate(page, root);
-  // Ranked: the items whose figure is recent enough (all of them on most maps).
-  const year = freshYear(date);
-  const isRanked = kind.ranked ? (c) => kind.ranked(c, year) : () => true;
-  const byValue = items.filter(isRanked).sort((a, b) => (b.value || 0) - (a.value || 0) || String(a.name).localeCompare(String(b.name)));
-  const unranked = (list) => {
-    const n = list.filter((c) => !isRanked(c)).length;
-    return n ? `<p class="note">${fmt.format(n)} more ${n === 1 ? 'is' : 'are'} on the map but not ranked here: ${n === 1 ? 'its' : 'their'} latest figure is from before ${year}, too old to compare with recent ones.</p>` : '';
-  };
+  const byValue = rankedOf(items);
   const typeOf = new Map(page.types.map((t) => [t.key, t]));
   const typeOfItem = (c) => typeOf.get(c.sector);
   const total = items.length;
@@ -400,7 +386,6 @@ ${facts.length ? `<h2>Key facts</h2>\n<ul class="facts">${facts.map((f) => `<li>
 <h2>Top ${rows.length}</h2>
 <p class="note">${esc(kind.rank)}</p>
 ${table(page, rows, typeOfItem, page.types.length > 1)}
-${unranked(items)}
 <h2>Questions</h2>
 <dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>
 ${typePages.length ? `<h2>By type</h2>\n${typePills()}` : ''}
@@ -424,7 +409,6 @@ ${source}`;
 ${openMap(`type=${encodeURIComponent(t.key)}`, `See them on the 3D map`)}
 <p class="note">${esc(kind.rank)}</p>
 ${table(page, rows, typeOfItem, false)}
-${unranked(all)}
 ${cs.length ? `<h2>Where they are</h2>\n${countryPills(cs.slice(0, 40))}` : ''}
 <h2>Other types</h2>
 ${typePills()}
@@ -447,7 +431,6 @@ ${source}`;
 ${openMap('', `Open the ${page.navName} map`)}
 <p class="note">${esc(kind.rank)}</p>
 ${table(page, rows, typeOfItem, page.types.length > 1)}
-${unranked(all)}
 ${page.types.length > 1 ? `<h2>By type</h2>\n${typePills(types)}` : ''}
 <h2>Other countries</h2>
 ${countryPills(others)}
@@ -513,7 +496,7 @@ function method(built, root) {
 <p>Places, buildings and natural features are drawn at their own coordinates. A lake or a mountain on a border is listed under every country it is in. People are placed where they live, at city level only (a neighbourhood or district is replaced by its town or city); with no home on record, at their place of birth, else at their country’s capital. Companies are placed at their headquarters.</p>
 <h2>How things are sized and ranked</h2>
 <p>Each bubble is sized by one real figure, named on the map: a lake’s area, a building’s height, a company’s market value, a person’s reported net worth. Lists are ranked by the same figure. When the figure is rarely recorded (castles, observatories), the size is the number of Wikipedia languages that cover the place, and the map says so.</p>
-<p>Money figures go out of date quickly. A net worth or company value is ranked only when it is from the last ${FRESH_MONTHS} months; older figures stay on the map, marked with their year, but are left out of the rankings so old and new figures are not compared. Amounts in other currencies are converted to US dollars at approximate 2024 rates.</p>
+<p>Net worth and company values are shown with the year they were reported, and some are several years old. Amounts in other currencies are converted to US dollars at approximate 2024 rates.</p>
 <h2>Estimates</h2>
 <p>Only the Companies map uses estimates, for companies with no reported value: from their revenue or number of employees, compared with similar companies that report both. They are marked “estimate”. Nobody’s net worth is ever estimated.</p>
 <h2>Mistakes and updates</h2>

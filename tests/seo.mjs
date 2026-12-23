@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 import { PAGES } from '../scripts/pages.mjs';
-import { SITE, OUT_DIR, pathOf, freshYear } from '../scripts/seo.mjs';
+import { SITE, OUT_DIR, pathOf } from '../scripts/seo.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const site = path.join(root, OUT_DIR);
@@ -87,27 +87,12 @@ await test('every map has a list page, and its type and country pages link from 
 await test('companies: every estimated value in a table is marked as an estimate', async () => {
   const page = PAGES.find((p) => p.key === 'companies');
   if (!page || !built.includes(page)) return;
-  const data = JSON.parse(readFileSync(path.join(root, page.data), 'utf8'));
-  const year = freshYear(data.generated || data.fetched);
-  const top = data[page.listKey].filter((c) => c.valueYear >= year).sort((a, b) => (b.value || 0) - (a.value || 0) || String(a.name).localeCompare(String(b.name))).slice(0, 100);
+  const items = JSON.parse(readFileSync(path.join(root, page.data), 'utf8'))[page.listKey];
+  const top = [...items].sort((a, b) => (b.value || 0) - (a.value || 0) || String(a.name).localeCompare(String(b.name))).slice(0, 100);
   const est = top.filter((c) => String(c.valueKind || '').startsWith('est')).length;
   const html = readFileSync(path.join(site, 'companies/list.html'), 'utf8');
   const marked = (html.match(/<small class="est">estimate<\/small>/g) || []).length;
   assert(marked === est, `${est} estimates in the top 100, ${marked} marked`);
-});
-
-await test('net worth and company values: no figure older than 18 months is ranked', async () => {
-  for (const key of ['people', 'companies']) {
-    const page = PAGES.find((p) => p.key === key);
-    if (!page || !built.includes(page)) continue;
-    const html = readFileSync(path.join(site, `${key}/list.html`), 'utf8');
-    const year = freshYear(JSON.parse(readFileSync(path.join(root, page.data), 'utf8')).generated);
-    const years = [...html.matchAll(/<small>(?:reported|market value|net worth), (\d{4})<\/small>/g)].map((m) => Number(m[1]));
-    assert(years.length >= 50, `${key}: only ${years.length} dated figures in the table`);
-    const old = years.filter((y) => y < year);
-    assert(!old.length, `${key}: ranked figures from ${[...new Set(old)].join(', ')}`);
-    assert(/not ranked here/.test(html), `${key}: no note about the figures left out`);
-  }
 });
 
 await test('lakes on a border are listed under every country they are in; list pages show the area', async () => {

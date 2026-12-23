@@ -184,8 +184,6 @@ npm test        # data checks, build and every browser test
 
 **Billionaires.** Living people with a reported net worth of US$1 billion or more. Placed at their city of residence, else birthplace, else their country's capital: never more precisely than the town or city (a neighbourhood or district such as Bel Air or Manhattan becomes Los Angeles or New York City). Nothing estimated.
 
-**Rankings use recent figures only.** On the text list pages, a net worth or company value is ranked only if it is from the last 18 months; older figures stay on the map, marked "out of date, not ranked".
-
 **Borders.** A lake or mountain in more than one country is listed under each of them (Lake Superior: Canada and the United States).
 
 **Text pages** (`site/`, from [`scripts/seo.mjs`](scripts/seo.mjs)): a list page per map with key facts, questions and answers (including per-person figures from Wikidata populations, `data/countries.json`), the source and the update date; type and country pages only when they rank 10 or more entries; and [/method](https://worldmaps.site/method), how the maps are made.
