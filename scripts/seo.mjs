@@ -15,9 +15,8 @@ export const SITE = 'https://worldmaps.site';
 export const SITE_NAME = 'World Maps';
 export const OUT_DIR = 'site';
 const TOP = 100; // rows on a list page
-// A country or type gets its own page from this many items: fewer is a thin page.
-const MIN_COUNTRY = 10;
-const MIN_TYPE = 10;
+const MIN_COUNTRY = 5; // a country gets its own page from this many items (fewer is a thin page)
+const MIN_TYPE = 3;
 const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
 const CREDITS = 'Data: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth';
 
@@ -38,7 +37,6 @@ const THE = /^(United |Netherlands$|Philippines$|Czech Republic$|Bahamas$|Maldiv
 export const theCountry = (c) => (THE.test(c) ? `the ${c}` : c);
 // Town and country (maps from src/maps/ call the town "place"); never the country twice.
 const place = (c) => {
-  if (Array.isArray(c.countries) && c.countries.length > 1) return andList(c.countries);
   const town = typeof c.city === 'string' ? c.city : typeof c.place === 'string' ? c.place : '';
   if (!town || town === c.country) return c.country || '';
   return !c.country || town.endsWith(c.country) ? town : `${town}, ${c.country}`;
@@ -58,17 +56,6 @@ function sourceUrl(c) {
   if (typeof c.id === 'string' && /^Q\d+$/.test(c.id)) return `https://www.wikidata.org/wiki/${c.id}`;
   return null;
 }
-// Every country an item is in (a lake on a border is in two).
-const countriesOf = (c) => (Array.isArray(c.countries) && c.countries.length ? c.countries : c.country ? [c.country] : []);
-// "22 December 2026"
-const longDate = (d) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
-// Country populations from data/countries.json (scripts/fetch-countries.mjs), for per-person facts.
-let POPULATION = null;
-const populations = (root) => {
-  if (POPULATION) return POPULATION;
-  try { POPULATION = new Map(JSON.parse(readFileSync(path.join(root, 'data/countries.json'), 'utf8')).countries.map((c) => [c.name, c.population])); } catch { POPULATION = new Map(); }
-  return POPULATION;
-};
 const dataDate = (page, root) => {
   try { const j = JSON.parse(readFileSync(path.join(root, page.data), 'utf8')); return j.generated || j.fetched || null; } catch { return null; }
 };
@@ -133,9 +120,8 @@ function kindOf(page) {
     countryTitle: (c) => `${Noun} in ${theCountry(c)}`,
     allTitle: `${page.navName} of the world`,
     countryVerb: 'are in',
-    rank: page.seo?.rank || (page.seo?.value ? `Ranked by ${page.seo.valueLabel.toLowerCase()}, as on the map.` : 'Ranked as on the map: the biggest bubbles first.'),
-    columns: [['Place', (c) => [place(c)]], ...value],
-    hasValue: Boolean(page.seo?.value)
+    rank: page.seo?.rank || 'Ranked as on the map: the biggest bubbles first.',
+    columns: [['Place', (c) => [place(c)]], ...value]
   };
 }
 
@@ -186,7 +172,7 @@ export function headForMap({ page, items, root, ads }) {
     '@graph': [
       {
         '@type': 'Dataset', name: page.text.TITLE, url,
-        description: `${page.text.DESCRIPTION} ${fmt.format(items.length)} ${page.noun}${countries ? ` in ${countries} countries` : ''}, from Wikidata. ${findings(page, items, rankedOf(items), root).summary}`.trim(),
+        description: `${page.text.DESCRIPTION} ${fmt.format(items.length)} ${page.noun}${countries ? ` in ${countries} countries` : ''}, from Wikidata.`,
         license: CC0, isAccessibleForFree: true, isBasedOn: 'https://www.wikidata.org/',
         creator: { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/` },
         spatialCoverage: { '@type': 'Place', name: 'World' },
@@ -233,15 +219,13 @@ small.est{color:#fbbf24}
 .links small{margin-left:4px}
 footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 .v{white-space:nowrap}
-.facts{margin:0;padding-left:1.2em;max-width:780px}.facts li{margin:6px 0}
-.faq{margin:0;max-width:780px}.faq dt{margin:16px 0 4px;font-weight:600;color:#fff}.faq dd{margin:0;color:#cbd5e1}
 @media (max-width:640px){main{padding:28px 14px 48px}h1{font-size:30px}.lead{font-size:16px}th,td{padding:8px}td.n{width:2.2em}.hide-s{display:none}td small{display:block}}
 `.trim();
 // Cloudflare Web Analytics on the text pages (set by writeSite): the beacon tag and what it may reach.
 let ANALYTICS = null;
 const csp = () => { const a = textPageAnalytics(ANALYTICS); return ["default-src 'none'", ...(a.script.length ? [`script-src ${a.script.join(' ')}`, `connect-src ${a.connect.join(' ')}`] : []), `style-src ${sha(CSS)}`, "img-src 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'"].join('; '); };
 
-function shell({ title, description, url, crumbs, body, ld, noindex = false, updated = null }) {
+function shell({ title, description, url, crumbs, body, ld, noindex = false }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -261,7 +245,7 @@ ${textPageAnalytics(ANALYTICS).tag}
 <main>
 ${crumbs ? `<nav class="crumbs" aria-label="Breadcrumb">${crumbs.map(([n, p], i) => (i < crumbs.length - 1 ? `<a href="${p}">${esc(n)}</a>` : `<span aria-current="page">${esc(n)}</span>`)).join(' › ')}</nav>` : ''}
 ${body}
-<footer><p>${updated ? `Data updated ${esc(longDate(updated))}. ` : ''}${esc(CREDITS)}. Free to reuse (CC0). <a href="/">${SITE_NAME}</a> · <a href="/method">How the maps are made</a> · <a href="/privacy">Privacy</a></p></footer>
+<footer><p>${esc(CREDITS)}. Free to reuse (CC0). <a href="/">${SITE_NAME}</a> · <a href="/privacy">Privacy</a></p></footer>
 </main>
 </body>
 </html>
@@ -296,146 +280,74 @@ function describe(first, names) {
   return out;
 }
 
-// What the data shows, in plain sentences: the key facts and the questions under each list.
-// ranked: the items in ranking order. Returns { facts: [sentence], faq: [[question, answer]], summary }.
-export function findings(page, items, ranked, root) {
-  const kind = kindOf(page);
-  const noun = page.noun;
-  const total = items.length;
-  const tally = new Map();
-  for (const c of items) for (const k of countriesOf(c)) tally.set(k, (tally.get(k) || 0) + 1);
-  const countries = [...tally].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const pct = (n) => { const x = (100 * n) / total; return x >= 10 ? `${Math.round(x)}%` : `${x.toFixed(1).replace(/\.0$/, '')}%`; };
-  const facts = [], faq = [];
-  if (countries.length) {
-    const [[c1, n1], ...rest] = countries;
-    const next = rest.slice(0, 2).map(([c, n]) => `${theCountry(c)} (${fmt.format(n)})`);
-    facts.push(`${theCountry(c1).replace(/^./, (x) => x.toUpperCase())} has the most ${noun}: ${fmt.format(n1)} of ${fmt.format(total)} (${pct(n1)})${next.length ? `, ahead of ${andList(next)}` : ''}.`);
-    faq.push([`Which country has the most ${noun}?`, `${theCountry(c1).replace(/^./, (x) => x.toUpperCase())}, with ${fmt.format(n1)} of the ${fmt.format(total)} ${noun} on the map (${pct(n1)})${next.length ? `, followed by ${andList(next)}` : ''}.`]);
-    // Per person: countries of a million people or more with at least 3 (else one item in a
-    // small country tops the list).
-    const pop = populations(root);
-    const per = countries.filter(([c, n]) => n >= 3 && pop.get(c) >= 1e6).map(([c, n]) => [c, n, (n / pop.get(c)) * 1e6]).sort((a, b) => b[2] - a[2]);
-    if (per.length >= 3) {
-      const show = (x) => (x >= 10 ? fmt.format(Math.round(x)) : x >= 1 ? x.toFixed(1).replace(/\.0$/, '') : x.toPrecision(2));
-      const [c, n, x] = per[0];
-      const second = per[1];
-      const detail = `${show(x)} per million people (${fmt.format(n)} in all), then ${theCountry(second[0])} with ${show(second[2])}`;
-      facts.push(`Per person, ${theCountry(c)} has the most ${noun}: ${detail}.`);
-      faq.push([`Which country has the most ${noun} per person?`, `Among countries of a million people or more, ${theCountry(c)}: ${detail}. Populations from Wikidata.`]);
-    }
-    facts.push(`The map covers ${countries.length} ${countries.length === 1 ? 'country' : 'countries'}${countries.length > 1 ? `; the top 5 hold ${pct(countries.slice(0, 5).reduce((t, [, n]) => t + n, 0))} of all ${noun}` : ''}.`);
-  }
-  const first = ranked[0];
-  if (first) {
-    const last = kind.columns.at(-1);
-    const value = kind.hasValue || KINDS[page.key] ? last[1](first) : null;
-    const v = value && value[0] && value[0] !== 'Unknown' ? `, ${value[0]}${value[1] ? ` (${value[1]})` : ''}` : '';
-    const where = place(first);
-    const answer = `${first.name}${where ? `, ${where}` : ''}${v}.`;
-    facts.push(`First in the ranking: ${answer}`);
-    faq.push([`Which ranks first on the ${page.navName} map?`, `${answer} ${kind.rank}`]);
-  }
-  if (page.types.length > 1) {
-    const byType = new Map();
-    for (const c of items) byType.set(c.sector, (byType.get(c.sector) || 0) + 1);
-    const top = page.types.filter((t) => t.key !== 'other' && byType.get(t.key)).sort((a, b) => byType.get(b.key) - byType.get(a.key))[0];
-    if (top && byType.size > 1) facts.push(`The largest group is “${top.name}”: ${fmt.format(byType.get(top.key))} ${noun} (${pct(byType.get(top.key))}).`);
-  }
-  faq.push([`How many ${noun} are on the map?`, `${fmt.format(total)}${countries.length ? `, in ${countries.length} ${countries.length === 1 ? 'country' : 'countries'}` : ''}.`]);
-  return { facts, faq, summary: facts.slice(0, 2).join(' ') };
-}
-
-// The items in ranking order: by value.
-function rankedOf(items) {
-  return [...items].sort((a, b) => (b.value || 0) - (a.value || 0) || String(a.name).localeCompare(String(b.name)));
-}
-
-function mapPages(page, items, root) {
+function mapPages(page, items) {
   const kind = kindOf(page);
   const mapPath = pathOf(page);
-  const date = dataDate(page, root);
-  const byValue = rankedOf(items);
+  const byValue = [...items].sort((a, b) => (b.value || 0) - (a.value || 0) || String(a.name).localeCompare(String(b.name)));
   const typeOf = new Map(page.types.map((t) => [t.key, t]));
   const typeOfItem = (c) => typeOf.get(c.sector);
   const total = items.length;
-  const count = (list, key) => { const m = new Map(); for (const c of list) for (const k of [].concat(key(c))) if (k) m.set(k, (m.get(k) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
-  const countries = count(items, countriesOf);
-  const rankedIn = new Map(count(byValue, countriesOf));
-  const countryPages = new Set(countries.filter(([c]) => (rankedIn.get(c) || 0) >= MIN_COUNTRY).map(([c]) => c));
+  const count = (list, key) => { const m = new Map(); for (const c of list) { const k = key(c); if (k) m.set(k, (m.get(k) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
+  const countries = count(items, (c) => c.country);
+  const countryPages = new Set(countries.filter(([, n]) => n >= MIN_COUNTRY).map(([c]) => c));
   const typeCounts = new Map(count(items, (c) => c.sector));
-  const rankedTypes = new Map(count(byValue, (c) => c.sector));
-  const typePages = page.types.length > 1 ? page.types.filter((t) => t.key !== 'other' && (rankedTypes.get(t.key) || 0) >= MIN_TYPE) : [];
+  const typePages = page.types.length > 1 ? page.types.filter((t) => t.key !== 'other' && (typeCounts.get(t.key) || 0) >= MIN_TYPE) : [];
   const crumbsTo = (name, p) => [[SITE_NAME, '/'], [page.navName, listPath(page)], [name, p]];
   const openMap = (hash, label) => `<p><a class="open" href="${mapPath}${hash ? `#${hash}` : ''}">${esc(label)} →</a></p>`;
   const typePills = (list) => pills(page.types.map((t) => [t.name, list ? list.get(t.key) || 0 : typeCounts.get(t.key) || 0, typePages.includes(t) ? typePath(page, t) : null]).filter(([, n]) => n > 0));
   const countryPills = (rows) => pills(rows.map(([c, n]) => [c, n, countryPages.has(c) ? countryPath(page, c) : null]));
-  const source = `<p class="note">Source: ${esc(page.text.CREDITS.split(' · ')[0].replace(/^Data: /, ''))}. Data updated ${esc(longDate(date))}. <a href="/method">How the maps are made</a>.</p>`;
   const out = [];
 
-  // 1. The list page: what the map shows, the key facts, questions, the top items, and every type and country page.
+  // 1. The list page: the top items, and every type and country page.
   {
     const p = listPath(page), rows = byValue.slice(0, TOP);
     const title = `${kind.allTitle}: top ${rows.length} on a 3D map`;
     const first = `${fmt.format(total)} ${page.noun}${countries.length ? ` from ${countries.length} countries` : ''} on an interactive 3D globe, from Wikidata.`;
-    const { facts, faq } = findings(page, items, byValue, root);
     const body = `<h1>${esc(kind.allTitle)}</h1>
-<p class="lead">The ${esc(page.navName)} map has ${fmt.format(total)} ${esc(page.noun)}${countries.length ? ` from ${countries.length} countries` : ''}. ${esc(page.text.DESCRIPTION)} Below are the key facts, then the top ${rows.length}; browse the rest by ${typePages.length ? 'type or ' : ''}country.</p>
+<p class="lead">The ${esc(page.navName)} map has ${fmt.format(total)} ${esc(page.noun)}${countries.length ? ` from ${countries.length} countries` : ''}. ${esc(page.text.DESCRIPTION)} Below are the top ${rows.length}; browse the rest by ${typePages.length ? 'type or ' : ''}country.</p>
 ${openMap('', `Open the ${page.navName} map`)}
-${facts.length ? `<h2>Key facts</h2>\n<ul class="facts">${facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
-<h2>Top ${rows.length}</h2>
 <p class="note">${esc(kind.rank)}</p>
 ${table(page, rows, typeOfItem, page.types.length > 1)}
-<h2>Questions</h2>
-<dl class="faq">${faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>
 ${typePages.length ? `<h2>By type</h2>\n${typePills()}` : ''}
-${countries.length ? `<h2>By country</h2>\n${countryPills(countries)}` : ''}
-${source}`;
-    out.push({ p, html: shell({ title: `${title} | ${SITE_NAME}`, description: describe(first, rows.map((c) => c.name)), url: abs(p), crumbs: [[SITE_NAME, '/'], [page.navName, p]], body, updated: date,
-      ld: { '@context': 'https://schema.org', '@graph': [
-        { '@type': 'CollectionPage', name: title, url: abs(p), isPartOf: { '@id': `${SITE}/#site` }, ...(date ? { dateModified: date } : {}), mainEntity: itemListLd(title, abs(p), rows) },
-        { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-        breadcrumbs([[SITE_NAME, '/'], [page.navName, p]])] } }) });
+${countries.length ? `<h2>By country</h2>\n${countryPills(countries)}` : ''}`;
+    out.push({ p, html: shell({ title: `${title} | ${SITE_NAME}`, description: describe(first, rows.map((c) => c.name)), url: abs(p), crumbs: [[SITE_NAME, '/'], [page.navName, p]], body,
+      ld: { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: title, url: abs(p), isPartOf: { '@id': `${SITE}/#site` }, mainEntity: itemListLd(title, abs(p), rows) }, breadcrumbs([[SITE_NAME, '/'], [page.navName, p]])] } }) });
   }
 
   // 2. One page per type.
   for (const t of typePages) {
-    const p = typePath(page, t), all = items.filter((c) => c.sector === t.key), list = byValue.filter((c) => c.sector === t.key), rows = list.slice(0, TOP);
+    const p = typePath(page, t), list = byValue.filter((c) => c.sector === t.key), rows = list.slice(0, TOP);
     const heading = kind.typeTitle(t);
-    const cs = count(all, countriesOf);
-    const first = `${fmt.format(all.length)} ${heading.toLowerCase()}${cs.length ? ` from ${cs.length} countries` : ''} on an interactive 3D world map.`;
+    const cs = count(list, (c) => c.country);
+    const first = `${fmt.format(list.length)} ${heading.toLowerCase()}${cs.length ? ` from ${cs.length} countries` : ''} on an interactive 3D world map.`;
     const body = `<h1>${esc(heading)}</h1>
-<p class="lead">${fmt.format(all.length)} of the ${fmt.format(total)} ${esc(page.noun)} on the ${esc(page.navName)} map are in the “${esc(t.name)}” group${cs.length ? `, from ${cs.length} ${cs.length === 1 ? 'country' : 'countries'}` : ''}${cs.length ? `; the most are in ${esc(theCountry(cs[0][0]))} (${fmt.format(cs[0][1])})` : ''}. ${rows.length < list.length ? `These are the top ${rows.length}.` : ''}</p>
+<p class="lead">${fmt.format(list.length)} of the ${fmt.format(total)} ${esc(page.noun)} on the ${esc(page.navName)} map are in the “${esc(t.name)}” group${cs.length ? `, from ${cs.length} ${cs.length === 1 ? 'country' : 'countries'}` : ''}. ${rows.length < list.length ? `These are the top ${rows.length}.` : ''}</p>
 ${openMap(`type=${encodeURIComponent(t.key)}`, `See them on the 3D map`)}
 <p class="note">${esc(kind.rank)}</p>
 ${table(page, rows, typeOfItem, false)}
 ${cs.length ? `<h2>Where they are</h2>\n${countryPills(cs.slice(0, 40))}` : ''}
 <h2>Other types</h2>
-${typePills()}
-${source}`;
-    out.push({ p, html: shell({ title: `${heading}: top ${rows.length} on a 3D map | ${SITE_NAME}`, description: describe(first, rows.map((c) => c.name)), url: abs(p), crumbs: crumbsTo(t.name, p), body, updated: date,
+${typePills()}`;
+    out.push({ p, html: shell({ title: `${heading}: top ${rows.length} on a 3D map | ${SITE_NAME}`, description: describe(first, rows.map((c) => c.name)), url: abs(p), crumbs: crumbsTo(t.name, p), body,
       ld: { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: heading, url: abs(p), isPartOf: { '@id': `${SITE}/#site` }, mainEntity: itemListLd(heading, abs(p), rows) }, breadcrumbs(crumbsTo(t.name, p))] } }) });
   }
 
-  // 3. One page per country with enough items (a lake on a border is listed in each country).
+  // 3. One page per country with enough items.
   for (const [country] of countries.filter(([c]) => countryPages.has(c))) {
-    const p = countryPath(page, country), all = items.filter((c) => countriesOf(c).includes(country)), list = byValue.filter((c) => countriesOf(c).includes(country)), rows = list.slice(0, TOP);
+    const p = countryPath(page, country), list = byValue.filter((c) => c.country === country), rows = list.slice(0, TOP);
     const heading = kind.countryTitle(country);
-    const types = new Map(count(all, (c) => c.sector));
-    const share = Math.round((100 * all.length) / total);
-    const first = `${fmt.format(all.length)} ${page.noun} ${kind.countryVerb} ${theCountry(country)}, on an interactive 3D world map.`;
+    const types = new Map(count(list, (c) => c.sector));
+    const first = `${fmt.format(list.length)} ${page.noun} ${kind.countryVerb} ${theCountry(country)}, on an interactive 3D world map.`;
     const others = countries.filter(([c]) => c !== country && countryPages.has(c)).slice(0, 30);
-    const shared = all.filter((c) => countriesOf(c).length > 1).length;
     const body = `<h1>${esc(heading)}</h1>
-<p class="lead">${fmt.format(all.length)} of the ${fmt.format(total)} ${esc(page.noun)} on the ${esc(page.navName)} map ${esc(kind.countryVerb)} ${esc(theCountry(country))}${share >= 1 ? ` (${share}%)` : ''}.${shared ? ` ${fmt.format(shared)} of them ${shared === 1 ? 'is' : 'are'} shared with another country.` : ''} ${rows.length < list.length ? `These are the top ${rows.length}.` : ''}</p>
+<p class="lead">${fmt.format(list.length)} of the ${fmt.format(total)} ${esc(page.noun)} on the ${esc(page.navName)} map ${esc(kind.countryVerb)} ${esc(theCountry(country))}. ${rows.length < list.length ? `These are the top ${rows.length}.` : ''}</p>
 ${openMap('', `Open the ${page.navName} map`)}
 <p class="note">${esc(kind.rank)}</p>
 ${table(page, rows, typeOfItem, page.types.length > 1)}
 ${page.types.length > 1 ? `<h2>By type</h2>\n${typePills(types)}` : ''}
 <h2>Other countries</h2>
-${countryPills(others)}
-${source}`;
-    out.push({ p, html: shell({ title: `${heading}: top ${rows.length} on a 3D map | ${SITE_NAME}`, description: describe(first, rows.map((c) => c.name)), url: abs(p), crumbs: crumbsTo(country, p), body, updated: date,
+${countryPills(others)}`;
+    out.push({ p, html: shell({ title: `${heading}: top ${rows.length} on a 3D map | ${SITE_NAME}`, description: describe(first, rows.map((c) => c.name)), url: abs(p), crumbs: crumbsTo(country, p), body,
       ld: { '@context': 'https://schema.org', '@graph': [{ '@type': 'CollectionPage', name: heading, url: abs(p), isPartOf: { '@id': `${SITE}/#site` }, about: { '@type': 'Country', name: country }, mainEntity: itemListLd(heading, abs(p), rows) }, breadcrumbs(crumbsTo(country, p))] } }) });
   }
   return out;
@@ -472,45 +384,13 @@ function llms(built, perMap) {
     const pages = perMap.get(page.key);
     lines.push(`- [${kindOf(page).allTitle}](${abs(listPath(page))}): the top ${TOP}, with links to ${pages.length - 1} pages by type and country.`);
   }
-  lines.push('', '## Optional', '', `- [How the maps are made](${SITE}/method): sources, placing, sizes, rankings and update dates.`, `- [Sitemap](${SITE}/sitemap.xml): every page.`, '');
+  lines.push('', '## Optional', '', `- [Sitemap](${SITE}/sitemap.xml): every page.`, '');
   return lines.join('\n');
 }
 const notFound = (built) => shell({
   title: `Page not found | ${SITE_NAME}`, description: 'This page does not exist.', noindex: true,
   body: `<h1>Page not found</h1>\n<p class="lead">There is no page at this address. Try one of the maps:</p>\n${pills(built.map(({ page, items }) => [page.navName, items.length, pathOf(page)]))}\n<p><a class="open" href="/">All maps →</a></p>`
 });
-
-// How the maps are made: sources, placing, sizes, rankings, estimates, updates; one row per map.
-function method(built, root) {
-  const p = '/method';
-  const dates = built.map(({ page }) => dataDate(page, root)).filter(Boolean).sort();
-  const rows = built.map(({ page, items }) => {
-    const src = page.text.CREDITS.split(' · ')[0].replace(/^Data: /, '');
-    return `<tr><td class="name"><a href="${listPath(page)}">${esc(page.navName)}</a></td><td>${fmt.format(items.length)}</td><td>${esc(src)}</td><td class="v">${esc(longDate(dataDate(page, root)) || 'Unknown')}</td></tr>`;
-  }).join('\n');
-  const body = `<h1>How the maps are made</h1>
-<p class="lead">Every map on ${SITE_NAME} is built from open data, mostly Wikidata, the free database behind Wikipedia. Nothing is invented: a figure that is not on record is shown as unknown, and the few estimates are labelled as estimates wherever they appear.</p>
-<h2>Where the data comes from</h2>
-<p>Most maps come from Wikidata (CC0, free to reuse). A few use other open sources, named on each map and in the table below: The Economist for Big Mac prices, GBIF for whale sightings, Radio Browser for radio stations and CelesTrak for the orbit of the International Space Station. Country populations, used for the “per person” facts, are from Wikidata too.</p>
-<h2>How things are placed</h2>
-<p>Places, buildings and natural features are drawn at their own coordinates. A lake or a mountain on a border is listed under every country it is in. People are placed where they live, at city level only (a neighbourhood or district is replaced by its town or city); with no home on record, at their place of birth, else at their country’s capital. Companies are placed at their headquarters.</p>
-<h2>How things are sized and ranked</h2>
-<p>Each bubble is sized by one real figure, named on the map: a lake’s area, a building’s height, a company’s market value, a person’s reported net worth. Lists are ranked by the same figure. When the figure is rarely recorded (castles, observatories), the size is the number of Wikipedia languages that cover the place, and the map says so.</p>
-<p>Net worth and company values are shown with the year they were reported, and some are several years old. Amounts in other currencies are converted to US dollars at approximate 2024 rates.</p>
-<h2>Estimates</h2>
-<p>Only the Companies map uses estimates, for companies with no reported value: from their revenue or number of employees, compared with similar companies that report both. They are marked “estimate”. Nobody’s net worth is ever estimated.</p>
-<h2>Mistakes and updates</h2>
-<p>The data is downloaded again every day and every map is checked before it is published: a map whose new download looks broken keeps its previous data. Wikidata is edited by volunteers and contains mistakes; figures that cannot be true (a lake larger than the Caspian Sea) are left out. To correct an entry, edit it on Wikidata: the fix reaches these maps with the next daily update.</p>
-<h2>Every map</h2>
-<div class="wrap"><table>
-<thead><tr><th scope="col">Map</th><th scope="col">Entries</th><th scope="col">Source</th><th scope="col">Data updated</th></tr></thead>
-<tbody>
-${rows}
-</tbody>
-</table></div>`;
-  return { p, html: shell({ title: `How the maps are made: sources and method | ${SITE_NAME}`, description: `Where the data on ${SITE_NAME} comes from, how places are placed, sized and ranked, which figures are estimates, and when each map was last updated.`, url: abs(p), crumbs: [[SITE_NAME, '/'], ['How the maps are made', p]], body, updated: dates.at(-1),
-    ld: { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: 'How the maps are made', url: abs(p), isPartOf: { '@id': `${SITE}/#site` }, ...(dates.length ? { dateModified: dates.at(-1) } : {}) }, breadcrumbs([[SITE_NAME, '/'], ['How the maps are made', p]])] } }), date: dates.at(-1) };
-}
 
 // The privacy page. ads: from adsConfig(); contact: sponsors.json contact.url (mailto: or https://).
 function privacy({ ads, analytics, contact, date }) {
@@ -553,7 +433,7 @@ export function writeSite({ built, root, ads, analytics, contact }) {
   for (const { page, items } of built) {
     const date = dataDate(page, root);
     urls.push({ p: pathOf(page), date });
-    const pages = mapPages(page, items, root);
+    const pages = mapPages(page, items);
     perMap.set(page.key, pages);
     for (const { p, html } of pages) {
       if (seen.has(p)) throw new Error(`Two SEO pages at ${p}`);
@@ -562,9 +442,6 @@ export function writeSite({ built, root, ads, analytics, contact }) {
       urls.push({ p, date });
     }
   }
-  const how = method(built, root);
-  put('method.html', how.html);
-  urls.push({ p: how.p, date: how.date });
   const priv = privacy({ ads, analytics, contact, date: dates.at(-1) });
   put('privacy.html', priv.html);
   urls.push({ p: priv.p, date: dates.at(-1) });

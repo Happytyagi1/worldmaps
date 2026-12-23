@@ -182,11 +182,7 @@ npm test        # data checks, build and every browser test
 
 **Movies.** Placed where the story is set, else where it was filmed, else at the film centre of its country (Los Angeles, Mumbai, Paris…). Only real places count, never a country or a fictional place. Size: box office, else budget for upcoming films, else an estimate from Wikipedia coverage. Films with 8 or more Wikipedia languages, plus every upcoming film.
 
-**Billionaires.** Living people with a reported net worth of US$1 billion or more. Placed at their city of residence, else birthplace, else their country's capital: never more precisely than the town or city (a neighbourhood or district such as Bel Air or Manhattan becomes Los Angeles or New York City). Nothing estimated.
-
-**Borders.** A lake or mountain in more than one country is listed under each of them (Lake Superior: Canada and the United States).
-
-**Text pages** (`site/`, from [`scripts/seo.mjs`](scripts/seo.mjs)): a list page per map with key facts, questions and answers (including per-person figures from Wikidata populations, `data/countries.json`), the source and the update date; type and country pages only when they rank 10 or more entries; and [/method](https://worldmaps.site/method), how the maps are made.
+**Billionaires.** Living people with a reported net worth of US$1 billion or more. Placed at their city of residence, else birthplace, else their country's capital. Nothing estimated.
 
 **Maps from definitions** (YouTubers, Nobel laureates, museums, castles, skyscrapers, stadiums, statues, universities, observatories, mountains, lakes):
 - **Places must exist.** Proposed, under-construction, on-hold and demolished places are dropped, and so are places described as planned.

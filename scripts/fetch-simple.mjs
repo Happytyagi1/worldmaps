@@ -15,8 +15,6 @@
 //             more types) | "century" (of year) | "awards" }
 //   year    property for a year (e.g. P571, inception); extra: { path, label }
 //   max     keep at most this many (the biggest values); minSitelinks: at least this many
-//   allCountries  true: keep every current country it is in (P17) as "countries", when more than
-//           one, so a lake on a border is listed under each (country stays the first on record)
 //   natural true for lakes, mountains and the like: skip the "is it built and still standing" checks
 //   exclude Q-ids to leave out: only for an item Wikidata does not mark as gone (say why)
 //           Wikipedia articles (a thin record, e.g. a tower that was only proposed)
@@ -95,7 +93,6 @@ export async function fetchMap(key) {
       if (b.enwiki) it.enwiki = b.enwiki.value;
       const p = point(b.coord?.value);
       if (p && !it.point) { it.point = p; it.city = b.city?.value || null; it.countryId = b.country ? qid(b.country.value) : null; it.placeKind = 'place'; }
-      if (b.country && src.place === 'self') (it.countryIds ??= new Set()).add(qid(b.country.value));
       const cp = point(b.capCoord?.value);
       if (!it.point && cp && b.cit) { it.capital = cp; it.citizenship = qid(b.cit.value); }
     }
@@ -159,14 +156,13 @@ export async function fetchMap(key) {
   }
 
   // 4. Countries: names and continents.
-  const countryIds = [...new Set([...items.values()].flatMap((it) => [it.countryId, ...(it.countryIds || [])]).filter(Boolean))];
+  const countryIds = [...new Set([...items.values()].map((it) => it.countryId).filter(Boolean))];
   const countries = new Map();
   for (let i = 0; i < countryIds.length; i += 300) {
     const rows = await sparql(`SELECT ?x ?l ?c WHERE { ${vals(countryIds.slice(i, i + 300))}
-      OPTIONAL { ?x rdfs:label ?l FILTER(LANG(?l) = "en") } OPTIONAL { ?x wdt:P30 ?c } OPTIONAL { ?x wdt:P576 ?gone } }`);
+      OPTIONAL { ?x rdfs:label ?l FILTER(LANG(?l) = "en") } OPTIONAL { ?x wdt:P30 ?c } }`);
     for (const b of rows) {
       const c = countries.get(qid(b.x.value)) || { name: null, continents: [] };
-      if (b.gone) c.gone = true;
       if (b.l) c.name = prettyCountry(b.l.value);
       if (b.c && !c.continents.includes(qid(b.c.value))) c.continents.push(qid(b.c.value));
       countries.set(qid(b.x.value), c);
@@ -222,11 +218,6 @@ export async function fetchMap(key) {
       city: it.city && !/^Q\d+$/.test(it.city) ? it.city : null,
       country: countries.get(it.countryId)?.name || (it.point.lat < -60 ? 'Antarctica' : 'Country not recorded'),
       placeKind: it.placeKind,
-      // Every country it is in, when more than one (Lake Superior: Canada and the United States).
-      ...(src.allCountries ? (() => {
-        const all = [...new Set([...(it.countryIds || [])].map((id) => countries.get(id)).filter((c) => c?.name && !c.gone).map((c) => c.name))];
-        return all.length > 1 ? { countries: all.sort() } : {};
-      })() : {}),
       lat: round(it.point.lat, 3), lon: round(it.point.lon, 3),
       wikipedia: it.sitelinks || 0,
       wiki: it.enwiki?.startsWith('https://en.wikipedia.org/wiki/') ? it.enwiki.slice(30) : null

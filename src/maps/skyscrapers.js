@@ -9,8 +9,6 @@ export const SECTORS = [
   { key: 'other', name: 'Other or not recorded', short: 'Other', color: '#94a3b8', match: 'other' }
 ];
 export const meta = {
-  // Search-result title ({N}: how many are on the map) and the page's heading.
-  title: 'Skyscraper Map: {N} Tall Buildings Worldwide', h1: 'Skyscraper map',
   navName: 'Skyscrapers', noun: 'skyscrapers', group: 'Places', homeCenter: [100, 25],
   text: {
     HOME: 'Skyscrapers of 100 m or more, sized by height and coloured by use.',

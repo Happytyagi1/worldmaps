@@ -14,8 +14,6 @@ export const SECTORS = [
   { key: 'other', name: 'Other museums', short: 'Other', color: '#94a3b8', match: 'other' }
 ];
 export const meta = {
-  // Search-result title ({N}: how many are on the map) and the page's heading.
-  title: 'Museum Map of the World: {N} Museums', h1: 'Museum map',
   navName: 'Museums', noun: 'museums', group: 'Culture', homeCenter: [5, 45],
   text: {
     HOME: 'Museums sized by annual visitors and coloured by type.',

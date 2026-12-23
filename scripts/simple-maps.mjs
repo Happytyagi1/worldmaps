@@ -12,5 +12,5 @@ export const SIMPLE_MAPS = await Promise.all(SIMPLE_KEYS.map(async (key) => {
   const m = await import(`../src/maps/${key}.js`);
   for (const k of ['SECTORS', 'meta', 'source', 'default']) if (!m[k]) throw new Error(`src/maps/${key}.js has no "${k}" export`);
   if (m.default.key !== key) throw new Error(`src/maps/${key}.js: makeKind key "${m.default.key}" should be "${key}"`);
-  return { key, SECTORS: m.SECTORS, meta: m.meta, source: m.source, valueDef: m.default.valueDef, kindFile: `src/maps/${key}.js` };
+  return { key, SECTORS: m.SECTORS, meta: m.meta, source: m.source, kindFile: `src/maps/${key}.js` };
 }));
