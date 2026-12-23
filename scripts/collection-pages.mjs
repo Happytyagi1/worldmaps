@@ -39,7 +39,9 @@ export function collectionPages(validateItems) {
       makeKind: (items) => {
         const sizeMode = items.some((c) => c.valueKind === 'coverage') ? 'coverage' : 'measured';
         const max = Math.max(1, ...items.map((c) => c.value || 0));
-        const R = Math.min(2.2, Math.max(0.22, 11 / Math.sqrt(items.length)));
+        // d.maxR: a smaller biggest bubble for maps with tight clusters (dozens of trees in one park),
+        // where laying out bigger bubbles without overlap is slow.
+        const R = Math.min(d.maxR ?? 2.2, Math.max(0.22, 11 / Math.sqrt(items.length)));
         return {
           key: d.key, noun: { one: d.noun[0], many: noun }, SECTORS: types, status,
           scale: { max, R, p: sizeMode === 'coverage' ? 0.6 : 0.4 },

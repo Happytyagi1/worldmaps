@@ -148,7 +148,7 @@ export const COLLECTIONS = [
     types: CONTINENTS, classify: byContinent
   },
   {
-    key: 'trees', name: 'Remarkable trees', category: 'Nature', noun: ['tree', 'trees'],
+    key: 'trees', name: 'Remarkable trees', category: 'Nature', noun: ['tree', 'trees'], maxR: 0.04,
     home: 'Famous, ancient and giant individual trees, sized by height where it is known.',
     where: `?item wdt:P31/wdt:P279* wd:Q811534 . ${ownCoord}`,
     minSl: 1, limit: 4000,
