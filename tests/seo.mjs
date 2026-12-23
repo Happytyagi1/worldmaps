@@ -65,7 +65,7 @@ await test('every link on the text pages leads to a page that exists', async () 
     for (const href of one(readFileSync(f, 'utf8'), /href="([^"]*)"/g)) {
       if (/^https:\/\/(en\.wikipedia\.org\/wiki\/|www\.wikidata\.org\/wiki\/Q\d+$|worldmaps\.site\/)/.test(href)) continue;
       // The privacy page links to Google's ad policies and settings, and to the contact address.
-      if (urlOf(f) === '/privacy' && /^(https:\/\/(policies\.google\.com|adssettings\.google\.com|www\.aboutads\.info)\/|mailto:)/.test(href)) continue;
+      if (urlOf(f) === '/privacy' && /^(https:\/\/(policies\.google\.com|adssettings\.google\.com|www\.aboutads\.info|www\.cloudflare\.com)\/|mailto:)/.test(href)) continue;
       const p = href.replace(/#.*$/, '');
       if (!href.startsWith('/') || !known.has(p)) bad.push(`${urlOf(f)} → ${href}`);
     }

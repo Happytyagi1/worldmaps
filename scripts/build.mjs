@@ -13,6 +13,7 @@ import { PAGES, GROUPS, DRAFT_PAGES } from './pages.mjs';
 import { prettyCountry } from './sectors.mjs';
 import { headForHome, headForMap, listLinks, writeSite, OUT_DIR } from './seo.mjs';
 import { adsConfig, pageCsp } from './ads.mjs';
+import { analyticsConfig } from './analytics.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -119,6 +120,8 @@ for (const s of sponsors.schedule || []) {
 }
 // Google AdSense in the sponsor spot (off until sponsors.json "adsense" is filled in; scripts/ads.mjs).
 const ads = adsConfig(sponsors);
+// Cloudflare Web Analytics (off until src/analytics.json has a token; scripts/analytics.mjs).
+const analytics = analyticsConfig(JSON.parse(read('src/analytics.json')));
 
 // 5. Each page: app bundle (with its kind module), CSS, data, strict CSP --------------
 const css = (await esbuild.transform(read('src/styles.css'), { loader: 'css', minify: true })).code.trim();
@@ -128,7 +131,8 @@ const sha = (s) => `'sha256-${createHash('sha256').update(s, 'utf8').digest('bas
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const kb = (s) => `${(Buffer.byteLength(s) / 1024).toFixed(0)} KB`;
 const worldJson = safeJson(JSON.stringify(world));
-const sponsorsJson = safeJson(JSON.stringify(sponsors, null, 2));
+// The pages read the analytics token from the same block (src/analytics.js).
+const sponsorsJson = safeJson(JSON.stringify(analytics.on ? { ...sponsors, analytics: { cloudflare: analytics.token } } : sponsors, null, 2));
 const HOME = { out: 'index.html', navName: 'Home' };
 const built = [];
 for (const page of [...PAGES, ...DRAFT_PAGES]) {
@@ -153,7 +157,7 @@ for (const page of [...PAGES, ...DRAFT_PAGES]) {
     bundle: true, minify: true, format: 'iife', target: ['es2020'], write: false, legalComments: 'none'
   });
   const app = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script').trim();
-  const csp = pageCsp({ script: sha(app), style: sha(css), img: 'data:', ads });
+  const csp = pageCsp({ script: sha(app), style: sha(css), img: 'data:', ads, analytics });
   // The maps link only back home (the home page lists every map and its types).
   const nav = `<a href="${page.draft ? '../' : ''}${HOME.out}">${esc(HOME.navName)}</a>`;
   const text = Object.fromEntries(Object.entries(page.text).map(([key, v]) => [key, esc(v)]));
@@ -209,7 +213,7 @@ const homeJs = (await esbuild.build({
 })).outputFiles[0].text.replace(/<\/script/gi, '<\\/script').trim();
 const homeData = safeJson(JSON.stringify({ maps: homeMaps }));
 const homeFill = {
-  CSP: pageCsp({ script: sha(homeJs), style: sha(homeCss), ads }),
+  CSP: pageCsp({ script: sha(homeJs), style: sha(homeCss), ads, analytics }),
   STYLE: homeCss,
   DESCRIPTION: esc(`${built.length} interactive 3D globes built from open data: companies, films, billionaires, YouTubers, museums, castles, skyscrapers, mountains, lakes and more.`),
   CARDS: cards,
@@ -226,4 +230,4 @@ writeFileSync(path.join(root, HOME.out), homeHtml);
 console.log(`Built ${HOME.out}: ${kb(homeHtml)} (home page)`);
 console.log(`Shared: texture ${kb(texture)}, world ${kb(JSON.stringify(world))}, css ${kb(css)}`);
 // 7. For search engines and AI assistants: text list pages, sitemap.xml, robots.txt, llms.txt (scripts/seo.mjs).
-console.log(`Built ${OUT_DIR}/: ${writeSite({ built, root, ads, contact: sponsors.contact?.url })} list pages, sitemap.xml, robots.txt, llms.txt, privacy, 404.html${ads.client ? ', ads.txt' : ''}`);
+console.log(`Built ${OUT_DIR}/: ${writeSite({ built, root, ads, analytics, contact: sponsors.contact?.url })} list pages, sitemap.xml, robots.txt, llms.txt, privacy, 404.html${ads.client ? ', ads.txt' : ''}`);

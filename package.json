@@ -23,9 +23,10 @@
     "test:screens": "node tests/e2e-screens.mjs",
     "test:seo": "node tests/seo.mjs",
     "test:ads": "node tests/ads.mjs",
+    "test:analytics": "node tests/analytics.mjs",
     "test:live": "node tests/e2e-live.mjs",
     "fetch:tle": "node scripts/fetch-tle.mjs",
-    "test": "npm run validate && npm run build && npm run test:e2e && npm run test:maps && npm run test:screens && npm run test:seo && npm run test:ads && npm run test:live",
+    "test": "npm run validate && npm run build && npm run test:e2e && npm run test:maps && npm run test:screens && npm run test:seo && npm run test:ads && npm run test:analytics && npm run test:live",
     "test:dev": "node tests/dev-server.mjs"
   },
   "type": "module",

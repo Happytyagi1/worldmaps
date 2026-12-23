@@ -255,6 +255,16 @@ Every page has one **Sponsor of the day** spot, always labelled *Sponsored*. Boo
 
 An entry shows on every page that day; add `"map": "lakes"` (or `home`, `companies`…) to limit it to one. With no booking, the spot shows **Contact us**. Only `https` and `mailto:` links are accepted, and sponsor links use `rel="sponsored"`.
 
+### Visitor counts (Cloudflare Web Analytics)
+
+Set the token from Cloudflare (Analytics & Logs → Web Analytics → Add a site) in [`src/analytics.json`](src/analytics.json):
+
+```json
+{ "cloudflareToken": "0123456789abcdef0123456789abcdef" }
+```
+
+Empty, nothing loads. With a token, every page counts its visit with Cloudflare's beacon, which sets no cookies. It loads after the page has finished loading, and only on worldmaps.site itself, so tests and local previews never count. The CSP then allows exactly `static.cloudflareinsights.com` (the script) and `cloudflareinsights.com` (the report). See the counts in the Cloudflare dashboard under Web Analytics.
+
 ### Google AdSense
 
 On days with no booked sponsor, the spot can show one small Google AdSense ad (about 300×100, 50 px high on phones), labelled **Advertisement**, with **Advertise here** beside it. Set it in `src/sponsors.json`:

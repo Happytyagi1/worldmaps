@@ -58,6 +58,7 @@ jobs:
           npm run test:screens
           npm run test:seo
           npm run test:ads
+          npm run test:analytics
           npm run test:live
       - name: Commit the update
         run: |

@@ -5,6 +5,8 @@
 // client and slot: on days with no booked sponsor, the spot shows one small ad unit
 // (src/sponsor-spot.js); if no ad fills, it shows the usual "This spot is available" text.
 
+import { BEACON_HOST, REPORT_HOST } from './analytics.mjs';
+
 const CLIENT = /^ca-pub-\d{10,20}$/;
 const SLOT = /^\d{6,20}$/;
 
@@ -24,13 +26,15 @@ export function adsConfig(sponsors) {
 // 'strict-dynamic' lets the scripts it loads (adsbygoogle.js and what that loads) run; ads are
 // iframes and images from Google's ad servers, which change, so those allow any https: address.
 // Ad code sets inline styles, so style-src allows them. object-src, base-uri, form-action stay 'none'.
-export function pageCsp({ script, style, img = "'none'", ads }) {
+// analytics (scripts/analytics.mjs): with a token, Cloudflare's beacon may load and report the visit.
+export function pageCsp({ script, style, img = "'none'", ads, analytics }) {
+  const cf = analytics?.on;
   const off = [
     "default-src 'none'",
-    `script-src ${script}`,
+    `script-src ${script}${cf ? ` ${BEACON_HOST}` : ''}`,
     `style-src ${style}`,
     `img-src ${img}`,
-    "connect-src 'none'",
+    cf ? `connect-src ${REPORT_HOST}` : "connect-src 'none'",
     "font-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",

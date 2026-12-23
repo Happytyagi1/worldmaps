@@ -2,6 +2,7 @@
 // category) and their types (opening that map showing only that type, #type=…); it does not search
 // the items inside the maps. Then the sponsor of the day and the coffee link. Built by scripts/build.mjs.
 import { todaysSponsor, renderSponsor, renderSupport } from './sponsor-spot.js';
+import { startAnalytics } from './analytics.js';
 
 const $ = (sel) => document.querySelector(sel);
 const readJson = (id) => { try { return JSON.parse(document.getElementById(id).textContent); } catch { return {}; } };
@@ -86,4 +87,5 @@ $('#search-form').addEventListener('submit', (ev) => {
 /* Sponsor of the day and the coffee link ------------------------------ */
 renderSponsor($('#sponsor'), $('#sponsor-body'), SPONSORS, 'home', todaysSponsor(SPONSORS, 'home'), null);
 renderSupport($('#support'), SPONSORS);
+startAnalytics(SPONSORS.analytics);
 document.body.classList.add('ready');

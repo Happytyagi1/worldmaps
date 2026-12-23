@@ -15,6 +15,7 @@ import KIND from 'map-kind';
 import * as SGP4 from 'map-sgp4';
 import { subsolarPoint, sunVector } from './sun.js';
 import { SPONSOR_TAG, safeUrl, todaysSponsor, renderSponsor, renderSupport } from './sponsor-spot.js';
+import { startAnalytics } from './analytics.js';
 
 /* ================================================================== */
 /* Constants                                                           */
@@ -1219,6 +1220,7 @@ function buildSponsorBanner() {
   renderSponsor($('#sponsor'), $('#sponsor-body'), SPONSORS, KIND.key, sponsor, sponsor?.company ? () => focusCompany(sponsor.company) : null);
 }
 renderSupport($('#support'), SPONSORS);
+startAnalytics(SPONSORS.analytics);
 
 /* ================================================================== */
 /* Search                                                              */

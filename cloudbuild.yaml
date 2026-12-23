@@ -39,6 +39,7 @@ steps:
         npm run test:screens
         npm run test:seo
         npm run test:ads
+        npm run test:analytics
         npm run test:live
 
   # 2. Build and push the image (nginx + the home page, the maps and site/)

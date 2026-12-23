@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { adsMeta, adsTxt } from './ads.mjs';
+import { textPageAnalytics } from './analytics.mjs';
 
 export const SITE = 'https://worldmaps.site';
 export const SITE_NAME = 'World Maps';
@@ -220,7 +221,9 @@ footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:v
 .v{white-space:nowrap}
 @media (max-width:640px){main{padding:28px 14px 48px}h1{font-size:30px}.lead{font-size:16px}th,td{padding:8px}td.n{width:2.2em}.hide-s{display:none}td small{display:block}}
 `.trim();
-const CSP = ["default-src 'none'", `style-src ${sha(CSS)}`, "img-src 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'"].join('; ');
+// Cloudflare Web Analytics on the text pages (set by writeSite): the beacon tag and what it may reach.
+let ANALYTICS = null;
+const csp = () => { const a = textPageAnalytics(ANALYTICS); return ["default-src 'none'", ...(a.script.length ? [`script-src ${a.script.join(' ')}`, `connect-src ${a.connect.join(' ')}`] : []), `style-src ${sha(CSS)}`, "img-src 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'"].join('; '); };
 
 function shell({ title, description, url, crumbs, body, ld, noindex = false }) {
   return `<!DOCTYPE html>
@@ -228,7 +231,7 @@ function shell({ title, description, url, crumbs, body, ld, noindex = false }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta http-equiv="Content-Security-Policy" content="${csp()}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="dark">
 <title>${esc(title)}</title>
@@ -236,6 +239,7 @@ function shell({ title, description, url, crumbs, body, ld, noindex = false }) {
 ${noindex ? '<meta name="robots" content="noindex">' : socialTags({ title, description, url })}
 ${ld ? ldJson(ld) : ''}
 <style>${CSS}</style>
+${textPageAnalytics(ANALYTICS).tag}
 </head>
 <body>
 <main>
@@ -389,7 +393,7 @@ const notFound = (built) => shell({
 });
 
 // The privacy page. ads: from adsConfig(); contact: sponsors.json contact.url (mailto: or https://).
-function privacy({ ads, contact, date }) {
+function privacy({ ads, analytics, contact, date }) {
   const p = '/privacy';
   const mail = typeof contact === 'string' && /^mailto:[^\s@<>"?]+@[^\s@<>"?]+/i.test(contact) ? contact.replace(/^mailto:/i, '').split('?')[0] : null;
   const adText = ads?.client ? `
@@ -403,7 +407,9 @@ function privacy({ ads, contact, date }) {
 <h2>What the server keeps</h2>
 <p>Like every website, the server (Google Cloud Run) keeps standard request logs: the address of the page, the time, your IP address and your browser’s name. They are used only to keep the site running and safe, and Google Cloud deletes them after 30 days.</p>
 ${adText}
-<h2>Links to other sites</h2>
+${analytics?.on ? `<h2>Visitor counts</h2>
+<p>To count visits, every page loads Cloudflare Web Analytics. It records the page, the site you came from, your browser and device type, your country and how fast the page loaded. It sets no cookies, stores nothing on your device and does not follow you across sites. Read <a href="https://www.cloudflare.com/web-analytics/">how Cloudflare Web Analytics works</a> and <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.</p>
+` : ''}<h2>Links to other sites</h2>
 <p>Sponsor links, “Buy me a coffee”, Wikipedia and Wikidata are other websites with their own privacy policies.</p>
 <h2>Contact</h2>
 <p>${mail ? `Questions about privacy: <a href="mailto:${esc(mail)}">${esc(mail)}</a>.` : 'Questions about privacy: use the “Contact us” button on any page.'}</p>
@@ -414,7 +420,8 @@ ${date ? `<p class="note">Last updated ${date}.</p>` : ''}`;
 
 // Writes site/: the text pages, sitemap.xml, robots.txt, llms.txt, privacy.html, 404.html and ads.txt.
 // Returns the number of pages written. built: [{ page, items }] as scripts/build.mjs has them.
-export function writeSite({ built, root, ads, contact }) {
+export function writeSite({ built, root, ads, analytics, contact }) {
+  ANALYTICS = analytics || null;
   const dir = path.join(root, OUT_DIR);
   rmSync(dir, { recursive: true, force: true });
   const put = (rel, text) => { const f = path.join(dir, rel); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, text); };
@@ -435,7 +442,7 @@ export function writeSite({ built, root, ads, contact }) {
       urls.push({ p, date });
     }
   }
-  const priv = privacy({ ads, contact, date: dates.at(-1) });
+  const priv = privacy({ ads, analytics, contact, date: dates.at(-1) });
   put('privacy.html', priv.html);
   urls.push({ p: priv.p, date: dates.at(-1) });
   const txt = ads && adsTxt(ads);

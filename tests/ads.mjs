@@ -63,7 +63,9 @@ await test('built pages match src/sponsors.json', async () => {
     assert(html.includes('google-adsense-account') === Boolean(ads.client), `${f}: AdSense site tag ${ads.client ? 'missing' : 'present'}`);
     assert(csp.includes("'strict-dynamic'") === ads.on, `${f}: CSP ${csp}`);
     assert(!/(^|[ ;])(none|self)([ ;]|$)/.test(csp), `${f}: unquoted keyword in CSP: ${csp}`);
-    if (!ads.on) assert(csp.includes("connect-src 'none'") && !/https:/.test(csp), `${f}: CSP opened without ads: ${csp}`);
+    // Without ads, the only outside addresses allowed are Cloudflare Web Analytics' two (tests/analytics.mjs).
+    const other = csp.replace(/ https:\/\/(static\.)?cloudflareinsights\.com/g, '').replace(/connect-src;/, "connect-src 'none';");
+    if (!ads.on) assert(!/https:/.test(other) && !/connect-src https:(;|\s|$)/.test(csp), `${f}: CSP opened without ads: ${csp}`);
     assert(!/<script[^>]+src=/.test(html), `${f}: loads a script from elsewhere`);
   }
   assert(existsSync(path.join(site, 'ads.txt')) === Boolean(ads.client), `ads.txt ${ads.client ? 'missing' : 'present'}`);
