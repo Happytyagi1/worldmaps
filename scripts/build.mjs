@@ -158,7 +158,7 @@ for (const page of [...PAGES, ...DRAFT_PAGES]) {
     alias: { 'map-kind': kindFile, 'map-sgp4': path.join(root, sgp4) },
     bundle: true, minify: true, format: 'iife', target: ['es2020'], write: false, legalComments: 'none',
     // satellite.js is MIT: its copyright and permission notice must go with every copy of its code.
-    banner: sgp4 === 'src/sgp4.js' ? { js: `/*! satellite.js: ${read('node_modules/satellite.js/LICENSE.md').replace(/\*\//g, '').trim()} */` } : {}
+    banner: sgp4 === 'src/sgp4.js' ? { js: `/*! satellite.js: ${read('node_modules/satellite.js/LICENSE.md').replace(/\r\n?/g, '\n').replace(/\*\//g, '').trim()} */` } : {}
   });
   const app = js.outputFiles[0].text.replace(/<\/script/gi, '<\\/script').trim();
   const csp = pageCsp({ script: sha(app), style: sha(css), img: 'data:', ads, analytics });
