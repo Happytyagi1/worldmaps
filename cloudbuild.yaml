@@ -51,11 +51,21 @@ steps:
       - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID
       - .
 
+  # 3. Run the new image and check it serves the site: addresses, redirects, Brotli and gzip, and
+  #    the security headers (deploy/smoke-test.sh). Nothing is pushed if a check fails.
+  - id: smoke-start
+    name: gcr.io/cloud-builders/docker
+    args: ['run', '-d', '--name', 'web', '--network', 'cloudbuild', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID']
+  - id: smoke
+    name: alpine:3.23
+    entrypoint: sh
+    args: ['-c', 'apk add -q --no-cache curl && sh deploy/smoke-test.sh http://web:8080']
+
   - id: push
     name: gcr.io/cloud-builders/docker
     args: ['push', '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$BUILD_ID']
 
-  # 3. Deploy. Scales to zero when nobody is visiting, so it costs nothing while idle.
+  # 4. Deploy. Scales to zero when nobody is visiting, so it costs nothing while idle.
   - id: deploy
     name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
     entrypoint: gcloud
