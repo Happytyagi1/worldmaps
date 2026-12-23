@@ -100,7 +100,8 @@ async function common(file, { page, problems }, d, expect) {
     assert(!csp.length, `CSP: ${csp.join('; ')}`);
     assert(!problems.length, problems.join('; '));
     const meta = await page.$eval('meta[http-equiv="Content-Security-Policy"]', (n) => n.content);
-    assert(/default-src 'none'/.test(meta) && /connect-src 'none'/.test(meta) && !/unsafe/.test(meta), meta);
+    // connect-src: nothing, or only Cloudflare Web Analytics' report address when visitor counts are on.
+    assert(/default-src 'none'/.test(meta) && /connect-src ('none'|https:\/\/cloudflareinsights\.com);/.test(meta) && !/unsafe/.test(meta), meta);
     assert(await app(page, () => window.__companiesMap.globe.gpuDots), 'no GPU dots');
   });
   await test(`${file}: title, a link home, and every item on the globe`, async () => {

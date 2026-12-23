@@ -229,6 +229,6 @@ PAGES.push(...BODY_PAGES.filter(hasBodyData).map((p) => ({
   data: `data/${p.key}.json`, listKey: 'items', makeData: `node scripts/fetch-body-sites.mjs ${p.key}`,
   docText: `     ${p.key.toUpperCase()} DATA (made by scripts/fetch-body-sites.mjs from Wikidata, CC0): landings (landers, rovers,\n     crewed landings) and named features. Planetocentric latitude, east-positive longitude.\n`,
   validate: (items) => validateItems(items, SITE_TYPES, (c, at, errors) => { if (c.country !== p.navName && !['Moon', 'Mars'].includes(c.country)) errors.push(`${at}: bad body`); }),
-  text: { ...p.text, HOME: BODY_TEXT[p.key].HOME, TITLE: `${BODY_TEXT[p.key].navName} Map`, H1: `The ${BODY_TEXT[p.key].navName} map`, DESCRIPTION: BODY_TEXT[p.key].HOME }
+  text: { ...p.text, HOME: BODY_TEXT[p.key].HOME, TITLE: `${titleCase(BODY_TEXT[p.key].navName)} Map`, H1: `${BODY_TEXT[p.key].navName} map`, DESCRIPTION: BODY_TEXT[p.key].HOME }
 })));
 export const DRAFT_PAGES = BODY_PAGES.filter((p) => !hasBodyData(p));
