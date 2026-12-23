@@ -153,6 +153,8 @@ body.touched .hint { opacity: 0; }
   .sponsor { right: 28px; top: 26px; width: 310px; max-width: calc(100% - 392px); }
   .sponsor.vacant .sp-tag { font-size: 13.5px; }
   .sp-name { font-size: 26px; }
+  /* The credits stay on one line, clear of the coffee button and the zoom bar above them. */
+  .credits { right: 12px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 
