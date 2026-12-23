@@ -142,7 +142,7 @@ export const PAGES = [
       STAGE_LABEL: 'Globe with the night side shaded and the International Space Station.', OVERLAY_LABEL: 'Day and night and the International Space Station on a globe',
       SEARCH_PLACEHOLDER: 'Capital city', SEARCH_LABEL: 'Find a capital city by name',
       TYPES_LABEL: 'Places', SPONSOR_LABEL: 'Sponsor of the day',
-      CREDITS: 'Sun: computed on your device · ISS orbit: CelesTrak, SGP4 (satellite.js) · Capitals: Wikidata (CC0) · Earth: NASA Blue Marble · Borders: Natural Earth'
+      CREDITS: 'Sun: computed here · ISS: CelesTrak, satellite.js · Capitals: Wikidata (CC0) · Earth: NASA · Borders: Natural Earth'
     }
   },
   // The maps defined in src/maps/*.js (scripts/simple-maps.mjs), all built the same way.

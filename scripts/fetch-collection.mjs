@@ -106,6 +106,9 @@ function factBranch(f) {
   if (f.kind === 'money') return `{ ?item p:${f.prop} ?s . ${good} ?s psv:${f.prop} ?q . ?q wikibase:quantityAmount ?v ; wikibase:quantityUnit ?u . OPTIONAL { ?u wdt:P498 ?code } ${bind} }`;
   if (f.kind === 'year' && f.qualifier) return `{ ?item p:${f.prop} ?s . ?s pq:${f.qualifier} ?v . ${bind} }`;
   if (f.kind === 'year') return `{ ?item wdt:${f.prop} ?v . ${bind} }`;
+  // f.path: a property path (wdt:P54/wdt:P118, the leagues of a player's clubs); f.only: the items it may reach.
+  // Some items carry only a multilingual (mul) label, such as Serie A.
+  if (f.kind === 'item' && f.path) return `{ ${f.only ? `VALUES ?o { ${f.only.map((q) => `wd:${q}`).join(' ')} }` : ''} ?item ${f.path} ?o . ?o rdfs:label ?v . FILTER(LANG(?v) IN ("en", "mul")) ${bind} }`;
   if (f.kind === 'item') return `{ ?item wdt:${f.prop} ?o . ?o rdfs:label ?v . FILTER(LANG(?v) = "en") ${bind} }`;
   return `{ ?item wdt:${f.prop} ?v . FILTER(isLiteral(?v)) ${bind} }`;
 }

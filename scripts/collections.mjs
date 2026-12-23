@@ -77,6 +77,9 @@ const LIFE = types([
   ['other', 'Other life', 'Other', null]
 ]);
 
+// The five biggest European football leagues: [Wikidata id, key, name, short name].
+const BIG5 = [['Q9448', 'pl', 'Premier League', 'Premier League'], ['Q324867', 'laliga', 'La Liga', 'La Liga'], ['Q82595', 'bundesliga', 'Bundesliga', 'Bundesliga'], ['Q15804', 'seriea', 'Serie A', 'Serie A'], ['Q13394', 'ligue1', 'Ligue 1', 'Ligue 1']];
+
 // Shared query pieces.
 const ownCoord = '?item wdt:P625 ?coord . BIND("own" AS ?pk)';
 const originPlace = `{ ?item wdt:P1071 ?place . ?place wdt:P625 ?coord . BIND("origin" AS ?pk) }
@@ -506,6 +509,15 @@ export const COLLECTIONS = [
     minSl: 1, limit: 1500,
     facts: [{ key: 'author', label: 'Written or collected by', prop: 'P50', kind: 'item' }, { key: 'published', label: 'Published', prop: 'P577', kind: 'year' }, { key: 'origin', label: 'Country of origin', prop: 'P495', kind: 'item' }],
     types: CONTINENTS, classify: byContinent
+  },
+  {
+    key: 'footballers', name: 'Footballers of the big five leagues', category: 'Sports', noun: ['footballer', 'footballers'], typesLabel: 'League',
+    home: 'Where the best-known players of England’s, Spain’s, Germany’s, Italy’s and France’s top leagues were born.',
+    where: `VALUES ?lg { ${BIG5.map((l) => `wd:${l[0]}`).join(' ')} } ?club wdt:P118 ?lg . ?item wdt:P54 ?club ; wdt:P19 ?place . ?place wdt:P625 ?coord . BIND("birth" AS ?pk)`,
+    minSl: 15, limit: 4000,
+    facts: [{ key: 'leagues', label: 'Clubs in', prop: 'P54', path: 'wdt:P54/wdt:P118', only: BIG5.map((l) => l[0]), kind: 'item' }, { key: 'born', label: 'Born', prop: 'P569', kind: 'year' }, { key: 'nation', label: 'Country', prop: 'P1532', kind: 'item' }],
+    types: types([...BIG5.map(([, k, n, sh]) => [k, n, sh, null]), ['several', 'Clubs in more than one', 'Several'], ['other', 'Other', 'Other']]),
+    classify: (x) => { const ls = String(x.f.leagues || '').split(', ').filter(Boolean); if (ls.length > 1) return 'several'; return BIG5.find((l) => l[2] === ls[0])?.[1] || 'other'; }
   },
   // ------------------------------------------------------------------ Odd and amazing
   {

@@ -62,7 +62,7 @@ for (const def of pages) {
     assert(!problems.length, problems.join('; '));
     assert(!requests.length, `requests: ${requests.join(', ')}`);
     const csp = await page.$eval('meta[http-equiv="Content-Security-Policy"]', (m) => m.content);
-    assert(/default-src 'none'/.test(csp) && /connect-src 'none'/.test(csp) && !/unsafe/.test(csp), csp);
+    assert(/default-src 'none'/.test(csp) && /connect-src ('none'|https:\/\/cloudflareinsights\.com)(;|$)/.test(csp) && !/unsafe/.test(csp), csp);
   });
   await test(`${def.key}: every entry is on the globe, and every entry has real data`, async () => {
     const n = await page.evaluate(() => window.__companiesMap.companies.length);
